@@ -328,6 +328,7 @@ export default {
     app.bus.on('view', () => { if (app.sim.active && app._simPage !== app.page) app.sim.stop(); app._simPage = app.page; });
     // resistor drawing style (UK/IEC box or US zigzag), chosen in Settings
     const applyStyle = () => { setResistorStyle(app.settings.get().resistorStyle || 'box'); app.cache.clear(); app.invalidate('objects'); app.bus.emit('ui'); };
+    app.extraSettings.push({ key: 'flow', label: 'Simulation arrows show', options: [['conventional', 'Current (+ to −)'], ['electron', 'Electrons (− to +)']], onChange: () => { if (app.sim.active) app.sim.status(); app.invalidate('objects'); } });
     app.extraSettings.push({ key: 'resistorStyle', label: 'Resistor symbol', options: [['box', 'Box (UK)'], ['zigzag', 'Zigzag (US)']], onChange: applyStyle });
     applyStyle();
     app.registerType('symbol', symbolType);

@@ -3,6 +3,8 @@
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
+### Changed
+- Simulation shows one direction only: the arrow next to Simulate is now a fixed key ("Current flows + to −"), not a switch that flipped the arrows. Showing electron flow (− to +) instead is a choice under Settings > Simulation arrows show.
 ### Added
 - **Home** (M1.5): ChalkLab now opens on Home: continue the last board, new board, open a file, recent boards with preview pictures (delete from this device), samples, module tiles, Meet tip, install. "Open ChalkLab on: Home / Last board" setting. Every tab has its own address (`#home`, `#board`, `#material`); app shortcuts for each.
 - **ChalkLab logo** (owner's design) for the app icons, favicon, tab bar and Home.

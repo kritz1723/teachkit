@@ -119,10 +119,11 @@ output { color: var(--muted); }
 #simbar[hidden] { display: none; }
 #simbar .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff8a00; flex: none; animation: simpulse 1.2s ease-in-out infinite; }
 #simbar .msg { font-size: 14px; }
-#simbar .flow { gap: 4px; white-space: nowrap; border-left: 1px solid #e3e3e3; border-radius: 0; padding-left: 10px; }
+#simbar .flow .short { display: none; }
+#simbar .flow { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 13px; color: #555; border-left: 1px solid #e3e3e3; padding: 0 4px 0 10px; }
 @keyframes simpulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { #simbar .dot { animation: none; } }
-@media (max-width: 900px) { #simbar { top: auto; bottom: 118px; left: 60px; right: 8px; transform: none; max-width: none; } #simbar .msg { flex: 1; font-size: 13px; } #simbar .flow span { display: none; } }
+@media (max-width: 900px) { #simbar { top: auto; bottom: 118px; left: 60px; right: 8px; transform: none; max-width: none; } #simbar .msg { flex: 1; font-size: 13px; } #simbar .flow { padding-left: 6px; } #simbar .flow .long { display: none; } #simbar .flow .short { display: inline; } }
 
 /* In-place text editor */
 .ted {
