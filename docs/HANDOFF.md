@@ -11,6 +11,7 @@ Date: 2026-12-21
 - Deploy: GitHub Actions workflow `.github/workflows/pages.yml` deploys `main` to GitHub Pages
   (owner sets Settings > Pages > Source: GitHub Actions once).
 - Not yet done from step 1-2 scope: coarse spatial index for culling/eraser (bounds check only for now).
+- **Build step 6 done**: circuit symbols, wires, junctions, value editor, netlist + tests. **Format v1 is frozen** (`tests/fixtures/v1-all-types.json` must always load).
 - **Build step 5 done**: ports/attachment system, sticky notes, connectors (port 'auto').
 - **Build step 4 done**: select/move, shapes, text, laser, PNG export, new toolbar layout. No resize/rotate handles for shapes yet.
 - **Build step 3 done**: IndexedDB autosave of the current board, JSON save/open, `migrate()`, v1 fixture tests. Older boards stay in IndexedDB when a new board is started; the notes library to browse them is step 8.
@@ -38,4 +39,4 @@ Stylus: pen tablet on a PC. Owner will add more devices later, so input behaviou
 9. Google Drive (GIS token model; owner must create an OAuth client ID — write the setup guide in README).
 10. Measuring tools, shape snap, stamps, diagram parts.
 
-Next: build-order step 6 (circuits), then a simulation proof of concept the owner asked for (battery + switch + bulb that lights).
+Next: simulation proof of concept the owner asked for (cell + switch + bulb that lights when the switch is closed, "Simulate" button), then step 7 (equations, images).

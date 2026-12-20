@@ -30,7 +30,7 @@ export class UI {
     app.bus.on('save', () => this.refreshSave());
     app.bus.on('note', () => { this.titleEl.value = app.note.title; });
     app.bus.on('toast', ({ msg, ms }) => this.toast(msg, ms));
-    app.bus.on('escape', () => { this.showPanel(false); this.showMenu(false); });
+    app.bus.on('escape', () => { this.showPanel(false); this.showMenu(false); r.querySelector('#editor').hidden = true; });
   }
 
   btn(act, icon, label, { on, arg, dis, key, text } = {}) {

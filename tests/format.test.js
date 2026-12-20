@@ -54,3 +54,21 @@ test('file name is safe', () => {
   assert.equal(fileName({ title: "Ohm's law: V = IR" }), 'ohms-law-v-ir.teachkit.json');
   assert.equal(fileName({ title: '' }), 'board.teachkit.json');
 });
+
+// Format v1 is frozen: this board must keep opening, unchanged, in every later version.
+import { extractNetlist } from '../js/modules/circuits/netlist.js';
+const all = readFileSync(new URL('./fixtures/v1-all-types.json', import.meta.url), 'utf8');
+
+test('v1 freeze: a board with every object type loads and round-trips', () => {
+  const n = parse(all);
+  const types = new Set(n.pages[0].objects.map((o) => o.type));
+  assert.deepEqual([...types].sort(), ['connector', 'junction', 'shape', 'sticky', 'stroke', 'symbol', 'text', 'wire']);
+  assert.deepEqual(parse(serialise(n)), n);
+});
+
+test('v1 freeze: the circuit in the fixture is one closed loop', () => {
+  const net = extractNetlist(parse(all).pages[0].objects);
+  assert.equal(net.components.length, 3);
+  assert.equal(net.nodeCount, 3);
+  assert.deepEqual(net.loose, []);
+});

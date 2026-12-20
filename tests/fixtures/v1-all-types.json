@@ -1,0 +1,33 @@
+{
+  "kind": "teachkit-note",
+  "v": 1,
+  "id": "00000000-0000-4000-8000-000000000001",
+  "title": "Every object type (format v1 freeze)",
+  "subject": "Physics",
+  "tags": ["fixture"],
+  "created": 1766275200000,
+  "updated": 1766275200000,
+  "modules": ["whiteboard", "circuits"],
+  "assets": {},
+  "pages": [
+    {
+      "id": "p1", "bg": "grid", "grid": 20, "view": { "x": 0, "y": 0, "zoom": 1 },
+      "objects": [
+        { "id": "st1", "type": "stroke", "kind": "pen", "color": "#1d1d1f", "w": 3, "pts": [0, 0, 0.5, 10, 10, 0.6] },
+        { "id": "sh1", "type": "shape", "kind": "arrow", "x1": 0, "y1": 0, "x2": 100, "y2": 0, "color": "#1f5bd8", "w": 3 },
+        { "id": "sh2", "type": "shape", "kind": "rect", "x": 0, "y": 0, "w": 120, "h": 80, "rot": 0, "color": "#1f5bd8", "sw": 3 },
+        { "id": "tx1", "type": "text", "x": 0, "y": 100, "text": "V = IR", "size": 28, "color": "#1d1d1f" },
+        { "id": "n1", "type": "sticky", "x": 200, "y": 0, "w": 180, "h": 140, "text": "Force", "color": "#fff3a3" },
+        { "id": "c1", "type": "connector", "from": { "id": "n1", "port": "auto" }, "to": { "id": "sh2", "port": "auto" }, "color": "#1d1d1f" },
+        { "id": "B1", "type": "symbol", "kind": "cell", "x": 500, "y": 500, "rot": 0, "flip": false, "label": "B1", "params": { "V": 1.5 } },
+        { "id": "S1", "type": "symbol", "kind": "switch", "x": 340, "y": 340, "rot": 90, "flip": false, "label": "S1", "params": { "closed": true } },
+        { "id": "L1", "type": "symbol", "kind": "bulb", "x": 500, "y": 180, "rot": 0, "flip": false, "label": "L1", "params": { "R": 10 } },
+        { "id": "J1", "type": "junction", "x": 660, "y": 500 },
+        { "id": "w1", "type": "wire", "hv": "v", "from": { "id": "S1", "port": "a" }, "to": { "id": "L1", "port": "a" }, "pts": [[340, 300], [340, 180], [460, 180]] },
+        { "id": "w2", "type": "wire", "hv": "h", "from": { "id": "L1", "port": "b" }, "to": { "id": "J1", "port": "j" }, "pts": [[540, 180], [660, 180], [660, 500]] },
+        { "id": "w3", "type": "wire", "hv": "h", "from": { "id": "J1", "port": "j" }, "to": { "id": "B1", "port": "-" }, "pts": [[660, 500], [540, 500]] },
+        { "id": "w4", "type": "wire", "hv": "h", "from": { "id": "B1", "port": "+" }, "to": { "id": "S1", "port": "b" }, "pts": [[460, 500], [340, 500], [340, 380]] }
+      ]
+    }
+  ]
+}
