@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- **Home** (M1.5): ChalkLab now opens on Home: continue the last board, new board, open a file, recent boards with preview pictures (delete from this device), samples, module tiles, Meet tip, install. "Open ChalkLab on: Home / Last board" setting. Every tab has its own address (`#home`, `#board`, `#material`); app shortcuts for each.
+- **ChalkLab logo** (owner's design) for the app icons, favicon, tab bar and Home.
 - **Install ChalkLab** as an app (M2): Install button in the tab bar and Board menu (Chrome/Edge on Windows, Android; Safari Add to Home Screen). Own window, Start menu and desktop icon, app shortcuts to Board and Material, works offline (service worker, network first so updates arrive straight away), asks the browser to keep saved boards. New ChalkLab icon.
 - **ChalkLab** (formerly TeachKit): one app with tabs at the top left, **Board** (Module 1) and **Material** (books; the library arrives in M3). Modules can extend the board, add a tab, or answer links from other modules. `#material` in the address opens that tab. Saved boards, settings and files carry over unchanged; new files are named `*.chalklab.json`.
 - Board menu > Recent boards: every board saved in this browser, newest first; tap to reopen (opening a sample or a new board no longer looks like it wiped the last one).

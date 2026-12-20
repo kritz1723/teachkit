@@ -6,10 +6,12 @@ import { Installer } from './shell/install.js';
 import whiteboard from './modules/whiteboard/index.js';
 import circuits from './modules/circuits/index.js';
 import material from './modules/material/index.js';
+import home from './modules/home/index.js';
 
 const app = new App(document.getElementById('app'));
 app.installer = new Installer(app); // offline support and the Install ChalkLab button
 const shell = new Shell(app.root, app)
+  .use(home)         // Home tab: continue, recent boards, samples, modules (opens first)
   .use(whiteboard)   // board tools: pen, shapes, text, notes, connectors, laser
   .use(circuits)     // circuit parts, wires, Simulate
   .use(material);    // Material tab: books (M3), clips into the board (M4)

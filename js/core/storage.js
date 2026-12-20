@@ -35,12 +35,24 @@ export class Storage {
     return true;
   }
 
+  // Small preview pictures for Home, kept in the meta store under 'thumb:<id>' (no schema change).
+  async saveThumb(id, blob) { if (this.ok && blob) await req(this.tx('meta', 'readwrite').put(blob, 'thumb:' + id)); }
+  async loadThumb(id) { return this.ok ? (await req(this.tx('meta').get('thumb:' + id))) ?? null : null; }
+  async deleteNote(id) {
+    if (!this.ok) return false;
+    const os = this.db.transaction(['notes', 'meta'], 'readwrite');
+    os.objectStore('notes').delete(id);
+    os.objectStore('meta').delete('thumb:' + id);
+    await new Promise((res, rej) => { os.oncomplete = res; os.onerror = () => rej(os.error); });
+    return true;
+  }
+
   async loadNote(id) { return this.ok ? (await req(this.tx('notes').get(id))) ?? null : null; }
   async lastNoteId() { return this.ok ? (await req(this.tx('meta').get('lastNoteId'))) ?? null : null; }
   async setLastNoteId(id) { if (this.ok) await req(this.tx('meta', 'readwrite').put(id, 'lastNoteId')); }
   async listNotes() {
     if (!this.ok) return [];
     const all = await req(this.tx('notes').getAll());
-    return all.map((n) => ({ id: n.id, title: n.title, updated: n.updated })).sort((a, b) => b.updated - a.updated);
+    return all.map((n) => ({ id: n.id, title: n.title, updated: n.updated, pages: n.pages?.length || 0 })).sort((a, b) => b.updated - a.updated);
   }
 }

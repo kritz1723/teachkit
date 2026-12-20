@@ -142,7 +142,7 @@ export class App {
   changed(c, how) {
     touchedIds(c).forEach((id) => this.cache.delete(id));
     this._index = null;
-    this.note.updated = Date.now();
+    this.note.updated = Date.now(); this._thumbDirty = true;
     if (how !== 'do') {
       const pid = pageOfCmd(c), i = this.note.pages.findIndex((p) => p.id === pid);
       if (i >= 0) this.pageIndex = i;
@@ -225,7 +225,7 @@ export class App {
 
   // ---- notes: load, autosave, files ----
   setNote(note) {
-    this.note = note;
+    this.note = note; this._thumbDirty = true;
     this.history = new History(note, { onChange: (c, how) => this.changed(c, how) });
     this.pageIndex = 0; this.cache.clear(); this.hidden.clear(); this.selection.clear(); this.live = null; this._index = null;
     this.invalidate('bg', 'objects', 'live', 'overlay');
@@ -252,15 +252,53 @@ export class App {
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.saveNow(), ms);
   }
-  async saveNow() {
+  // opts.thumb: also refresh the board's preview picture now (otherwise at most every 10 s).
+  async saveNow(opts = {}) {
     clearTimeout(this.saveTimer);
     if (!this.storage.ok) { this.setSaveState('off'); return; }
     this.setSaveState('saving');
-    try { await this.storage.saveNote(this.note); this.setSaveState('saved'); }
-    catch (e) { console.error(e); this.setSaveState('error'); }
+    try {
+      await this.storage.saveNote(this.note);
+      const fresh = this._thumbFor !== this.note.id; // a board seen for the first time gets its preview at once
+      if (fresh || (this._thumbDirty && (opts.thumb || Date.now() - (this._thumbAt || 0) > 10000))) this.saveThumb();
+      this.setSaveState('saved');
+    } catch (e) { console.error(e); this.setSaveState('error'); }
+  }
+  // Draws the preview now (so it shows this board even if another opens next), then encodes and
+  // stores it in the background: opening a board never waits for the picture.
+  saveThumb() {
+    this._thumbDirty = false; this._thumbAt = Date.now(); this._thumbFor = this.note.id;
+    const id = this.note.id, cv = this.drawThumb();
+    cv.toBlob((blob) => {
+      if (!blob) return;
+      this.storage.saveThumb(id, blob).then(() => { this.thumbsSaved = (this.thumbsSaved || 0) + 1; this.bus.emit('boards'); }).catch(() => {});
+    }, 'image/png');
+  }
+  // A small picture of the current page: its content fitted into w x h, on its paper.
+  drawThumb(w = 360, h = 225) {
+    const pg = this.page, b = this.contentBounds();
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    let scale = 0.5, cx = 0, cy = 0;
+    if (b) {
+      const pad = 24, bw = b.x1 - b.x0 + 2 * pad, bh = b.y1 - b.y0 + 2 * pad;
+      scale = Math.min(1, w / bw, h / bh); cx = (b.x0 + b.x1) / 2; cy = (b.y0 + b.y1) / 2;
+    }
+    const r = { x0: cx - w / 2 / scale, y0: cy - h / 2 / scale, x1: cx + w / 2 / scale, y1: cy + h / 2 / scale };
+    ctx.setTransform(scale, 0, 0, scale, -r.x0 * scale, -r.y0 * scale);
+    this.drawBackground(ctx, pg, r, scale);
+    this.drawObjects(ctx, r, false);
+    return cv;
+  }
+  async deleteBoard(id) {
+    if (id === this.note.id) return false;
+    await this.storage.deleteNote(id);
+    this.bus.emit('boards');
+    return true;
   }
   async newBoard() {
-    await this.saveNow();
+    await this.saveNow({ thumb: true });
     this.setNote(newNote());
     await this.saveNow();
     this.toast('New board. Your previous board is still saved in this browser.');
@@ -271,7 +309,7 @@ export class App {
     try {
       const saved = await this.storage.loadNote(id);
       if (!saved) { this.toast('That board is no longer saved here.', 5000); return; }
-      await this.saveNow();
+      await this.saveNow({ thumb: true });
       this.setNote(migrate(saved, this.types));
       await this.saveNow();
       this.toast(`Opened "${this.note.title}".`);
@@ -285,7 +323,7 @@ export class App {
   async openTemplate(id) {
     const t = this.templates.find((x) => x.id === id);
     if (!t) { this.toast('No sample called "' + id + '".', 5000); return false; }
-    await this.saveNow();
+    await this.saveNow({ thumb: true });
     const note = newNote();
     note.title = t.title;
     note.pages[0].objects = t.build();
@@ -334,7 +372,7 @@ export class App {
   async importFile(file) {
     try {
       const note = parse(await file.text(), this.types);
-      await this.saveNow();
+      await this.saveNow({ thumb: true });
       this.setNote(note);
       await this.saveNow();
       this.toast(`Opened "${note.title}".`);
@@ -511,7 +549,7 @@ export class App {
     if (!id) return;
     q.delete('sample');
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
-    await this.openTemplate(id);
+    if (await this.openTemplate(id)) this.bus.emit('show-tab', 'board');
   }
 
   key(e) {
