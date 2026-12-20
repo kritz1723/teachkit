@@ -69,6 +69,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row input[type=range] { accent-color: var(--accent); }
 select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
 output { color: var(--muted); }
+.row small { display: block; color: var(--muted); font-size: 13px; }
 .status { margin: 12px 0 6px; padding: 8px 10px; background: #f3f5f8; border-radius: 8px; font-variant-numeric: tabular-nums; }
 .tip { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
 .close { width: 100%; height: 40px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }

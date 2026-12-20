@@ -93,6 +93,7 @@ export class UI {
         <option value="erase">Erases while held</option><option value="none">Does nothing</option></select></label>
       <label class="row"><span>Finger draws</span><select id="s-touch">
         <option value="auto">Until a pen is used</option><option value="always">Always</option><option value="never">Never</option></select></label>
+      <label class="row"><span>Low-latency ink<small>Experimental. Turn off if the board goes black.</small></span><input type="checkbox" id="s-lowlat"${s.lowLatency ? ' checked' : ''}></label>
       <div class="status" id="s-status">Move your pen over the board to test it.</div>
       <p class="tip">Pen tablet on Windows drawing with no pressure? Turn on <b>Windows Ink</b> in the tablet's settings (Wacom: Tablet Properties, Mapping), then reload.</p>
       <button class="close" data-act="settings">Done</button>`;
@@ -104,6 +105,10 @@ export class UI {
     $('s-smoothing').addEventListener('input', (e) => { this.app.settings.set('smoothing', +e.target.value); sv(); });
     $('s-barrel').addEventListener('change', (e) => this.app.settings.set('barrel', e.target.value));
     $('s-touch').addEventListener('change', (e) => this.app.settings.set('touchDraw', e.target.value));
+    $('s-lowlat').addEventListener('change', (e) => {
+      this.app.settings.set('lowLatency', e.target.checked);
+      this.toast('Reload the page to apply low-latency ink.', 4000);
+    });
     this.statusEl = $('s-status');
   }
 

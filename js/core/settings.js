@@ -5,6 +5,7 @@ export const DEFAULTS = {
   smoothing: 0.5,     // 0..1 ink smoothing
   barrel: 'erase',    // pen side button: 'erase' while held, or 'none'
   touchDraw: 'auto',  // 'auto' = fingers draw until a pen is seen, 'never', 'always'
+  lowLatency: false,  // desynchronized live canvas; off by default: some GPUs show it as solid black
 };
 
 export class Settings {
