@@ -1,0 +1,86 @@
+// 'stroke' object type: { pts:[x,y,p,...], color, w, kind:'pen'|'hl' }
+import { widthAt, resample, distToSeg, boundsOf } from '../../core/geom.js';
+
+export const HL_ALPHA = 0.35;
+
+const area = (q) => {
+  let a = 0;
+  for (let i = 0; i < q.length; i++) { const p = q[i], n = q[(i + 1) % q.length]; a += p[0] * n[1] - n[0] * p[1]; }
+  return a;
+};
+function quad(path, q) {
+  if (area(q) < 0) q.reverse(); // same winding as arcs, so nonzero fill unions everything
+  path.moveTo(q[0][0], q[0][1]);
+  for (let i = 1; i < 4; i++) path.lineTo(q[i][0], q[i][1]);
+  path.closePath();
+}
+function circle(path, x, y, r) { path.moveTo(x + r, y); path.arc(x, y, r, 0, Math.PI * 2); }
+
+// Pen: variable-width outline made of quads + round joints/caps, filled once.
+// Highlighter: constant-width centre line, stroked once (no self-overlap darkening).
+export function buildPath(pts, w, kind) {
+  const t = resample(pts, 1.5), n = t.length, path = new Path2D();
+  if (!n) return path;
+  if (kind === 'hl') {
+    path.moveTo(t[0][0], t[0][1]);
+    if (n === 1) path.lineTo(t[0][0] + 0.01, t[0][1]);
+    for (let i = 1; i < n; i++) path.lineTo(t[i][0], t[i][1]);
+    return path;
+  }
+  const r = t.map((p) => widthAt(w, p[2]) / 2);
+  if (n === 1) { circle(path, t[0][0], t[0][1], r[0]); return path; }
+  const L = [], R = [];
+  let nx = 0, ny = 1;
+  for (let i = 0; i < n; i++) {
+    const a = t[Math.max(0, i - 1)], b = t[Math.min(n - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    if (len > 1e-6) { nx = -dy / len; ny = dx / len; }
+    L.push([t[i][0] + nx * r[i], t[i][1] + ny * r[i]]);
+    R.push([t[i][0] - nx * r[i], t[i][1] - ny * r[i]]);
+  }
+  for (let i = 0; i < n - 1; i++) quad(path, [L[i], L[i + 1], R[i + 1], R[i]]);
+  circle(path, t[0][0], t[0][1], r[0]);
+  circle(path, t[n - 1][0], t[n - 1][1], r[n - 1]);
+  for (let i = 1; i < n - 1; i++) { // round joints where the line turns sharply
+    const ax = t[i][0] - t[i - 1][0], ay = t[i][1] - t[i - 1][1], bx = t[i + 1][0] - t[i][0], by = t[i + 1][1] - t[i][1];
+    const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+    if (la && lb && (ax * bx + ay * by) / (la * lb) < 0.9) circle(path, t[i][0], t[i][1], r[i]);
+  }
+  return path;
+}
+
+const halfWidth = (o, p) => (o.kind === 'hl' ? o.w : widthAt(o.w, p)) / 2;
+
+export function render(ctx, o, path) {
+  if (o.kind === 'hl') {
+    ctx.save();
+    ctx.globalAlpha = HL_ALPHA; ctx.strokeStyle = o.color; ctx.lineWidth = o.w;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.stroke(path);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = o.color; ctx.fill(path);
+  }
+}
+
+export const strokeType = {
+  prepare(o) {
+    let maxP = 0;
+    for (let i = 2; i < o.pts.length; i += 3) maxP = Math.max(maxP, o.pts[i]);
+    return { path: buildPath(o.pts, o.w, o.kind), bounds: boundsOf(o.pts, halfWidth(o, maxP) + 1) };
+  },
+  render(ctx, o, c) { render(ctx, o, c.path); },
+  zIndex: (o) => (o.kind === 'hl' ? 0 : 1), // highlighter sits under ink
+  hitTest(o, x, y, r) {
+    const p = o.pts, n = p.length / 3;
+    if (n === 1) return Math.hypot(x - p[0], y - p[1]) <= r + halfWidth(o, p[2]);
+    for (let i = 0; i < n - 1; i++) {
+      const j = 3 * i;
+      const d = distToSeg(x, y, p[j], p[j + 1], p[j + 3], p[j + 4]);
+      if (d <= r + halfWidth(o, Math.max(p[j + 2], p[j + 5]))) return true;
+    }
+    return false;
+  },
+  ports: () => [],
+  migrate: (o) => o,
+};

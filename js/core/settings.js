@@ -1,0 +1,21 @@
+// Device/input settings, kept apart from notes (changing them never touches a saved board).
+const KEY = 'teachkit.settings.v1';
+export const DEFAULTS = {
+  pressure: true,     // use pen pressure for width
+  smoothing: 0.5,     // 0..1 ink smoothing
+  barrel: 'erase',    // pen side button: 'erase' while held, or 'none'
+  touchDraw: 'auto',  // 'auto' = fingers draw until a pen is seen, 'never', 'always'
+};
+
+export class Settings {
+  constructor() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* storage unavailable */ }
+    this.v = { ...DEFAULTS, ...saved };
+  }
+  get() { return this.v; }
+  set(k, val) {
+    this.v[k] = val;
+    try { localStorage.setItem(KEY, JSON.stringify(this.v)); } catch { /* ignore */ }
+  }
+}

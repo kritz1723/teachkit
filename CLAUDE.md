@@ -22,6 +22,9 @@ Read before coding:
 - Run locally: `python3 -m http.server 8000`, open http://localhost:8000 in Chrome.
 - Update `CHANGELOG.md` under "Unreleased" with each change.
 - Small commits, one build-order step (or part of one) per commit/PR.
+- **Shipping (owner's standing instruction):** always go through a pull request, and do it automatically
+  without asking: push the branch, open a PR into `main`, merge it once tests pass, and confirm the
+  GitHub Actions deploy to Pages (https://kritz1723.github.io/teachkit/) succeeded. Never push straight to `main`.
 - Tests live in `tests/` (plain JS, runnable in the browser or with `node --test` for pure logic like netlist and migrate).
 
 ## Owner

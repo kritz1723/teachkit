@@ -2,7 +2,7 @@
 
 A browser-based teaching toolkit for physics and maths, built for teaching online by sharing a browser tab in Google Meet, with a stylus.
 
-> **Status:** planning complete, application code not started yet. See [docs/HANDOFF.md](docs/HANDOFF.md).
+> **Status:** build steps 1–2 done: pen, highlighter, eraser, undo/redo, pages, backgrounds. Boards are not saved yet (step 3). See [docs/HANDOFF.md](docs/HANDOFF.md).
 
 **Module 1: Whiteboard** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 
@@ -17,23 +17,37 @@ python3 -m http.server 8000
 # open http://localhost:8000 in Chrome
 ```
 
+Run the tests with `npm test` (Node 22+).
+
+## Deploy (GitHub Pages via GitHub Actions)
+
+Every push to `main` runs the tests and deploys the site with `.github/workflows/pages.yml`.
+One-time setup: in the repo, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+The site is then at `https://kritz1723.github.io/teachkit/`, which also works on a phone for testing.
+
+## Pen tablets (Wacom, XP-Pen, Huion) on Windows
+
+Chrome only gets pen pressure when **Windows Ink** is on in the tablet driver (Wacom: Tablet Properties → Mapping → Use Windows Ink).
+Open **Settings** (gear) in TeachKit: the readout shows whether your pen is seen as a pen, with pressure, or as a mouse.
+
 ## Teaching in Google Meet
 
 1. Open TeachKit in its own Chrome tab.
 2. In Meet, choose **Present → A tab** and pick the TeachKit tab.
 3. Press **H** to hide the toolbar for a clean view.
 
-## Controls (planned)
+## Controls
 
 | Action | Stylus / mouse | Key |
 |---|---|---|
 | Pen | draw | P |
 | Highlighter | draw | L |
-| Eraser | pen's eraser end or barrel button | E |
-| Pan | two fingers, or hold Space and drag, or middle mouse | Space |
+| Eraser | pen's eraser end or side button (setting) | E |
+| Pan | two fingers, hold Space and drag, middle mouse, or scroll wheel | Space |
 | Zoom | pinch, or Ctrl + scroll | Ctrl +/- , 0 to reset |
 | Undo / redo | | Ctrl+Z / Ctrl+Y |
-| Next / previous page | | PageDown / PageUp |
+| Next / previous page (next on the last page adds one) | | PageDown / PageUp |
+| Change background | grid button | |
 | Hide toolbar | | H |
 
 ## Project docs
