@@ -16,8 +16,12 @@ export class Shell {
     this.current = 'board';
     this.bar = root.querySelector('#tabs');
     this.views = root.querySelector('#views');
-    this.bar.addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) this.show(b.dataset.tab); });
+    this.bar.addEventListener('click', (e) => {
+      if (e.target.closest('[data-install]')) return this.app.installer?.install();
+      const b = e.target.closest('[data-tab]'); if (b) this.show(b.dataset.tab);
+    });
     addEventListener('hashchange', () => this.fromHash());
+    app.bus.on('ui', () => this.renderBar());
     app.shell = this;
   }
 
@@ -43,7 +47,8 @@ export class Shell {
 
   renderBar() {
     this.bar.innerHTML = `<span class="brand" title="${APP_NAME}">${APP_NAME}</span>` + this.tabs.map((t) =>
-      `<button class="tab${t.id === this.current ? ' on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${t.id === this.current}" title="${t.label}">${t.icon || ''}<span>${t.label}</span></button>`).join('');
+      `<button class="tab${t.id === this.current ? ' on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${t.id === this.current}" title="${t.label}">${t.icon || ''}<span>${t.label}</span></button>`).join('')
+      + (this.app.installer?.canPrompt && !this.app.installer.installed ? `<button class="tab install" data-install title="Install ChalkLab as an app on this device">${icons.download}<span>Install</span></button>` : '');
   }
 
   show(id) {

@@ -37,7 +37,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir -p _site
-          cp -r index.html css js _site/
+          cp -r index.html css js icons manifest.webmanifest sw.js _site/
           [ -d vendor ] && cp -r vendor _site/ || true
           touch _site/.nojekyll
       # Browsers may cache each file for 10 minutes, so right after a deploy a phone could mix old
@@ -50,6 +50,13 @@ jobs:
           sed -i -E "s#(src=\"js/main\.js)\"#\1?v=$v\"#; s#(href=\"css/app\.css)\"#\1?v=$v\"#" _site/index.html
           if grep -rqE "from '\.{1,2}/[^']+\.js'" _site/js; then echo 'unversioned import left'; exit 1; fi
           grep -q "main.js?v=$v" _site/index.html
+      # Offline: give the service worker this version and the full file list to store on install.
+      - name: Fill service worker file list
+        run: |
+          v="${GITHUB_SHA::8}"
+          files=$(cd _site && { echo index.html; echo manifest.webmanifest; find css js icons -type f | sort; } | sed -E "s#^(js/.*\.js|css/app\.css)$#\1?v=$v#; s#.*#'&'#" | paste -sd, -)
+          sed -i "s#^const VERSION = 'dev';#const VERSION = '$v';#; s#^const PRECACHE = \[\];#const PRECACHE = [$files];#" _site/sw.js
+          grep -q "const VERSION = '$v'" _site/sw.js && grep -q "main.js?v=$v" _site/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

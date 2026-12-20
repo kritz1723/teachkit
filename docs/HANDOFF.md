@@ -3,6 +3,7 @@
 Date: 2026-12-21
 
 ## Status
+- **M2 done**: installable from the website (manifest, icons in `icons/`, `sw.js` offline network-first, Install button). Chrome reports no installability errors.
 - **Renamed to ChalkLab; M1 done** (shell with Board and Material tabs, module registry, links). Owner approved (2026-12-20): name ChalkLab, install-from-website first, books from a PC folder *and* imported, order M1–M4 then recognition R1–R3. Owner will use their own Claude API key and wants cost monitoring (per-conversion cost, monthly totals, budget) before deciding long term.
 - Requirements approved by the owner (`docs/REQUIREMENTS.md`).
 - Architecture written and reviewed by an Opus advisor; review folded in (`docs/ARCHITECTURE.md`).
@@ -42,4 +43,4 @@ Stylus: pen tablet on a PC. Owner will add more devices later, so input behaviou
 9. Google Drive (GIS token model; owner must create an OAuth client ID — write the setup guide in README).
 10. Measuring tools, shape snap, stamps, diagram parts.
 
-Next: M2 (install from the website), M3 (Material library), M4 (marks and clips), then R1–R3 (recognition with cost tracking), then step 7 onwards.
+Next: M3 (Material library), M4 (marks and clips), then R1–R3 (recognition with cost tracking), then step 7 onwards.

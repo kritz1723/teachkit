@@ -10,6 +10,20 @@ A teaching app for physics and maths, built for teaching online by sharing a bro
 
 **Module 1: Board** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 
+## Install on Windows (or a phone)
+
+ChalkLab installs straight from the website, with no installer file:
+
+1. Open https://kritz1723.github.io/teachkit/ in **Chrome** or **Edge**.
+2. Click **Install** in the tab bar at the top left (or Board menu > **Install ChalkLab on this device**).
+   Chrome also shows an install icon at the right end of the address bar.
+3. ChalkLab opens in its own window, with a Start menu entry and a desktop icon. Right-click the taskbar icon to pin it.
+
+It works offline and updates itself: when online it always loads the newest version.
+To share it in Google Meet, choose **Share screen > A window > ChalkLab** (or keep using it in a Chrome tab and share the tab).
+On Android use Chrome's menu > *Install app*; on iPhone/iPad use Safari's Share > *Add to Home Screen*.
+To uninstall: in the ChalkLab window, open the ⋯ menu > *Uninstall ChalkLab*. Boards stay saved in the browser.
+
 ## Run it
 
 ChalkLab is plain HTML, CSS and JavaScript with no build step. Because it uses ES modules, open it through a local web server rather than by double-clicking the file:
