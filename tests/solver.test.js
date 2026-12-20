@@ -1,0 +1,102 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { extractNetlist } from '../js/modules/circuits/netlist.js';
+import { defaultParams } from '../js/modules/circuits/symbols.js';
+import { solve, brightness, R_INTERNAL } from '../js/modules/circuits/solver.js';
+
+let k = 0;
+const sym = (id, kind, params = {}) => ({ id, type: 'symbol', kind, label: id, x: 0, y: 0, rot: 0, flip: false, params: { ...defaultParams(kind), ...params } });
+const w = (a, ap, b, bp) => ({ id: 'w' + k++, type: 'wire', pts: [[0, 0], [0, 0]], hv: 'h', from: { id: a, port: ap }, to: { id: b, port: bp } });
+const near = (a, b, tol = 1e-3) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b}`);
+const run = (objs) => solve(extractNetlist(objs));
+
+// the owner's circuit: cell, switch, bulb in a loop
+const loop = (closed) => [sym('B', 'cell', { V: 1.5 }), sym('S', 'switch', { closed }), sym('L', 'bulb', { R: 10 }),
+  w('B', '+', 'S', 'a'), w('S', 'b', 'L', 'a'), w('L', 'b', 'B', '-')];
+
+test('closed switch: the bulb carries I = V / (R + r) and glows', () => {
+  const r = run(loop(true)), I = r.parts.L.I;
+  near(I, 1.5 / (10 + R_INTERNAL + 1e-3), 1e-4);
+  near(r.parts.B.I, -I, 1e-6); // the cell supplies it (current leaves the + pin)
+  assert.ok(brightness(r.parts.L.P) > 0.9);
+  assert.ok(!r.short);
+});
+
+test('open switch: no current, bulb dark', () => {
+  const r = run(loop(false));
+  near(r.parts.L.I, 0, 1e-6);
+  assert.ok(brightness(r.parts.L.P) < 0.01);
+});
+
+test('two bulbs in series share the voltage and are dimmer', () => {
+  const objs = [sym('B', 'cell', { V: 1.5 }), sym('L1', 'bulb'), sym('L2', 'bulb'),
+    w('B', '+', 'L1', 'a'), w('L1', 'b', 'L2', 'a'), w('L2', 'b', 'B', '-')];
+  const r = run(objs);
+  near(r.parts.L1.I, 1.5 / (20 + R_INTERNAL), 1e-4);
+  assert.ok(brightness(r.parts.L1.P) < 0.6);
+});
+
+test('parallel resistors through junctions; meters read current and voltage', () => {
+  const objs = [sym('B', 'battery', { V: 9 }), sym('A', 'ammeter'), sym('R1', 'resistor', { R: 100 }), sym('R2', 'resistor', { R: 100 }), sym('V', 'voltmeter'),
+    { id: 'J1', type: 'junction' }, { id: 'J2', type: 'junction' },
+    w('B', '+', 'A', 'a'), w('A', 'b', 'J1', 'j'), w('J1', 'j', 'R1', 'a'), w('J1', 'j', 'R2', 'a'),
+    w('R1', 'b', 'J2', 'j'), w('R2', 'b', 'J2', 'j'), w('J2', 'j', 'B', '-'), w('V', 'a', 'J1', 'j'), w('V', 'b', 'J2', 'j')];
+  const r = run(objs);
+  near(r.parts.A.I, 9 / (50 + R_INTERNAL + 1e-3), 1e-3);  // ammeter: total current
+  near(r.parts.R1.I, r.parts.A.I / 2, 1e-4);
+  near(r.parts.V.V, 50 * r.parts.A.I, 1e-3);            // voltmeter: across the pair
+});
+
+test('diode conducts forwards only', () => {
+  const fwd = run([sym('B', 'cell', { V: 1.5 }), sym('D', 'diode'), sym('R', 'resistor', { R: 100 }),
+    w('B', '+', 'D', 'anode'), w('D', 'cathode', 'R', 'a'), w('R', 'b', 'B', '-')]);
+  assert.ok(fwd.parts.D.on);
+  near(fwd.parts.R.I, (1.5 - 0.7) / (100 + 0.5 + R_INTERNAL), 1e-4);
+  const rev = run([sym('B', 'cell', { V: 1.5 }), sym('D', 'diode'), sym('R', 'resistor', { R: 100 }),
+    w('B', '+', 'D', 'cathode'), w('D', 'anode', 'R', 'a'), w('R', 'b', 'B', '-')]);
+  assert.ok(!rev.parts.D.on);
+  near(rev.parts.R.I, 0, 1e-6);
+});
+
+test('a wire straight across the cell is flagged as a short circuit', () => {
+  const r = run([sym('B', 'cell'), sym('S', 'switch', { closed: true }), w('B', '+', 'S', 'a'), w('S', 'b', 'B', '-')]);
+  assert.ok(r.short);
+});
+
+test('parts not in a loop and floating nodes do not break the solver', () => {
+  const r = run([sym('B', 'cell'), sym('R', 'resistor'), w('B', '+', 'R', 'a')]);
+  near(r.parts.R.I, 0, 1e-6);
+  assert.ok(Object.values(r.parts).every((p) => Number.isFinite(p.I)));
+});
+
+// ---- wire currents (direction arrows) ----
+import { wireCurrents } from '../js/modules/circuits/wirecurrent.js';
+
+test('wire currents: conventional current leaves the cell + and returns to −', () => {
+  const objs = loop(true), r = run(objs), wi = wireCurrents(objs, r.parts);
+  const I = r.parts.L.I, [w1, w2, w3] = objs.slice(3);
+  near(wi.get(w1.id), I, 1e-6); // B+ -> S.a: from -> to
+  near(wi.get(w2.id), I, 1e-6); // S.b -> L.a
+  near(wi.get(w3.id), I, 1e-6); // L.b -> B-
+  const flipped = { ...w1, from: w1.to, to: w1.from }; // same wire drawn the other way
+  near(wireCurrents([...objs.slice(0, 3), flipped, w2, w3], r.parts).get(w1.id), -I, 1e-6);
+});
+
+test('wire currents: open switch carries nothing', () => {
+  const objs = loop(false), wi = wireCurrents(objs, run(objs).parts);
+  for (const v of wi.values()) near(v, 0, 1e-6);
+});
+
+test('wire currents split and rejoin through junctions', () => {
+  const J1 = { id: 'J1', type: 'junction', x: 0, y: 0 }, J2 = { id: 'J2', type: 'junction', x: 0, y: 0 };
+  const objs = [sym('B', 'cell', { V: 1.5 }), sym('L1', 'bulb', { R: 10 }), sym('L2', 'bulb', { R: 10 }), J1, J2,
+    w('B', '+', 'J1', 'j'), w('J1', 'j', 'L1', 'a'), w('J1', 'j', 'L2', 'a'),
+    w('L1', 'b', 'J2', 'j'), w('L2', 'b', 'J2', 'j'), w('J2', 'j', 'B', '-')];
+  const r = run(objs), wi = wireCurrents(objs, r.parts), ws = objs.filter((o) => o.type === 'wire');
+  const half = r.parts.L1.I;
+  assert.ok(half > 0.05);
+  near(wi.get(ws[0].id), 2 * half, 1e-6); // trunk into the junction
+  near(wi.get(ws[1].id), half, 1e-6);
+  near(wi.get(ws[2].id), half, 1e-6);
+  near(wi.get(ws[5].id), 2 * half, 1e-6); // trunk back to −
+});

@@ -38,6 +38,8 @@ export class App {
     this.style = {};
     this.selectionActions = []; // { act, label, icon, when(objs), run(objs, app) }
     this.keys = new Map();      // plain key -> handler(e) registered by modules
+    this.extraSettings = [];    // { key, label, options:[[value,label]], onChange } added to the Settings panel by modules
+    this.interceptTap = null;   // (worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
     this.note = newNote();
     this.pageIndex = 0;

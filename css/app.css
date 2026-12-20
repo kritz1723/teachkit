@@ -57,6 +57,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   background: var(--ui); border-radius: 12px; box-shadow: var(--shadow); user-select: none; -webkit-user-select: none;
 }
 .pill .btn { width: 36px; height: 36px; }
+.pill .btn.txt { width: auto; }
 .pg { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
 .zv { min-width: 56px; height: 36px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-variant-numeric: tabular-nums; }
 .zv:hover { background: var(--hover); }
@@ -108,6 +109,16 @@ output { color: var(--muted); }
 }
 .clean #reveal:hover, .clean #reveal:focus-visible { opacity: 1; }
 
+/* Simulation status bar */
+#simbar { left: 50%; top: 64px; bottom: auto; right: auto; transform: translateX(-50%); padding: 4px 4px 4px 14px; gap: 10px; max-width: calc(100% - 24px); }
+#simbar[hidden] { display: none; }
+#simbar .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff8a00; flex: none; animation: simpulse 1.2s ease-in-out infinite; }
+#simbar .msg { font-size: 14px; }
+#simbar .flow { gap: 4px; white-space: nowrap; border-left: 1px solid #e3e3e3; border-radius: 0; padding-left: 10px; }
+@keyframes simpulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { #simbar .dot { animation: none; } }
+@media (max-width: 900px) { #simbar { top: auto; bottom: 118px; left: 60px; right: 8px; transform: none; max-width: none; } #simbar .msg { flex: 1; font-size: 13px; } #simbar .flow span { display: none; } }
+
 /* In-place text editor */
 .ted {
   position: fixed; z-index: 5; margin: 0; border: 1.5px dashed #1f5bd8; border-radius: 4px; outline: none; resize: none; overflow: hidden;
@@ -132,6 +143,7 @@ output { color: var(--muted); }
   .zv { min-width: 44px; }
   .zm { display: none; }
   .pill .btn { width: 32px; height: 32px; }
+  .pill .btn.txt { width: auto; }
   .save { font-size: 0; padding: 0 4px; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

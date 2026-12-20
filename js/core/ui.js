@@ -121,6 +121,7 @@ export class UI {
       <label class="row"><span>Finger draws</span><select id="s-touch">
         <option value="auto">Until a pen is used</option><option value="always">Always</option><option value="never">Never</option></select></label>
       <label class="row"><span>Low-latency ink<small>Experimental. Turn off if the board goes black.</small></span><input type="checkbox" id="s-lowlat"${s.lowLatency ? ' checked' : ''}></label>
+      ${this.app.extraSettings.map((x) => `<label class="row"><span>${esc(x.label)}</span><select data-extra="${esc(x.key)}">${x.options.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>`).join('')}
       <div class="status" id="s-status">Move your pen over the board to test it.</div>
       <p class="tip">Pen tablet on Windows drawing with no pressure? Turn on <b>Windows Ink</b> in the tablet's settings (Wacom: Tablet Properties, Mapping), then reload.</p>
       <button class="close" data-act="settings">Done</button>`;
@@ -134,6 +135,11 @@ export class UI {
     $('s-barrel').addEventListener('change', (e) => set('barrel', e.target.value));
     $('s-touch').addEventListener('change', (e) => set('touchDraw', e.target.value));
     $('s-lowlat').addEventListener('change', (e) => { set('lowLatency', e.target.checked); this.toast('Reload the page to apply low-latency ink.', 4000); });
+    for (const x of this.app.extraSettings) {
+      const sel = this.panel.querySelector(`[data-extra="${x.key}"]`);
+      sel.value = s[x.key] ?? x.options[0][0];
+      sel.addEventListener('change', () => { set(x.key, sel.value); x.onChange?.(sel.value); });
+    }
     this.statusEl = $('s-status');
   }
 
