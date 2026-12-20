@@ -26,7 +26,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   user-select: none; -webkit-user-select: none; touch-action: pan-y;
 }
 /* Options for the active tool (top centre) and board actions (top right) */
-#opts { left: 50%; top: 12px; right: auto; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 340px); overflow-x: auto; scrollbar-width: none; }
+#opts { left: 50%; top: 12px; right: auto; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 560px); overflow-x: auto; scrollbar-width: none; }
 #opts[hidden] { display: none; }
 .og { display: flex; align-items: center; gap: 4px; flex: none; }
 .og .sw { margin: 0 3px; }
@@ -103,10 +103,11 @@ output { color: var(--muted); }
   background: #1d1d1f; color: #fff; box-shadow: var(--shadow); transition: opacity .2s, transform .2s;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 901px) { #toast { max-width: min(560px, calc(100% - 600px)); } }
 
 /* Clean mode (H): nothing but the board */
 #reveal { display: none; }
-.clean #rail, .clean #pager, .clean #settings, .clean #menu, .clean #opts, .clean #top, .clean #editor { display: none; }
+.clean #tabs, .clean #rail, .clean #pager, .clean #settings, .clean #menu, .clean #opts, .clean #top, .clean #editor { display: none; }
 .clean #reveal {
   display: grid; place-items: center; position: absolute; left: 8px; top: 8px; width: 32px; height: 32px;
   border: 0; border-radius: 8px; background: var(--ui); box-shadow: var(--shadow); opacity: .35; cursor: pointer; padding: 0;
@@ -151,3 +152,24 @@ output { color: var(--muted); }
   .save { font-size: 0; padding: 0 4px; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+
+/* Shell: tab bar (top left) and module views */
+#tabs { left: 12px; top: 12px; right: auto; bottom: auto; padding: 4px 4px 4px 12px; gap: 2px; z-index: 3; }
+#tabs .brand { font-weight: 700; letter-spacing: -.01em; margin-right: 8px; white-space: nowrap; }
+#tabs .tab { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 8px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; cursor: pointer; white-space: nowrap; }
+#tabs .tab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#tabs .tab:hover { background: var(--hover); }
+#tabs .tab.on { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+#views { position: absolute; inset: 0; pointer-events: none; }
+.view { position: absolute; inset: 0; overflow: auto; background: var(--paper); pointer-events: auto; padding: 68px 24px 24px; }
+.view[hidden] { display: none; }
+.in-view #rail, .in-view #opts, .in-view #top, .in-view #pager, .in-view #settings, .in-view #menu, .in-view #editor, .in-view #reveal { display: none !important; }
+.empty { max-width: 520px; margin: 10vh auto 0; text-align: center; color: var(--muted); }
+.empty h2 { color: var(--ink); font-size: 20px; margin: 8px 0; }
+.empty-icon svg { width: 56px; height: 56px; fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 520px) {
+  #tabs { padding-left: 4px; }
+  #tabs .brand { display: none; }
+  #tabs .tab { padding: 0 8px; font-size: 13px; }
+  .view { padding: 64px 14px 14px; }
+}

@@ -51,8 +51,8 @@ test('per-type migrate hooks run', () => {
 });
 
 test('file name is safe', () => {
-  assert.equal(fileName({ title: "Ohm's law: V = IR" }), 'ohms-law-v-ir.teachkit.json');
-  assert.equal(fileName({ title: '' }), 'board.teachkit.json');
+  assert.equal(fileName({ title: "Ohm's law: V = IR" }), 'ohms-law-v-ir.chalklab.json');
+  assert.equal(fileName({ title: '' }), 'board.chalklab.json');
 });
 
 // Format v1 is frozen: this board must keep opening, unchanged, in every later version.

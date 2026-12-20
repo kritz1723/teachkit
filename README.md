@@ -1,14 +1,18 @@
-# TeachKit
+# ChalkLab
 
-A browser-based teaching toolkit for physics and maths, built for teaching online by sharing a browser tab in Google Meet, with a stylus.
+*(formerly TeachKit)*
+
+A teaching app for physics and maths, built for teaching online by sharing a browser tab in Google Meet, with a stylus.
 
 > **Status:** build steps 1–6 done: pen, highlighter, eraser, shapes, text, sticky notes, connectors, circuit symbols and wires, live circuit simulation with current-direction arrows, laser, select and move, undo/redo, pages, backgrounds, autosave, save/open as a file, PNG export. See [docs/HANDOFF.md](docs/HANDOFF.md).
 
-**Module 1: Whiteboard** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
+**One app, many modules.** Tabs along the top left: **Board** (Module 1) and **Material** (books, coming in M3/M4). Circuits plug into the Board. See [ARCHITECTURE](docs/ARCHITECTURE.md#chalklab-shell-and-modules).
+
+**Module 1: Board** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 
 ## Run it
 
-TeachKit is plain HTML, CSS and JavaScript with no build step. Because it uses ES modules, open it through a local web server rather than by double-clicking the file:
+ChalkLab is plain HTML, CSS and JavaScript with no build step. Because it uses ES modules, open it through a local web server rather than by double-clicking the file:
 
 ```bash
 git clone https://github.com/kritz1723/teachkit

@@ -1,15 +1,30 @@
-# Architecture (v1, reviewed)
+# Architecture (v1, reviewed; ChalkLab shell added in M1)
 
 ## Layout
 ```
 index.html
 css/app.css
-js/core/                 app shell, scene, commands/history, viewport, layers, input, storage
+js/shell/                ChalkLab shell: tabs, module registry, links between modules
+js/core/                 board engine (Module 1): scene, commands/history, viewport, layers, input, storage
 js/modules/whiteboard/   tools: pen, highlighter, eraser, shapes, text, sticky, connector, laser, select
-js/modules/circuits/     symbol definitions, wire tool, junctions, netlist extraction
+js/modules/circuits/     symbol definitions, wire tool, junctions, netlist, solver, simulation, samples
+js/modules/material/     Material tab: books, marks, clips into the board (M3/M4)
 js/modules/equations/    KaTeX equation blocks (KaTeX vendored locally)
 tests/                   format fixtures and netlist unit tests
 ```
+
+## ChalkLab shell and modules
+One app instance (`js/main.js`) hosts modules through `Shell` (`js/shell/shell.js`):
+- **Board** is Module 1 and always the first tab. Its engine is `core/app.js` + `core/ui.js`.
+- A module object can have any of:
+  - `install(app)`: extends the board (tools, object types with render/bounds/hitTest/ports/migrate, settings, selection actions, templates).
+  - `tab: { label, icon, mount(el, shell), show?(), hide?() }`: a full view of its own (e.g. Material).
+  - `links: { open(ref, shell) }`: answers links `{ module, ...details }`, so a board object can point into a module
+    (a clip opening its book page). `shell.open(ref)` routes them. This is how modules integrate.
+- While another tab shows, the board is suspended (`app.suspended`): no shortcuts, panels closed, simulation stopped.
+- `#<tab>` in the address opens a tab (e.g. `#material`).
+- Saved-data names stay from the TeachKit days for compatibility: IndexedDB `teachkit`, settings key `teachkit.settings.v1`,
+  file `kind: "teachkit-note"`. New exported files are named `*.chalklab.json`; any `.json` board opens.
 
 ## Units
 1 world unit = 1 CSS px at zoom 1. Circuit values are stored as SI numbers.
@@ -70,6 +85,16 @@ When an object moves, the core moves every attached end.
 - Sign-in does not work from `file://`; run a local server (see README). OAuth app stays in Testing mode.
 
 ## Build order
+Steps 1–6 are done, plus the simulation proof of concept. Approved next (2026-12-20): **M1–M4**, then hand-drawn recognition (R1–R3), then step 7 onwards (M4 covers most of step 7's image assets).
+
+- **M1** ChalkLab shell: tabs, module registry, links, rename. *(done)*
+- **M2** Install from the website: web app manifest, icons, service worker (offline, versioned cache), Install button.
+- **M3** Material library: add PDFs (folder on the PC via File System Access, or import into the app), viewer (pdf.js vendored), search, outline.
+- **M4** Marks and clips: named boxes on pages, clip object on the board (cached image in note assets + link back), page as board background.
+- **M5** (optional) Windows installer file via Tauri in GitHub Actions, attached to Releases.
+- **R1–R3** Hand-drawn circuit recognition: graph-to-circuit builder with preview; Claude reader with cost tracking; accuracy/cost comparison.
+
+Original steps:
 1. Core: scene, commands, viewport, layers, input policy.
 2. Pen, highlighter, eraser with pressure and smoothing; undo/redo.
 3. IndexedDB autosave, JSON import/export, `migrate()`, fixture tests.

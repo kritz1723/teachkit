@@ -1,9 +1,9 @@
-# CLAUDE.md — TeachKit
+# CLAUDE.md — ChalkLab (formerly TeachKit)
 
 Instructions for Claude Code working in this repo.
 
 ## What this is
-TeachKit is a browser teaching toolkit for a physics and maths teacher who teaches over Google Meet by sharing a Chrome tab, using a **stylus**. The whiteboard is module 1 of many. A live circuit simulator is planned and must run on circuits drawn with the circuit symbol kit.
+ChalkLab (formerly TeachKit) is a browser teaching app for a physics and maths teacher who teaches over Google Meet by sharing a Chrome tab, using a **stylus**. One app hosts modules (see ARCHITECTURE "ChalkLab shell and modules"): the Board is module 1, Circuits plug into it, Material (books) has its own tab. A live circuit simulator is planned and must run on circuits drawn with the circuit symbol kit.
 
 Read before coding:
 - `docs/REQUIREMENTS.md` — approved scope
@@ -12,7 +12,9 @@ Read before coding:
 
 ## Hard rules
 - Plain HTML, CSS, JavaScript ES modules. **No build step, no bundler, no framework.** Vendor any library (e.g. KaTeX) into `vendor/`; no CDNs at runtime.
-- Keep core module-agnostic: modules register tools and object types (`render`, `bounds`, `hitTest`, `ports`, `migrate`).
+- Keep core module-agnostic: modules register tools and object types (`render`, `bounds`, `hitTest`, `ports`, `migrate`), tabs and links through the shell.
+- Never rename saved-data keys (IndexedDB `teachkit`, settings key, file kind): saved boards must keep loading.
+- Books and material the owner adds are private: never commit or upload them.
 - Every scene change goes through a serialisable command so undo/redo is exact.
 - Saved notes carry `v` (format version). Never break loading of an older version: add a `migrate` step instead.
 - Circuit values are SI numbers in `params`; ids are `crypto.randomUUID()`.

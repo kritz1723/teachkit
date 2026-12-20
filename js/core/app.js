@@ -355,7 +355,7 @@ export class App {
     ctx.setTransform(scale, 0, 0, scale, -r.x0 * scale, -r.y0 * scale);
     this.drawBackground(ctx, pg, r, scale);
     this.drawObjects(ctx, r, false);
-    const name = fileName(this.note).replace('.teachkit.json', '') + `-page-${this.pageIndex + 1}.png`;
+    const name = fileName(this.note).replace(/\.(chalklab|teachkit)\.json$/, '') + `-page-${this.pageIndex + 1}.png`;
     cv.toBlob((blob) => blob && this.download(blob, name), 'image/png');
   }
 
@@ -515,6 +515,7 @@ export class App {
   }
 
   key(e) {
+    if (this.suspended) return; // another tab is showing
     if (e.target.closest?.('input,select,textarea,[contenteditable]')) return;
     const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
     if (mod) {

@@ -1,5 +1,5 @@
 // Device/input settings, kept apart from notes (changing them never touches a saved board).
-const KEY = 'teachkit.settings.v1';
+const KEY = 'teachkit.settings.v1'; // name kept from the TeachKit days so settings stay
 export const DEFAULTS = {
   pressure: true,     // use pen pressure for width
   smoothing: 0.5,     // 0..1 ink smoothing

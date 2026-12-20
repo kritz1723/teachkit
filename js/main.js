@@ -1,11 +1,17 @@
+// ChalkLab: one app, many modules. Board is Module 1; others plug into it or add a tab.
 import { App } from './core/app.js';
 import { UI } from './core/ui.js';
+import { Shell } from './shell/shell.js';
 import whiteboard from './modules/whiteboard/index.js';
 import circuits from './modules/circuits/index.js';
+import material from './modules/material/index.js';
 
 const app = new App(document.getElementById('app'));
-app.use(whiteboard);
-app.use(circuits);
+const shell = new Shell(app.root, app)
+  .use(whiteboard)   // board tools: pen, shapes, text, notes, connectors, laser
+  .use(circuits)     // circuit parts, wires, Simulate
+  .use(material);    // Material tab: books (M3), clips into the board (M4)
 new UI(app);
-app.start();  // restores the last board from local storage
-globalThis.teachkit = app; // handy for debugging in the console
+shell.start();
+app.start();         // restores the last board from local storage
+globalThis.chalklab = globalThis.teachkit = app; // handy for debugging in the console
