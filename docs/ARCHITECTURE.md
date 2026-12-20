@@ -47,7 +47,7 @@ When an object moves, the core moves every attached end.
 ## Core rules
 - Every change is a serialisable command patch (add / remove / update) so undo, redo and later sync are exact.
 - Each object caches a `Path2D` and bounding box (never saved). A coarse grid spatial index culls drawing and eraser hits.
-- Render layers in fixed order: `bg`, `objects` (bitmap redrawn on commit or view change), module layers (own animation loop allowed, e.g. simulator), `live` (desynchronized canvas), `overlay` (laser, selection).
+- Render layers in fixed order: `bg`, `objects` (bitmap redrawn on commit or view change), module layers (own animation loop allowed, e.g. simulator), `live` (desynchronized canvas only when the user enables low-latency ink; on some GPUs a transparent desynchronized canvas renders solid black), `overlay` (laser, selection).
 - Scene-change event bus: modules (e.g. simulator) subscribe.
 - Per-type hooks registered by modules: `render`, `bounds`, `hitTest`, `ports`, `migrate`.
 - `migrate(note)` upgrades by version on load. Format v1 is frozen after the circuits module lands.

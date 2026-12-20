@@ -33,7 +33,7 @@ export class App {
     this.layers = new Layers(this.board);
     this.layers.add('bg');
     this.layers.add('objects');
-    this.layers.add('live', { desynchronized: true });
+    this.layers.add('live', { desynchronized: !!this.settings.get().lowLatency });
     this.layers.add('overlay');
     this.layers.onResize = () => this.invalidate('bg', 'objects', 'live', 'overlay');
     this.input = new Input(this, this.board);

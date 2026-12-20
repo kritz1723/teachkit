@@ -3,6 +3,9 @@
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
+### Fixed
+- Board showing as solid black on some Windows/Android GPUs: the low-latency (desynchronized) ink canvas is now off by default and available as an experimental setting.
+
 ### Added
 - Core (build step 1): board format v1 scene, serialisable commands with exact undo/redo,
   per-page pan/zoom viewport, layered canvases (bg, objects, live desynchronized, overlay),
