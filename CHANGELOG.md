@@ -4,5 +4,17 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- Core (build step 1): board format v1 scene, serialisable commands with exact undo/redo,
+  per-page pan/zoom viewport, layered canvases (bg, objects, live desynchronized, overlay),
+  stylus-first input policy (pointer capture, coalesced + predicted events, palm rejection,
+  pen eraser end and side button, two-finger pan/zoom), module registry for types and tools.
+- Whiteboard (build step 2): pressure-sensitive pen with smoothing and RDP simplification,
+  highlighter (drawn under ink), stroke eraser, undo/redo, pages, plain/grid/graph/lined backgrounds,
+  clean mode (H), zoom controls.
+- Settings panel (stored per device): pen pressure, smoothing, side button, finger drawing,
+  live input readout and Windows Ink tip for pen tablets.
+- Phone and tablet layout; finger drawing until a pen is used.
+- Unit tests for history and geometry (`npm test`).
+- GitHub Actions workflow that runs the tests and deploys to GitHub Pages.
 - Requirements, architecture (advisor-reviewed) and handoff docs.
 - README, MIT licence, CLAUDE.md for Claude Code.
