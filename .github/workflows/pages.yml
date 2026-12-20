@@ -54,7 +54,7 @@ jobs:
       - name: Fill service worker file list
         run: |
           v="${GITHUB_SHA::8}"
-          files=$(cd _site && { echo index.html; echo manifest.webmanifest; find css js icons -type f | sort; } | sed -E "s#^(js/.*\.js|css/app\.css)$#\1?v=$v#; s#.*#'&'#" | paste -sd, -)
+          files=$(cd _site && { echo index.html; echo manifest.webmanifest; find css js icons -type f | sort; } | sed -E "s#^(js/.*\.js|css/app\.css)\$#\1?v=$v#; s#.*#'&'#" | paste -sd, -)
           sed -i "s#^const VERSION = 'dev';#const VERSION = '$v';#; s#^const PRECACHE = \[\];#const PRECACHE = [$files];#" _site/sw.js
           grep -q "const VERSION = '$v'" _site/sw.js && grep -q "main.js?v=$v" _site/sw.js
       - uses: actions/configure-pages@v5
