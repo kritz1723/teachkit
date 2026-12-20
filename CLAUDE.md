@@ -1,0 +1,28 @@
+# CLAUDE.md — TeachKit
+
+Instructions for Claude Code working in this repo.
+
+## What this is
+TeachKit is a browser teaching toolkit for a physics and maths teacher who teaches over Google Meet by sharing a Chrome tab, using a **stylus**. The whiteboard is module 1 of many. A live circuit simulator is planned and must run on circuits drawn with the circuit symbol kit.
+
+Read before coding:
+- `docs/REQUIREMENTS.md` — approved scope
+- `docs/ARCHITECTURE.md` — data model, input policy, Drive plan, **build order** (reviewed by an Opus advisor; follow it)
+- `docs/HANDOFF.md` — current status and next steps
+
+## Hard rules
+- Plain HTML, CSS, JavaScript ES modules. **No build step, no bundler, no framework.** Vendor any library (e.g. KaTeX) into `vendor/`; no CDNs at runtime.
+- Keep core module-agnostic: modules register tools and object types (`render`, `bounds`, `hitTest`, `ports`, `migrate`).
+- Every scene change goes through a serialisable command so undo/redo is exact.
+- Saved notes carry `v` (format version). Never break loading of an older version: add a `migrate` step instead.
+- Circuit values are SI numbers in `params`; ids are `crypto.randomUUID()`.
+- Stylus input policy in ARCHITECTURE.md is mandatory (touch-action none, pointer capture, coalesced events, palm policy, pen eraser `buttons & 32`).
+
+## Workflow
+- Run locally: `python3 -m http.server 8000`, open http://localhost:8000 in Chrome.
+- Update `CHANGELOG.md` under "Unreleased" with each change.
+- Small commits, one build-order step (or part of one) per commit/PR.
+- Tests live in `tests/` (plain JS, runnable in the browser or with `node --test` for pure logic like netlist and migrate).
+
+## Owner
+GitHub: kritz1723 · Repo: https://github.com/kritz1723/teachkit · Licence: MIT
