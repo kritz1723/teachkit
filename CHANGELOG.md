@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- Sample circuits (Board menu > Sample circuits, or a link ending in `?sample=bulb`, `battery`, `series` or `parallel`): ready to simulate, opened as a new board fitted to the screen with the wire tool selected. Your previous board stays saved.
 - Circuit simulation proof of concept: "Simulate" (in the circuit tools) solves the circuit live (DC, with cells, batteries, switches, bulbs, resistors, meters, diodes, and AC in slow motion). Tap a switch to flip it, bulbs glow by power, ammeters and voltmeters read, and short or broken circuits are reported. Esc or Stop ends it.
 - Current direction: moving arrows on every wire show which way current flows, sized by speed for more current, including wires that split and rejoin at junctions. A button on the simulation bar switches between conventional current (+ to −, orange) and electron flow (− to +, blue); the choice is remembered.
 - Setting: resistor symbol as a box (UK) or zigzag (US).

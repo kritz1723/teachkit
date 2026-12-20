@@ -57,6 +57,7 @@ Google Drive saving comes in a later step.
 | Circuit parts (R rotates) | tap to place | Q |
 | Wire | drag between part ends | W |
 | Rotate / flip selected parts | | R / F |
+| Open a sample circuit | Board menu > Sample circuits, or add `?sample=bulb` (or `battery`, `series`, `parallel`) to the address | |
 | Simulate a circuit (tap a switch to flip it; arrow button: current or electron flow) | Simulate in the circuit tools | Esc stops |
 | Laser pointer | move | K |
 | Delete selection | | Delete |

@@ -11,7 +11,7 @@ Date: 2026-12-21
 - Deploy: GitHub Actions workflow `.github/workflows/pages.yml` deploys `main` to GitHub Pages
   (owner sets Settings > Pages > Source: GitHub Actions once).
 - Not yet done from step 1-2 scope: coarse spatial index for culling/eraser (bounds check only for now).
-- **Simulation POC done** (`circuits/solver.js` MNA DC solver, `sim.js` overlay, `wirecurrent.js` per-wire current for direction arrows; tests in `tests/solver.test.js`). Only parts + wires simulate; freehand ink does not.
+- **Simulation POC done** (`circuits/solver.js` MNA DC solver, `sim.js` overlay, `wirecurrent.js` per-wire current for direction arrows; tests in `tests/solver.test.js`). Only parts + wires simulate; freehand ink does not. Sample circuits in `circuits/samples.js` via the core `app.templates` hook (Board menu, `?sample=<id>`).
 - **Build step 6 done**: circuit symbols, wires, junctions, value editor, netlist + tests. **Format v1 is frozen** (`tests/fixtures/v1-all-types.json` must always load).
 - **Build step 5 done**: ports/attachment system, sticky notes, connectors (port 'auto').
 - **Build step 4 done**: select/move, shapes, text, laser, PNG export, new toolbar layout. No resize/rotate handles for shapes yet.
