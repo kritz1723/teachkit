@@ -38,6 +38,7 @@ export class App {
     this.style = {};
     this.selectionActions = []; // { act, label, icon, when(objs), run(objs, app) }
     this.keys = new Map();      // plain key -> handler(e) registered by modules
+    this.templates = [];        // { id, title, hint?, tool?, build() -> objects } ready-made boards, from modules
     this.extraSettings = [];    // { key, label, options:[[value,label]], onChange } added to the Settings panel by modules
     this.interceptTap = null;   // (worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
@@ -264,6 +265,44 @@ export class App {
     await this.saveNow();
     this.toast('New board. Your previous board is still saved in this browser.');
   }
+  // A ready-made board from a module (Board menu, or ?sample=<id> in the address).
+  async openTemplate(id) {
+    const t = this.templates.find((x) => x.id === id);
+    if (!t) { this.toast('No sample called "' + id + '".', 5000); return false; }
+    await this.saveNow();
+    const note = newNote();
+    note.title = t.title;
+    note.pages[0].objects = t.build();
+    this.setNote(note);
+    this.fitToContent();
+    if (t.tool && this.tools.has?.(t.tool)) this.setTool(t.tool);
+    await this.saveNow();
+    this.toast(`Opened sample "${t.title}". ${t.hint || ''} Your previous board is still saved.`, 7000);
+    return true;
+  }
+  contentBounds() {
+    let b = null;
+    for (const o of this.page.objects) {
+      const c = this.prep(o);
+      if (!c) continue;
+      b = b ? { x0: Math.min(b.x0, c.bounds.x0), y0: Math.min(b.y0, c.bounds.y0), x1: Math.max(b.x1, c.bounds.x1), y1: Math.max(b.y1, c.bounds.y1) } : { ...c.bounds };
+    }
+    return b;
+  }
+  // Fit the page's content on screen, clear of the toolbars.
+  fitToContent() {
+    const b = this.contentBounds();
+    if (!b) return;
+    const { w, h } = this.layers, phone = w <= 900;
+    const left = 70, right = 20, top = phone ? 90 : 80, bottom = phone ? 190 : 90;
+    const aw = Math.max(100, w - left - right), ah = Math.max(100, h - top - bottom);
+    const pad = 30, bw = b.x1 - b.x0 + 2 * pad, bh = b.y1 - b.y0 + 2 * pad;
+    const zoom = Math.max(0.3, Math.min(1.5, aw / bw, ah / bh)), v = this.page.view;
+    v.zoom = zoom;
+    v.x = (b.x0 + b.x1) / 2 - (left + aw / 2) / zoom;
+    v.y = (b.y0 + b.y1) / 2 - (top + ah / 2) / zoom;
+    this.invalidate('bg', 'objects', 'overlay'); this.bus.emit('view');
+  }
   renameBoard(title) {
     this.note.title = title.trim() || 'Untitled board';
     this.note.updated = Date.now();
@@ -291,13 +330,7 @@ export class App {
   // Current page as a PNG: everything drawn, plus a margin; no toolbar, selection or laser.
   exportPNG() {
     const pg = this.page;
-    let b = null;
-    for (const o of pg.objects) {
-      const c = this.prep(o);
-      if (!c) continue;
-      b = b ? { x0: Math.min(b.x0, c.bounds.x0), y0: Math.min(b.y0, c.bounds.y0), x1: Math.max(b.x1, c.bounds.x1), y1: Math.max(b.y1, c.bounds.y1) } : { ...c.bounds };
-    }
-    b = b || this.view.visible();
+    const b = this.contentBounds() || this.view.visible();
     const pad = 40, r = { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad };
     const w = r.x1 - r.x0, h = r.y1 - r.y0, scale = Math.min(2, 8000 / Math.max(w, h));
     const cv = document.createElement('canvas');
@@ -453,7 +486,16 @@ export class App {
     this.layers.resize();
     this.setCursor(null);
     this.bus.emit('ui');
-    return this.restore();
+    return this.restore().then(() => this.openFromAddress());
+  }
+
+  // ?sample=<id> opens a ready-made board once, then the address is cleaned so a reload keeps your work.
+  async openFromAddress() {
+    const q = new URLSearchParams(location.search), id = q.get('sample');
+    if (!id) return;
+    q.delete('sample');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    await this.openTemplate(id);
   }
 
   key(e) {

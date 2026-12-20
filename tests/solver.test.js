@@ -100,3 +100,37 @@ test('wire currents split and rejoin through junctions', () => {
   near(wi.get(ws[2].id), half, 1e-6);
   near(wi.get(ws[5].id), 2 * half, 1e-6); // trunk back to −
 });
+
+// ---- sample circuits ----
+import { SAMPLES } from '../js/modules/circuits/samples.js';
+
+test('sample circuits are complete, light up when switched on, and carry current the right way', () => {
+  for (const s of SAMPLES) {
+    const objs = s.build(), net = extractNetlist(objs);
+    assert.deepEqual(net.loose, [], `${s.id}: loose ends`);
+    assert.equal(net.dangling, 0, `${s.id}: dangling wires`);
+    // every wire is drawn along grid lines (no diagonals)
+    for (const w of objs.filter((o) => o.type === 'wire')) for (let i = 1; i < w.pts.length; i++)
+      assert.ok(w.pts[i][0] === w.pts[i - 1][0] || w.pts[i][1] === w.pts[i - 1][1], `${s.id}: diagonal wire`);
+    const off = solve(net), bulbs = net.components.filter((c) => c.kind === 'bulb');
+    for (const b of bulbs) assert.ok(brightness(off.parts[b.id].P) < 0.01, `${s.id}: lit while off`);
+    for (const o of objs) if (o.kind === 'switch') o.params.closed = true;
+    const on = solve(extractNetlist(objs));
+    for (const b of bulbs) assert.ok(brightness(on.parts[b.id].P) > 0.2, `${s.id}: ${b.label} not lit`);
+    assert.ok(!on.short, `${s.id}: short`);
+    // with the switch on, every wire except the voltmeter's carries current (arrows everywhere)
+    const wi = wireCurrents(objs, on.parts), meter = new Set(objs.filter((o) => o.kind === 'voltmeter').map((o) => o.id));
+    for (const w of objs.filter((o) => o.type === 'wire')) {
+      const toMeter = [w.from.id, w.to.id].some((id) => meter.has(id));
+      if (!toMeter) assert.ok(Math.abs(wi.get(w.id)) > 1e-3, `${s.id}: a wire shows no current`);
+    }
+  }
+});
+
+test('parallel sample: the ammeter reads the sum of the two bulb currents', () => {
+  const objs = SAMPLES.find((s) => s.id === 'parallel').build();
+  for (const o of objs) if (o.kind === 'switch') o.params.closed = true;
+  const net = extractNetlist(objs), r = solve(net), by = (l) => r.parts[net.components.find((c) => c.label === l).id];
+  near(Math.abs(by('A1').I), Math.abs(by('L1').I) + Math.abs(by('L2').I), 1e-4);
+  near(Math.abs(by('V1').V), Math.abs(by('L2').V), 1e-3);
+});

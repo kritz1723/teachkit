@@ -9,6 +9,7 @@ import { parseValue, formatValue } from './units.js';
 import { extractNetlist } from './netlist.js';
 import { Simulator } from './sim.js';
 import { setResistorStyle } from './symbols.js';
+import { SAMPLES } from './samples.js';
 
 const INK = '#1d1d1f';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -332,6 +333,7 @@ export default {
     app.registerType('symbol', symbolType);
     app.registerType('wire', wireType);
     app.registerType('junction', junctionType);
+    app.templates.push(...SAMPLES);
     app.style.circuit = { kind: 'bulb', rot: 0 };
     app.registerTool(new SymbolTool(app, { id: 'circuit', label: 'Circuit parts (R rotates)', key: 'q', icon: icons.circuit }));
     app.registerTool(new WireTool(app, { id: 'wire', label: 'Wire (drag between part ends)', key: 'w', icon: icons.wire }));

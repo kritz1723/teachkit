@@ -154,6 +154,9 @@ export class UI {
         <button class="act" data-act="png">Save page as image (PNG)</button>
         <button class="act" data-act="new">New board</button>
       </div>
+      ${this.app.templates.length ? `<h3>Sample circuits</h3>
+      <p class="tip">Opens as a new board; your current board stays saved.</p>
+      <div class="acts">${this.app.templates.map((t) => `<button class="act" data-act="template" data-arg="${esc(t.id)}">${esc(t.title)}</button>`).join('')}</div>` : ''}
       <input type="file" id="board-file" accept=".json,application/json" hidden>
       <button class="close" data-act="menu">Done</button>`;
     this.titleEl = this.menu.querySelector('#board-title');
@@ -205,6 +208,7 @@ export class UI {
       case 'import': this.fileEl.click(); break;
       case 'png': a.exportPNG(); break;
       case 'new': a.newBoard().then(() => this.showMenu(false)); break;
+      case 'template': a.openTemplate(arg).then(() => this.showMenu(false)); break;
       case 'hide': a.toggleClean(); break;
       case 'prev': a.prevPage(); break;
       case 'next': a.nextPage(); break;
