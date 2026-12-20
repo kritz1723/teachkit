@@ -96,14 +96,17 @@ export class App {
     return c;
   }
 
+  // Topmost object under (x, y). Types marked lowHit (wires, connectors) only win when nothing else is there.
   objectAt(x, y, r, mode = 'select', filter) {
     const objs = this.page.objects;
-    for (let i = objs.length - 1; i >= 0; i--) {
-      const o = objs[i], t = this.types.get(o.type);
-      if (!t || this.hidden.has(o.id) || (filter && !filter(o, t))) continue;
-      const c = this.prep(o), b = c?.bounds;
-      if (!b || x + r < b.x0 || x - r > b.x1 || y + r < b.y0 || y - r > b.y1) continue;
-      if (t.hitTest ? t.hitTest(o, x, y, r, this, mode) : true) return o;
+    for (const low of [false, true]) {
+      for (let i = objs.length - 1; i >= 0; i--) {
+        const o = objs[i], t = this.types.get(o.type);
+        if (!t || !!t.lowHit !== low || this.hidden.has(o.id) || (filter && !filter(o, t))) continue;
+        const c = this.prep(o), b = c?.bounds;
+        if (!b || x + r < b.x0 || x - r > b.x1 || y + r < b.y0 || y - r > b.y1) continue;
+        if (t.hitTest ? t.hitTest(o, x, y, r, this, mode) : true) return o;
+      }
     }
     return null;
   }

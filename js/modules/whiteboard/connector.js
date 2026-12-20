@@ -32,6 +32,7 @@ export function drawArrow(ctx, a, b, color) {
 
 export const connectorType = {
   volatile: true, // geometry comes from the objects it is attached to
+  lowHit: true,
   prepare(o, app) {
     const e = ends(o, app);
     if (!e) return { bounds: { x0: 0, y0: 0, x1: -1, y1: -1 } };

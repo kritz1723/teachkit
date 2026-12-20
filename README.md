@@ -2,7 +2,7 @@
 
 A browser-based teaching toolkit for physics and maths, built for teaching online by sharing a browser tab in Google Meet, with a stylus.
 
-> **Status:** build steps 1–5 done: pen, highlighter, eraser, shapes, text, sticky notes, connectors, laser, select and move, undo/redo, pages, backgrounds, autosave, save/open as a file, PNG export. See [docs/HANDOFF.md](docs/HANDOFF.md).
+> **Status:** build steps 1–6 done: pen, highlighter, eraser, shapes, text, sticky notes, connectors, circuit symbols and wires, laser, select and move, undo/redo, pages, backgrounds, autosave, save/open as a file, PNG export. See [docs/HANDOFF.md](docs/HANDOFF.md).
 
 **Module 1: Whiteboard** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 
@@ -54,6 +54,9 @@ Google Drive saving comes in a later step.
 | Text | tap, type, tap away | T |
 | Sticky note | tap, type | N |
 | Connector | drag from one note or box to another | C |
+| Circuit parts (R rotates) | tap to place | Q |
+| Wire | drag between part ends | W |
+| Rotate / flip selected parts | | R / F |
 | Laser pointer | move | K |
 | Delete selection | | Delete |
 | Select all | | Ctrl+A |

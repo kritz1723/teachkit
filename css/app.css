@@ -78,6 +78,8 @@ output { color: var(--muted); }
 .row small { display: block; color: var(--muted); font-size: 13px; }
 .status { margin: 12px 0 6px; padding: 8px 10px; background: #f3f5f8; border-radius: 8px; font-variant-numeric: tabular-nums; }
 .tip { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
+.err { color: #b42318; font-size: 13px; margin: 6px 0; min-height: 0; }
+.err:empty { display: none; }
 .row input[type=text] { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
 .acts { display: grid; gap: 8px; margin-bottom: 12px; }
 .act { height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; font-weight: 500; }
@@ -99,7 +101,7 @@ output { color: var(--muted); }
 
 /* Clean mode (H): nothing but the board */
 #reveal { display: none; }
-.clean #rail, .clean #pager, .clean #settings, .clean #menu, .clean #opts, .clean #top { display: none; }
+.clean #rail, .clean #pager, .clean #settings, .clean #menu, .clean #opts, .clean #top, .clean #editor { display: none; }
 .clean #reveal {
   display: grid; place-items: center; position: absolute; left: 8px; top: 8px; width: 32px; height: 32px;
   border: 0; border-radius: 8px; background: var(--ui); box-shadow: var(--shadow); opacity: .35; cursor: pointer; padding: 0;

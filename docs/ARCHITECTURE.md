@@ -28,8 +28,8 @@ Obj   { id (crypto.randomUUID), type, ...fields }
   sticky    { x,y,w,h,text,color }                      ports: n,e,s,w
   connector { from:{id,port}, to:{id,port}, color }    port 'auto' = nearest facing sides, re-chosen on move
   symbol    { kind, x,y, rot:0|90|180|270, flip, label, params:{R:4700} }   ports from symbol definition
-  junction  { x,y }                                     port: 'j'
-  wire      { pts:[[x,y]...], from?:{id,port}, to?:{id,port} }
+  junction  { x,y }                                     port: 'j'  (dot drawn only where 3+ wires meet)
+  wire      { pts:[[x,y]...], from?:{id,port}, to?:{id,port}, hv:'h'|'v' }   drawn as an L between its ends
   image     { x,y,w,h, assetId }                        blob stored in IndexedDB by hash
 ```
 
@@ -50,7 +50,7 @@ When an object moves, the core moves every attached end.
 - Render layers in fixed order: `bg`, `objects` (bitmap redrawn on commit or view change), module layers (own animation loop allowed, e.g. simulator), `live` (desynchronized canvas only when the user enables low-latency ink; on some GPUs a transparent desynchronized canvas renders solid black), `overlay` (laser, selection).
 - Scene-change event bus: modules (e.g. simulator) subscribe.
 - Per-type hooks registered by modules: `render`, `bounds`, `hitTest`, `ports`, `migrate`.
-- `migrate(note)` upgrades by version on load. Format v1 is frozen after the circuits module lands.
+- `migrate(note)` upgrades by version on load. **Format v1 is frozen** (since build step 6); `tests/fixtures/v1-all-types.json` must keep loading.
 
 ## Input policy (stylus first)
 - Board: `touch-action:none`, `user-select:none`, `-webkit-touch-callout:none`, no `contextmenu`.

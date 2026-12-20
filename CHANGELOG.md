@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- Build step 6: circuit kit. Twelve symbols (cell, battery, switch, filament bulb, resistor, capacitor, inductor, diode, ammeter, voltmeter, AC supply, ground) placed on the grid with the parts tool (Q, R rotates before placing).
+- Wires (W) drag between part ends and stay attached when parts move; dropping a wire on another wire adds a junction (dot shown where three or more wires meet); joining at a loose wire end works too.
+- Double tap a part to edit its label and values ("4.7k", "220n", "1.5"); rotate (R) and flip (F) selected parts.
+- "Check circuit" reports parts, connection points and anything not connected (netlist).
+- Format v1 frozen, with a fixture holding every object type.
+### Changed
+- Taps pick parts before wires and connectors when they overlap.
+
+### Added
 - Build step 5: sticky notes (N; tap to add and type, five colours, ink stays on top) and connectors (C; drag between notes or boxes). Connectors stay attached when things move, always use the facing sides, and are removed with the note they point to (undo brings both back).
 - Attachment points (ports) on notes, rectangles and ellipses; shown while using the connector tool.
 
