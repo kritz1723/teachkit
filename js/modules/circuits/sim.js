@@ -10,8 +10,8 @@ import { wireCurrents } from './wirecurrent.js';
 
 const SPACING = 26; // px between current arrows
 const FLOW = {
-  conventional: { label: 'Current: + to −', title: 'Conventional current flows from + to −. Tap to show electron flow.', color: '#ff8a00', sign: 1 },
-  electron: { label: 'Electrons: − to +', title: 'Electrons flow from − to +. Tap to show conventional current.', color: '#1f6fe0', sign: -1 },
+  conventional: { label: 'Current flows + to −', short: '+ to −', title: 'Arrows show conventional current, from + to −. (Settings can switch them to electron flow.)', color: '#ff8a00', sign: 1 },
+  electron: { label: 'Electrons flow − to +', short: 'e⁻ − to +', title: 'Arrows show electron flow, from − to +. (Settings can switch them to conventional current.)', color: '#1f6fe0', sign: -1 },
 };
 
 export class Simulator {
@@ -22,10 +22,6 @@ export class Simulator {
     app.root.appendChild(this.bar);
     this.bar.addEventListener('click', (e) => {
       if (e.target.closest('[data-sim=stop]')) this.stop();
-      else if (e.target.closest('[data-sim=flow]')) {
-        app.settings.set('flow', this.flow === 'electron' ? 'conventional' : 'electron');
-        this.status(); app.invalidate('objects');
-      }
     });
     app.bus.on('change', () => this.active && this.solve());
     app.bus.on('note', () => this.stop());
@@ -80,7 +76,7 @@ export class Simulator {
     else if (sw.length) msg = `Simulating. Tap ${sw.length > 1 ? 'a switch' : 'the switch'} to turn it ${sw.every((s) => s.params.closed) ? 'off' : 'on'}.`;
     else msg = 'Simulating.';
     const f = FLOW[this.flow];
-    this.bar.innerHTML = `<span class="dot"></span><span class="msg"></span><button class="btn txt flow" data-sim="flow" title="${f.title}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6" style="stroke:${f.color};stroke-width:2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${f.label}</span></button><button class="btn txt" data-sim="stop" title="Stop simulation (Esc)">${icons.stop}<span>Stop</span></button>`;
+    this.bar.innerHTML = `<span class="dot"></span><span class="msg"></span><span class="flow" title="${f.title}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6" style="stroke:${f.color};stroke-width:2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="long">${f.label}</span><span class="short">${f.short}</span></span><button class="btn txt" data-sim="stop" title="Stop simulation (Esc)">${icons.stop}<span>Stop</span></button>`;
     this.bar.querySelector('.msg').textContent = msg;
     this.bar.hidden = false;
   }
