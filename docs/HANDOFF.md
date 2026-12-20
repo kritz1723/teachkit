@@ -3,6 +3,7 @@
 Date: 2026-12-21
 
 ## Status
+- **M1.5 done**: Home tab (opens first; setting to open on last board), board previews, owner's logo in `icons/` (originals in `icons/source/`, not deployed).
 - **M2 done**: installable from the website (manifest, icons in `icons/`, `sw.js` offline network-first, Install button). Chrome reports no installability errors.
 - **Renamed to ChalkLab; M1 done** (shell with Board and Material tabs, module registry, links). Owner approved (2026-12-20): name ChalkLab, install-from-website first, books from a PC folder *and* imported, order M1–M4 then recognition R1–R3. Owner will use their own Claude API key and wants cost monitoring (per-conversion cost, monthly totals, budget) before deciding long term.
 - Requirements approved by the owner (`docs/REQUIREMENTS.md`).

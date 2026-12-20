@@ -88,6 +88,7 @@ When an object moves, the core moves every attached end.
 Steps 1–6 are done, plus the simulation proof of concept. Approved next (2026-12-20): **M1–M4**, then hand-drawn recognition (R1–R3), then step 7 onwards (M4 covers most of step 7's image assets).
 
 - **M1** ChalkLab shell: tabs, module registry, links, rename. *(done)*
+- **M1.5** Home tab (`js/modules/home/`): continue, recent boards with previews (stored as `thumb:<id>` in the meta store), samples, modules, "Open on" setting. *(done)*
 - **M2** Install from the website: web app manifest, icons, service worker (offline, versioned cache), Install button. *(done: `manifest.webmanifest`, `sw.js` network-first with offline fallback; the deploy job fills its VERSION and PRECACHE list; `js/shell/install.js`)*
 - **M3** Material library: add PDFs (folder on the PC via File System Access, or import into the app), viewer (pdf.js vendored), search, outline.
 - **M4** Marks and clips: named boxes on pages, clip object on the board (cached image in note assets + link back), page as board background.
