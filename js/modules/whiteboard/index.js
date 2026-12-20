@@ -6,6 +6,8 @@ import { SelectTool } from './select.js';
 import { shapeType, ShapeTool } from './shapes.js';
 import { textType, TextTool } from './text.js';
 import { LaserTool } from './laser.js';
+import { stickyType, StickyTool, STICKY_COLORS } from './sticky.js';
+import { connectorType, ConnectorTool } from './connector.js';
 
 export const PEN_COLORS = ['#1d1d1f', '#1f5bd8', '#d62828', '#2a9d3a', '#f08c00', '#7b3fe4'];
 const HL_COLORS = ['#ffd60a', '#7ee15a', '#ff7eb6', '#5ac8fa'];
@@ -16,12 +18,16 @@ export default {
     app.registerType('stroke', strokeType);
     app.registerType('shape', shapeType);
     app.registerType('text', textType);
+    app.registerType('sticky', stickyType);
+    app.registerType('connector', connectorType);
     Object.assign(app.style, {
       pen: { color: PEN_COLORS[0], w: 3 },
       highlighter: { color: HL_COLORS[0], w: 22 },
       eraser: { w: 24 },
       shapes: { color: PEN_COLORS[1], w: 3, kind: 'arrow' },
       text: { color: PEN_COLORS[0], w: 28 },
+      sticky: { color: STICKY_COLORS[0] },
+      connector: { color: '#1d1d1f' },
     });
     app.registerTool(new SelectTool(app, { id: 'select', label: 'Select and move', key: 'v', icon: icons.select, colors: PEN_COLORS }));
     app.registerTool(new StrokeTool(app, { id: 'pen', kind: 'pen', label: 'Pen', key: 'p', icon: icons.pen, colors: PEN_COLORS, widths: [1.5, 3, 6] }));
@@ -29,6 +35,8 @@ export default {
     app.registerTool(new EraserTool(app, { id: 'eraser', label: 'Eraser (ink, shapes, text)', key: 'e', icon: icons.eraser, widths: [12, 24, 48] }));
     app.registerTool(new ShapeTool(app, { id: 'shapes', label: 'Shapes (Shift keeps them straight)', key: 's', icon: icons.shapes, colors: PEN_COLORS, widths: [1.5, 3, 6] }));
     app.registerTool(new TextTool(app, { id: 'text', label: 'Text', key: 't', icon: icons.text, colors: PEN_COLORS, widths: [18, 28, 44] }));
+    app.registerTool(new StickyTool(app, { id: 'sticky', label: 'Sticky note', key: 'n', icon: icons.sticky, colors: STICKY_COLORS }));
+    app.registerTool(new ConnectorTool(app, { id: 'connector', label: 'Connector (drag between notes or boxes)', key: 'c', icon: icons.connector, colors: PEN_COLORS }));
     app.registerTool(new LaserTool(app, { id: 'laser', label: 'Laser pointer', key: 'k', icon: icons.laser }));
     app.setTool('pen');
   },

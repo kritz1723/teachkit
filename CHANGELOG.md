@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- Build step 5: sticky notes (N; tap to add and type, five colours, ink stays on top) and connectors (C; drag between notes or boxes). Connectors stay attached when things move, always use the facing sides, and are removed with the note they point to (undo brings both back).
+- Attachment points (ports) on notes, rectangles and ellipses; shown while using the connector tool.
+
+### Added
 - Build step 4: select and move (tap, Shift+tap, drag a box; recolour; Delete; double tap to edit), shapes (line, arrow, rectangle, ellipse; Shift keeps them straight), text (tap to type, tap again to edit), laser pointer (K), Save page as image (PNG).
 - New toolbar layout: tools on the left, options for the active tool at the top (bottom on phones), board actions top right, undo/redo with pages and zoom bottom right.
 ### Changed
