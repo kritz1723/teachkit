@@ -26,7 +26,7 @@ Obj   { id (crypto.randomUUID), type, ...fields }
   text      { x,y,text,size,color }
   equation  { x,y,tex,size,color }
   sticky    { x,y,w,h,text,color }                      ports: n,e,s,w
-  connector { from:{id,port}, to:{id,port}, color }
+  connector { from:{id,port}, to:{id,port}, color }    port 'auto' = nearest facing sides, re-chosen on move
   symbol    { kind, x,y, rot:0|90|180|270, flip, label, params:{R:4700} }   ports from symbol definition
   junction  { x,y }                                     port: 'j'
   wire      { pts:[[x,y]...], from?:{id,port}, to?:{id,port} }

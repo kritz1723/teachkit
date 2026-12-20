@@ -12,15 +12,22 @@ export class SelectTool {
       .map((x) => ({ act: x.act, label: x.label, icon: x.icon }));
     actions.push({ act: 'delete', label: 'Delete (Del)', icon: icons.trash });
     const colored = objs.filter((o) => 'color' in o);
+    const pal = this.palette(colored);
     return {
-      colors: colored.length ? this.colors : null,
+      colors: colored.length ? pal : null,
       color: colored.length && colored.every((o) => o.color === colored[0].color) ? colored[0].color : null,
       actions,
     };
   }
 
+  // Types may bring their own palette (e.g. sticky notes); mixed selections use the pen colours.
+  paletteOf(o) { return this.app.types.get(o.type)?.colors || this.colors; }
+  palette(objs) { const ps = objs.map((o) => this.paletteOf(o)); return ps.every((p) => p === ps[0]) && ps[0] ? ps[0] : this.colors; }
+
   onColor(c) {
-    this.app.updateObjects(this.app.selectedObjects().filter((o) => 'color' in o && o.color !== c).map((o) => ({ id: o.id, patch: { color: c } })));
+    this.app.updateObjects(this.app.selectedObjects()
+      .filter((o) => 'color' in o && o.color !== c && this.paletteOf(o).includes(c))
+      .map((o) => ({ id: o.id, patch: { color: c } })));
   }
 
   onAction(act) {
