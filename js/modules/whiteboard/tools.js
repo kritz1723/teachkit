@@ -1,6 +1,5 @@
 // Pen, highlighter and eraser tools.
 import { rdp, roundPts, widthAt } from '../../core/geom.js';
-import { removeCmd } from '../../core/history.js';
 import { uuid } from '../../core/scene.js';
 import { buildPath, render } from './stroke.js';
 
@@ -93,7 +92,8 @@ export class EraserTool {
       if (!c) continue;
       const b = c.bounds;
       if (x + r < b.x0 || x - r > b.x1 || y + r < b.y0 || y - r > b.y1) continue;
-      if (app.types.get(o.type).hitTest?.(o, x, y, r)) {
+      const t = app.types.get(o.type);
+      if (t.erasable !== false && t.hitTest?.(o, x, y, r, app, 'erase')) {
         this.ids.add(o.id); app.hidden.add(o.id); app.invalidate('objects');
       }
     }
@@ -101,7 +101,7 @@ export class EraserTool {
   end() {
     const ids = this.ids;
     this.ids = null; this.app.hidden.clear();
-    if (ids?.size) this.app.exec(removeCmd(this.app.note, this.app.page.id, ids));
+    if (ids?.size) this.app.deleteObjects(ids);
     else this.app.invalidate('objects');
   }
   cancel() { this.ids = null; this.app.hidden.clear(); this.app.invalidate('objects'); }

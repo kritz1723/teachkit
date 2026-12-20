@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- Build step 4: select and move (tap, Shift+tap, drag a box; recolour; Delete; double tap to edit), shapes (line, arrow, rectangle, ellipse; Shift keeps them straight), text (tap to type, tap again to edit), laser pointer (K), Save page as image (PNG).
+- New toolbar layout: tools on the left, options for the active tool at the top (bottom on phones), board actions top right, undo/redo with pages and zoom bottom right.
+### Changed
+- The eraser removes ink, shapes and text only, so it can't wipe out circuits or sticky notes by accident.
+- Rectangle/ellipse line width is stored as `sw` (their `w`/`h` are the size).
+
+### Added
 - Autosave (build step 3): boards save automatically to IndexedDB in the browser (works offline) and reopen on load; save indicator in the bottom bar; Ctrl+S saves immediately.
 - Board menu: rename, Save to file (`.teachkit.json`), Open file, New board.
 - Format loader with `migrate()` (fills missing fields, refuses newer versions with a clear message, per-type migrate hooks) and a v1 fixture with tests.
