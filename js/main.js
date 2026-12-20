@@ -5,5 +5,5 @@ import whiteboard from './modules/whiteboard/index.js';
 const app = new App(document.getElementById('app'));
 app.use(whiteboard);
 new UI(app);
-app.start();
+app.start();  // restores the last board from local storage
 globalThis.teachkit = app; // handy for debugging in the console

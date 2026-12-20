@@ -8,6 +8,8 @@ import { Viewport } from './viewport.js';
 import { Layers } from './layers.js';
 import { Input } from './input.js';
 import { clamp, intersects } from './geom.js';
+import { Storage } from './storage.js';
+import { migrate, parse, serialise, fileName } from './format.js';
 
 export const BACKGROUNDS = { plain: 'Plain', grid: 'Grid', graph: 'Graph paper', lined: 'Lined' };
 const PAPER = '#fbfbf8';
@@ -38,6 +40,82 @@ export class App {
     this.layers.onResize = () => this.invalidate('bg', 'objects', 'live', 'overlay');
     this.input = new Input(this, this.board);
     this.bus.on('view', () => this.invalidate('bg', 'objects', 'live', 'overlay'));
+    this.storage = new Storage();
+    this.saveState = 'saved';
+    this.bus.on('change', () => this.scheduleSave(600));
+    this.bus.on('view', () => this.scheduleSave(2000)); // page views are saved too, less eagerly
+  }
+
+  // ---- notes: load, autosave, files ----
+  setNote(note) {
+    this.note = note;
+    this.history = new History(note, { onChange: (c, how) => this.changed(c, how) });
+    this.pageIndex = 0; this.cache.clear(); this.hidden.clear(); this.live = null;
+    this.invalidate('bg', 'objects', 'live', 'overlay');
+    this.bus.emit('note'); this.bus.emit('ui'); this.bus.emit('view');
+  }
+
+  async restore() {
+    if (!(await this.storage.open())) { this.setSaveState('off'); return; }
+    try {
+      const id = await this.storage.lastNoteId();
+      const saved = id && (await this.storage.loadNote(id));
+      if (saved) { this.setNote(migrate(saved, this.types)); this.setSaveState('saved'); }
+      else await this.saveNow();
+    } catch (e) {
+      console.error(e);
+      this.toast('Could not open the last board: ' + e.message, 6000);
+    }
+  }
+
+  setSaveState(s) { this.saveState = s; this.bus.emit('save', s); }
+
+  scheduleSave(ms) {
+    if (this.saveState === 'off') return;
+    this.setSaveState('pending');
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.saveNow(), ms);
+  }
+
+  async saveNow() {
+    clearTimeout(this.saveTimer);
+    if (!this.storage.ok) { this.setSaveState('off'); return; }
+    this.setSaveState('saving');
+    try { await this.storage.saveNote(this.note); this.setSaveState('saved'); }
+    catch (e) { console.error(e); this.setSaveState('error'); }
+  }
+
+  async newBoard() {
+    await this.saveNow();
+    this.setNote(newNote());
+    await this.saveNow();
+    this.toast('New board. Your previous board is still saved in this browser.');
+  }
+
+  renameBoard(title) {
+    this.note.title = title.trim() || 'Untitled board';
+    this.note.updated = Date.now();
+    this.scheduleSave(400);
+  }
+
+  exportFile() {
+    const blob = new Blob([serialise(this.note)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fileName(this.note);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  async importFile(file) {
+    try {
+      const note = parse(await file.text(), this.types);
+      await this.saveNow();
+      this.setNote(note);
+      await this.saveNow();
+      this.toast(`Opened "${note.title}".`);
+    } catch (e) {
+      this.toast(e.message || 'Could not open that file.', 6000);
+    }
   }
 
   get page() { return this.note.pages[this.pageIndex]; }
@@ -214,15 +292,20 @@ export class App {
       if (e.key === ' ') { this.input.space = false; this.setCursor(null); e.preventDefault(); }
     });
     addEventListener('blur', () => { this.input.space = false; this.setCursor(null); });
+    const flush = () => { if (this.saveState === 'pending') this.saveNow(); };
+    addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
     this.layers.resize();
     this.bus.emit('ui');
+    return this.restore();
   }
 
   key(e) {
     if (e.target.closest?.('input,select,textarea')) return;
     const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
     if (mod) {
-      if (k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); }
+      if (k === 's') { e.preventDefault(); this.saveNow().then(() => this.toast(this.storage.ok ? 'Saved in this browser.' : 'Saving is blocked in this browser. Use Board > Save to file.')); }
+      else if (k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); }
       else if (k === 'y') { e.preventDefault(); this.redo(); }
       else if (k === '=' || k === '+') { e.preventDefault(); this.zoomBy(1.25); }
       else if (k === '-') { e.preventDefault(); this.zoomBy(0.8); }

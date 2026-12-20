@@ -12,16 +12,20 @@ export class UI {
     this.pager = r.querySelector('#pager');
     this.panel = r.querySelector('#settings');
     this.toastEl = r.querySelector('#toast');
-    for (const el of [this.rail, this.pager, this.panel, r.querySelector('#reveal')]) {
+    this.menu = r.querySelector('#menu');
+    for (const el of [this.rail, this.pager, this.panel, this.menu, r.querySelector('#reveal')]) {
       el.addEventListener('click', (e) => this.click(e));
     }
     this.buildPager();
     this.buildPanel();
+    this.buildMenu();
+    app.bus.on('save', () => this.refreshSave());
+    app.bus.on('note', () => { this.titleEl.value = app.note.title; });
     app.bus.on('ui', () => this.refresh());
     app.bus.on('view', () => this.refreshPager());
     app.bus.on('input', () => this.refreshStatus());
     app.bus.on('toast', ({ msg, ms }) => this.toast(msg, ms));
-    app.bus.on('escape', () => this.showPanel(false));
+    app.bus.on('escape', () => { this.showPanel(false); this.showMenu(false); });
   }
 
   btn(act, icon, label, { on, arg, dis, key } = {}) {
@@ -50,6 +54,7 @@ export class UI {
         ${this.btn('clear', icons.trash, 'Clear page')}
       </div>
       <div class="grp">
+        ${this.btn('menu', icons.board, 'Board: save, open, new', { on: !this.menu.hidden })}
         ${this.btn('bg', icons.grid, 'Background: ' + bg)}
         ${this.btn('settings', icons.gear, 'Settings', { on: !this.panel.hidden })}
         ${this.btn('hide', icons.hide, 'Hide toolbar', { key: 'H' })}
@@ -59,6 +64,8 @@ export class UI {
 
   buildPager() {
     this.pager.innerHTML = `
+      <span class="save" data-state="saved" title="Autosave"></span>
+      <span class="sep"></span>
       ${this.btn('prev', icons.prev, 'Previous page', { key: 'PageUp' })}
       <span class="pg" aria-live="polite"></span>
       ${this.btn('next', icons.next, 'Next page', { key: 'PageDown' })}
@@ -67,6 +74,7 @@ export class UI {
       <button class="zv" data-act="zoomreset" title="Reset zoom (Ctrl+0)"></button>
       ${this.btn('zoomin', icons.plus, 'Zoom in', { key: 'Ctrl++' })}`;
     this.pgEl = this.pager.querySelector('.pg');
+    this.saveEl = this.pager.querySelector('.save');
     this.zvEl = this.pager.querySelector('.zv');
     this.prevEl = this.pager.querySelector('[data-act=prev]');
     this.nextEl = this.pager.querySelector('[data-act=next]');
@@ -112,6 +120,41 @@ export class UI {
     this.statusEl = $('s-status');
   }
 
+  refreshSave() {
+    const s = this.app.saveState;
+    const text = { saved: 'Saved', pending: 'Saving…', saving: 'Saving…', error: 'Not saved', off: 'Not saving' }[s];
+    this.saveEl.dataset.state = s;
+    this.saveEl.textContent = text;
+    this.saveEl.title = s === 'off' ? 'This browser blocks local saving. Use Board > Save to file.'
+      : s === 'error' ? 'Saving failed. Use Board > Save to file to keep a copy.' : 'Saved automatically in this browser';
+  }
+
+  buildMenu() {
+    this.menu.innerHTML = `
+      <h2>Board</h2>
+      <label class="row col"><span>Name</span><input type="text" id="board-title" maxlength="120" autocomplete="off"></label>
+      <p class="tip">Saved automatically in this browser, also offline. Use a file to move a board to another device.</p>
+      <div class="acts">
+        <button class="act" data-act="export">Save to file</button>
+        <button class="act" data-act="import">Open file…</button>
+        <button class="act" data-act="new">New board</button>
+      </div>
+      <input type="file" id="board-file" accept=".json,application/json" hidden>
+      <button class="close" data-act="menu">Done</button>`;
+    this.titleEl = this.menu.querySelector('#board-title');
+    this.titleEl.value = this.app.note.title;
+    this.titleEl.addEventListener('input', () => this.app.renameBoard(this.titleEl.value));
+    this.titleEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.titleEl.blur(); });
+    this.fileEl = this.menu.querySelector('#board-file');
+    this.fileEl.addEventListener('change', () => {
+      const f = this.fileEl.files[0];
+      if (f) this.app.importFile(f).then(() => this.showMenu(false));
+      this.fileEl.value = '';
+    });
+  }
+
+  showMenu(show) { this.menu.hidden = !show; if (show) this.panel.hidden = true; this.refresh(); }
+
   refreshStatus() {
     if (this.panel.hidden) return;
     const li = this.app.lastInput;
@@ -126,7 +169,7 @@ export class UI {
     this.statusEl.textContent = msg;
   }
 
-  showPanel(show) { this.panel.hidden = !show; this.refresh(); }
+  showPanel(show) { this.panel.hidden = !show; if (show) this.menu.hidden = true; this.refresh(); }
 
   click(e) {
     const b = e.target.closest('[data-act]');
@@ -141,6 +184,10 @@ export class UI {
       case 'clear': a.clearPage(); break;
       case 'bg': a.cycleBg(); break;
       case 'settings': this.showPanel(this.panel.hidden); break;
+      case 'menu': this.showMenu(this.menu.hidden); break;
+      case 'export': a.exportFile(); break;
+      case 'import': this.fileEl.click(); break;
+      case 'new': a.newBoard().then(() => this.showMenu(false)); break;
       case 'hide': a.toggleClean(); break;
       case 'prev': a.prevPage(); break;
       case 'next': a.nextPage(); break;
@@ -148,7 +195,7 @@ export class UI {
       case 'zoomout': a.zoomBy(0.8); break;
       case 'zoomreset': a.zoomReset(); break;
     }
-    if (act !== 'settings') b.blur(); // keep Space/keys for the board
+    if (act !== 'settings' && act !== 'menu') b.blur(); // keep Space/keys for the board
   }
 
   toast(msg, ms) {

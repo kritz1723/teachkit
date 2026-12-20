@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
+### Added
+- Autosave (build step 3): boards save automatically to IndexedDB in the browser (works offline) and reopen on load; save indicator in the bottom bar; Ctrl+S saves immediately.
+- Board menu: rename, Save to file (`.teachkit.json`), Open file, New board.
+- Format loader with `migrate()` (fills missing fields, refuses newer versions with a clear message, per-type migrate hooks) and a v1 fixture with tests.
+
 ### Fixed
 - Board showing as solid black on some Windows/Android GPUs: the low-latency (desynchronized) ink canvas is now off by default and available as an experimental setting.
 

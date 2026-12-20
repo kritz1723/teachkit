@@ -2,7 +2,7 @@
 
 A browser-based teaching toolkit for physics and maths, built for teaching online by sharing a browser tab in Google Meet, with a stylus.
 
-> **Status:** build steps 1–2 done: pen, highlighter, eraser, undo/redo, pages, backgrounds. Boards are not saved yet (step 3). See [docs/HANDOFF.md](docs/HANDOFF.md).
+> **Status:** build steps 1–3 done: pen, highlighter, eraser, undo/redo, pages, backgrounds, autosave and save/open as a file. See [docs/HANDOFF.md](docs/HANDOFF.md).
 
 **Module 1: Whiteboard** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 
@@ -30,6 +30,12 @@ The site is then at `https://kritz1723.github.io/teachkit/`, which also works on
 Chrome only gets pen pressure when **Windows Ink** is on in the tablet driver (Wacom: Tablet Properties → Mapping → Use Windows Ink).
 Open **Settings** (gear) in TeachKit: the readout shows whether your pen is seen as a pen, with pressure, or as a mouse.
 
+## Saving
+
+Boards save automatically in your browser (IndexedDB), also offline, and reopen when you come back.
+They are kept per browser and device: to move a board, use **Board → Save to file** and **Open file** on the other device.
+Google Drive saving comes in a later step.
+
 ## Teaching in Google Meet
 
 1. Open TeachKit in its own Chrome tab.
@@ -48,6 +54,7 @@ Open **Settings** (gear) in TeachKit: the readout shows whether your pen is seen
 | Undo / redo | | Ctrl+Z / Ctrl+Y |
 | Next / previous page (next on the last page adds one) | | PageDown / PageUp |
 | Change background | grid button | |
+| Save now (also saves automatically) | | Ctrl+S |
 | Hide toolbar | | H |
 
 ## Project docs
