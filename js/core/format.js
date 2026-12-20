@@ -2,7 +2,7 @@
 // Rule: never break loading an older version; add a step to MIGRATIONS instead.
 import { FORMAT_VERSION, newPage, uuid } from './scene.js';
 
-export const FILE_KIND = 'teachkit-note';
+export const FILE_KIND = 'teachkit-note'; // kept from the TeachKit days: files and storage stay compatible
 
 // MIGRATIONS[n] upgrades a note from version n to n + 1.
 export const MIGRATIONS = {};
@@ -11,9 +11,9 @@ export class FormatError extends Error {}
 
 // typeHooks: Map(type -> { migrate(obj, fromVersion) }) registered by modules.
 export function migrate(note, typeHooks = new Map()) {
-  if (!note || typeof note !== 'object' || !Array.isArray(note.pages)) throw new FormatError('This file is not a TeachKit board.');
+  if (!note || typeof note !== 'object' || !Array.isArray(note.pages)) throw new FormatError('This file is not a ChalkLab board.');
   const from = Number.isInteger(note.v) ? note.v : 1;
-  if (from > FORMAT_VERSION) throw new FormatError(`This board was made by a newer TeachKit (format ${from}). Update TeachKit to open it.`);
+  if (from > FORMAT_VERSION) throw new FormatError(`This board was made by a newer ChalkLab (format ${from}). Update ChalkLab to open it.`);
   let n = note;
   for (let v = from; v < FORMAT_VERSION; v++) n = MIGRATIONS[v](n);
   return normalise(n, from, typeHooks);
@@ -50,12 +50,12 @@ export function serialise(note) {
 export function parse(text, typeHooks) {
   let data;
   try { data = JSON.parse(text); } catch { throw new FormatError('This file is not valid JSON.'); }
-  if (data && data.kind && data.kind !== FILE_KIND) throw new FormatError('This file is not a TeachKit board.');
+  if (data && data.kind && data.kind !== FILE_KIND) throw new FormatError('This file is not a ChalkLab board.');
   if (data) delete data.kind;
   return migrate(data, typeHooks);
 }
 
 export function fileName(note) {
   const safe = (note.title || 'board').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'board';
-  return `${safe}.teachkit.json`;
+  return `${safe}.chalklab.json`;
 }

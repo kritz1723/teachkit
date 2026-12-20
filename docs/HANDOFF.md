@@ -1,8 +1,9 @@
-# Handoff to Claude Code
+# Handoff to Claude Code (ChalkLab, formerly TeachKit)
 
 Date: 2026-12-21
 
 ## Status
+- **Renamed to ChalkLab; M1 done** (shell with Board and Material tabs, module registry, links). Owner approved (2026-12-20): name ChalkLab, install-from-website first, books from a PC folder *and* imported, order M1–M4 then recognition R1–R3. Owner will use their own Claude API key and wants cost monitoring (per-conversion cost, monthly totals, budget) before deciding long term.
 - Requirements approved by the owner (`docs/REQUIREMENTS.md`).
 - Architecture written and reviewed by an Opus advisor; review folded in (`docs/ARCHITECTURE.md`).
 - README, LICENSE (MIT), CHANGELOG, CLAUDE.md in place.
@@ -41,4 +42,4 @@ Stylus: pen tablet on a PC. Owner will add more devices later, so input behaviou
 9. Google Drive (GIS token model; owner must create an OAuth client ID — write the setup guide in README).
 10. Measuring tools, shape snap, stamps, diagram parts.
 
-Next: owner asked about recognising hand-drawn circuits (plan to be approved first), then step 7 (equations, images).
+Next: M2 (install from the website), M3 (Material library), M4 (marks and clips), then R1–R3 (recognition with cost tracking), then step 7 onwards.

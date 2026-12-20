@@ -1,6 +1,6 @@
 // Local autosave in IndexedDB (works offline). Local storage is the source of truth;
 // Drive sync (step 9) will build on this.
-const DB = 'teachkit', VERSION = 1;
+const DB = 'teachkit', VERSION = 1; // name kept from the TeachKit days so saved boards stay
 
 function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 
@@ -18,7 +18,7 @@ export class Storage {
       this.db = await req(r);
       this.ok = true;
     } catch (e) {
-      console.warn('TeachKit: local storage unavailable', e);
+      console.warn('ChalkLab: local storage unavailable', e);
       this.ok = false;
     }
     return this.ok;

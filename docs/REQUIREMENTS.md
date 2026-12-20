@@ -1,6 +1,11 @@
-# TeachKit requirements (v0.1, approved)
+# ChalkLab requirements (v0.2, approved)
 
-TeachKit is a browser-based teaching toolkit for a physics and maths teacher.
+> **v0.2 amendment (approved by the owner, 2026-12-20):** the app is now called **ChalkLab** (formerly TeachKit).
+> It is one app hosting several modules, with tabs: **Board** (Module 1, the whiteboard) and **Material** (books).
+> Circuits are a module that plugs into the Board. It must install on Windows (first as an app installed from the
+> website in Chrome or Edge; a Windows installer file later if wanted). See "Material" and "Install" below.
+
+ChalkLab is a browser-based teaching toolkit for a physics and maths teacher.
 It is used mainly in Google Meet by sharing a browser tab, and it is stylus-first.
 The whiteboard is module 1. Later modules reuse the same board format, notes library and Drive connection.
 
@@ -38,6 +43,23 @@ colour and width, undo and redo, clear, save as image.
 - Autosave locally (works offline).
 - Save and open notes in a "Whiteboards" Drive folder. Sign in with Google, `drive.file` scope only.
 - JSON export remains as a fallback.
+
+## Material module (books)
+- A Material tab where the teacher adds books and resources: PDFs from a books folder on the PC, or imported into the app (phones too). Both are supported.
+- Read, search text, jump to the book's chapters and sections.
+- Mark a diagram, problem or section (a named box on a page).
+- Insert a mark or page into the board as a clip that can be written on; the clip links back to its book, page and box.
+- A book page can become the background of a board page.
+- Books stay on the device and are never uploaded or committed.
+
+## Install
+- Installable on Windows from the website (Chrome/Edge), with its own window, Start menu entry, offline use and automatic updates.
+- A Windows installer file (.msi/.exe, unsigned unless a certificate is bought) is optional, later.
+
+## Hand-drawn recognition (planned, after Material)
+- Convert a selected hand-drawn circuit into parts and wires, with a preview to correct before accepting (one undo step).
+- Uses the teacher's own Claude API key stored on the device. The app shows cost per conversion and monthly totals,
+  supports a monthly budget, and compares models on a test set before a default is chosen.
 
 ## Later modules (designed for, not built in v1)
 - Circuit simulator: solves voltages and currents live, animated current, sliders for R and V.

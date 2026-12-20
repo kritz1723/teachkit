@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>TeachKit</title>
-<meta name="claude:search" content="TeachKit is a stylus-first teaching whiteboard for physics and maths lessons shared over video calls. Draw with a pressure-sensitive pen, highlighter, shapes, text and a laser pointer on an infinite canvas with grid, graph or lined paper, multiple pages, undo and redo, saved automatically in the browser and to files. A white board with a floating tool rail on the left and a page and zoom pill at the bottom right.">
+<title>ChalkLab</title>
+<meta name="claude:search" content="ChalkLab is a stylus-first teaching app for physics and maths: a whiteboard (with circuit parts and live simulation) and a Material tab for books, for physics and maths lessons shared over video calls. Draw with a pressure-sensitive pen, highlighter, shapes, text and a laser pointer on an infinite canvas with grid, graph or lined paper, multiple pages, undo and redo, saved automatically in the browser and to files. A white board with a small tab bar (Board, Material) at the top left, a floating tool rail on the left and a page and zoom pill at the bottom right.">
 <meta name="theme-color" content="#fbfbf8">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div id="app">
   <div id="board" aria-label="Whiteboard" role="img"></div>
+  <div id="views"></div>
+  <nav id="tabs" class="pill" role="tablist" aria-label="ChalkLab"></nav>
   <nav id="rail" aria-label="Tools"></nav>
   <div id="opts" class="pill" aria-label="Tool options" hidden></div>
   <div id="top" class="pill" aria-label="Board"></div>
