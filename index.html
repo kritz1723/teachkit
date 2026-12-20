@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>TeachKit</title>
-<meta name="claude:search" content="TeachKit is a stylus-first teaching whiteboard for physics and maths lessons shared over video calls. Draw with a pressure-sensitive pen, highlighter and eraser on an infinite canvas with grid, graph or lined paper, multiple pages, undo and redo. A white board with a floating tool rail on the left and a page and zoom pill at the bottom right.">
+<meta name="claude:search" content="TeachKit is a stylus-first teaching whiteboard for physics and maths lessons shared over video calls. Draw with a pressure-sensitive pen, highlighter and eraser on an infinite canvas with grid, graph or lined paper, multiple pages, undo and redo, saved automatically in the browser and to files. A white board with a floating tool rail on the left and a page and zoom pill at the bottom right.">
 <meta name="theme-color" content="#fbfbf8">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -14,6 +14,7 @@
   <nav id="rail" aria-label="Tools"></nav>
   <div id="pager" class="pill" aria-label="Pages and zoom"></div>
   <div id="settings" class="panel" role="dialog" aria-label="Settings" hidden></div>
+  <div id="menu" class="panel" role="dialog" aria-label="Board" hidden></div>
   <button id="reveal" data-act="hide" title="Show toolbar (H)" aria-label="Show toolbar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>

@@ -72,6 +72,15 @@ output { color: var(--muted); }
 .row small { display: block; color: var(--muted); font-size: 13px; }
 .status { margin: 12px 0 6px; padding: 8px 10px; background: #f3f5f8; border-radius: 8px; font-variant-numeric: tabular-nums; }
 .tip { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
+.row input[type=text] { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
+.acts { display: grid; gap: 8px; margin-bottom: 12px; }
+.act { height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; font-weight: 500; }
+.act:hover { background: var(--hover); }
+.save { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px 0 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.save::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2a9d3a; }
+.save[data-state=pending]::before, .save[data-state=saving]::before { background: #f0a500; }
+.save[data-state=error]::before, .save[data-state=off]::before { background: #d62828; }
+.save[data-state=error], .save[data-state=off] { color: #b42318; }
 .close { width: 100%; height: 40px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
 
 /* Toast */
@@ -84,7 +93,7 @@ output { color: var(--muted); }
 
 /* Clean mode (H): nothing but the board */
 #reveal { display: none; }
-.clean #rail, .clean #pager, .clean #settings { display: none; }
+.clean #rail, .clean #pager, .clean #settings, .clean #menu { display: none; }
 .clean #reveal {
   display: grid; place-items: center; position: absolute; left: 8px; top: 8px; width: 32px; height: 32px;
   border: 0; border-radius: 8px; background: var(--ui); box-shadow: var(--shadow); opacity: .35; cursor: pointer; padding: 0;
@@ -103,5 +112,6 @@ output { color: var(--muted); }
 @media (max-width: 520px) {
   .panel { left: 8px; right: 8px; width: auto; top: auto; bottom: 64px; transform: none; }
   .zv { min-width: 48px; }
+  .save { font-size: 0; padding: 0 4px; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

@@ -11,6 +11,7 @@ export const icons = {
   gear: s('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
   hide: s('<path d="M3 3l18 18"/><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1"/>'),
   show: s('<path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>'),
+  board: s('<path d="M4 5h16v11H4z"/><path d="M9 20l3-4 3 4"/>'),
   prev: s('<path d="M15 5l-7 7 7 7"/>'),
   next: s('<path d="M9 5l7 7-7 7"/>'),
   plus: s('<path d="M12 5v14M5 12h14"/>'),
