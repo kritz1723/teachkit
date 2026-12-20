@@ -40,6 +40,8 @@ export class Input {
       if (this.touches.size === 2) {
         if (this.active?.type === 'touch') { this.active.tool.cancel(); this.active = null; }
         this.startPinch();
+      } else if (this.touches.size === 1 && !this.active && app.interceptTap?.(this.point(e))) {
+        this.touches.delete(e.pointerId);
       } else if (this.touches.size === 1 && !this.active && this.touchMayDraw()) {
         this.start(e, app.tool);
       }
@@ -58,6 +60,7 @@ export class Input {
       app.setCursor('grabbing');
       return;
     }
+    if (e.button === 0 && app.interceptTap?.(this.point(e))) return;
     let tool = app.tool;
     if (e.pointerType === 'pen') {
       const barrel = app.settings.get().barrel === 'erase' && (e.buttons & 2);

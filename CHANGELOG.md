@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- Circuit simulation proof of concept: "Simulate" (in the circuit tools) solves the circuit live (DC, with cells, batteries, switches, bulbs, resistors, meters, diodes, and AC in slow motion). Tap a switch to flip it, bulbs glow by power, ammeters and voltmeters read, and short or broken circuits are reported. Esc or Stop ends it.
+- Current direction: moving arrows on every wire show which way current flows, sized by speed for more current, including wires that split and rejoin at junctions. A button on the simulation bar switches between conventional current (+ to −, orange) and electron flow (− to +, blue); the choice is remembered.
+- Setting: resistor symbol as a box (UK) or zigzag (US).
+
+### Added
 - Build step 6: circuit kit. Twelve symbols (cell, battery, switch, filament bulb, resistor, capacitor, inductor, diode, ammeter, voltmeter, AC supply, ground) placed on the grid with the parts tool (Q, R rotates before placing).
 - Wires (W) drag between part ends and stay attached when parts move; dropping a wire on another wire adds a junction (dot shown where three or more wires meet); joining at a loose wire end works too.
 - Double tap a part to edit its label and values ("4.7k", "220n", "1.5"); rotate (R) and flip (F) selected parts.

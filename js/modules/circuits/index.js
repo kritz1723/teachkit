@@ -7,6 +7,8 @@ import { FONT } from '../../core/editor.js';
 import { DEFS, boxOf, defaultParams, toWorld, toLocal, symbolPorts, iconSVG } from './symbols.js';
 import { parseValue, formatValue } from './units.js';
 import { extractNetlist } from './netlist.js';
+import { Simulator } from './sim.js';
+import { setResistorStyle } from './symbols.js';
 
 const INK = '#1d1d1f';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -314,6 +316,19 @@ function openEditor(o, app) {
 export default {
   id: 'circuits',
   install(app) {
+    app.sim = new Simulator(app);
+    addCircuitAction({
+      act: 'simulate',
+      button: (a) => (a.sim.active ? { act: 'simulate', label: 'Stop simulation', icon: icons.stop, text: 'Stop', on: true } : { act: 'simulate', label: 'Simulate this circuit', icon: icons.play, text: 'Simulate' }),
+      run: (a) => (a.sim.active ? a.sim.stop() : a.sim.start()),
+    });
+    app.interceptTap = (pt) => app.sim.onTap(pt);
+    app.bus.on('escape', () => app.sim.stop());
+    app.bus.on('view', () => { if (app.sim.active && app._simPage !== app.page) app.sim.stop(); app._simPage = app.page; });
+    // resistor drawing style (UK/IEC box or US zigzag), chosen in Settings
+    const applyStyle = () => { setResistorStyle(app.settings.get().resistorStyle || 'box'); app.cache.clear(); app.invalidate('objects'); app.bus.emit('ui'); };
+    app.extraSettings.push({ key: 'resistorStyle', label: 'Resistor symbol', options: [['box', 'Box (UK)'], ['zigzag', 'Zigzag (US)']], onChange: applyStyle });
+    applyStyle();
     app.registerType('symbol', symbolType);
     app.registerType('wire', wireType);
     app.registerType('junction', junctionType);

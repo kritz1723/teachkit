@@ -3,6 +3,8 @@
 const C = (cx, cy, r) => `M${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}`;
 const LEADS = (i) => `M-40 0H${-i}M${i} 0H40`;
 const AB = [{ name: 'a', x: -40, y: 0 }, { name: 'b', x: 40, y: 0 }];
+let resistorStyle = 'box';
+export const setResistorStyle = (s) => { resistorStyle = s === 'zigzag' ? 'zigzag' : 'box'; };
 
 export const DEFS = {
   cell: {
@@ -26,7 +28,7 @@ export const DEFS = {
   },
   resistor: {
     name: 'Resistor', prefix: 'R', params: { R: { label: 'Resistance', unit: 'Ω', def: 1000 } }, ports: AB,
-    paths: () => [{ d: LEADS(24) + 'M-24 -8H24V8H-24Z' }],
+    paths: () => [{ d: resistorStyle === 'zigzag' ? 'M-40 0H-24L-20 -9L-12 9L-4 -9L4 9L12 -9L20 9L24 0H40' : LEADS(24) + 'M-24 -8H24V8H-24Z' }],
   },
   capacitor: {
     name: 'Capacitor', prefix: 'C', params: { C: { label: 'Capacitance', unit: 'F', def: 1e-6 } }, ports: AB,
