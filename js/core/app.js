@@ -265,6 +265,22 @@ export class App {
     await this.saveNow();
     this.toast('New board. Your previous board is still saved in this browser.');
   }
+  // Open another board saved in this browser.
+  async openBoard(id) {
+    if (id === this.note.id) return;
+    try {
+      const saved = await this.storage.loadNote(id);
+      if (!saved) { this.toast('That board is no longer saved here.', 5000); return; }
+      await this.saveNow();
+      this.setNote(migrate(saved, this.types));
+      await this.saveNow();
+      this.toast(`Opened "${this.note.title}".`);
+    } catch (e) {
+      console.error(e);
+      this.toast('Could not open that board: ' + e.message, 6000);
+    }
+  }
+
   // A ready-made board from a module (Board menu, or ?sample=<id> in the address).
   async openTemplate(id) {
     const t = this.templates.find((x) => x.id === id);

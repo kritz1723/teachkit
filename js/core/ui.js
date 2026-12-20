@@ -154,6 +154,7 @@ export class UI {
         <button class="act" data-act="png">Save page as image (PNG)</button>
         <button class="act" data-act="new">New board</button>
       </div>
+      <div id="board-recent"></div>
       ${this.app.templates.length ? `<h3>Sample circuits</h3>
       <p class="tip">Opens as a new board; your current board stays saved.</p>
       <div class="acts">${this.app.templates.map((t) => `<button class="act" data-act="template" data-arg="${esc(t.id)}">${esc(t.title)}</button>`).join('')}</div>` : ''}
@@ -186,7 +187,15 @@ export class UI {
   }
 
   showPanel(show) { this.panel.hidden = !show; if (show) this.menu.hidden = true; this.refresh(); }
-  showMenu(show) { this.menu.hidden = !show; if (show) this.panel.hidden = true; this.refresh(); }
+  showMenu(show) { this.menu.hidden = !show; if (show) { this.panel.hidden = true; this.refreshRecent(); } this.refresh(); }
+
+  // Boards saved in this browser, newest first, so opening a sample or a new board never loses one.
+  async refreshRecent() {
+    const el = this.menu.querySelector('#board-recent'), list = (await this.app.storage.listNotes()).filter((n) => n.id !== this.app.note.id);
+    const when = (t) => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    el.innerHTML = list.length ? `<h3>Recent boards</h3><p class="tip">Saved in this browser. Tap one to open it.</p>
+      <div class="acts recent">${list.slice(0, 12).map((n) => `<button class="act" data-act="open" data-arg="${esc(n.id)}"><span>${esc(n.title || 'Untitled board')}</span><small>${esc(when(n.updated))}</small></button>`).join('')}</div>` : '';
+  }
 
   click(e) {
     const b = e.target.closest('[data-act]');
@@ -209,6 +218,7 @@ export class UI {
       case 'png': a.exportPNG(); break;
       case 'new': a.newBoard().then(() => this.showMenu(false)); break;
       case 'template': a.openTemplate(arg).then(() => this.showMenu(false)); break;
+      case 'open': a.openBoard(arg).then(() => this.showMenu(false)); break;
       case 'hide': a.toggleClean(); break;
       case 'prev': a.prevPage(); break;
       case 'next': a.nextPage(); break;
