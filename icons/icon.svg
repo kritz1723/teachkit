@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- ChalkLab: a chalkboard with a chalk wave and a glowing bulb -->
+  <rect width="512" height="512" rx="112" fill="#24513a"/>
+  <rect x="56" y="56" width="400" height="400" rx="64" fill="none" stroke="#3d7356" stroke-width="10"/>
+  <circle cx="356" cy="164" r="62" fill="#ffd54a" opacity=".28"/>
+  <circle cx="356" cy="164" r="34" fill="#ffd54a"/>
+  <path d="M104 300c40-92 80-92 120 0s80 92 120 0 60-60 72-40" fill="none" stroke="#f7f5ee" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120 392h160" stroke="#f7f5ee" stroke-width="18" stroke-linecap="round" opacity=".75"/>
+</svg>

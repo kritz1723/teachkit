@@ -155,6 +155,7 @@ export class UI {
         <button class="act" data-act="new">New board</button>
       </div>
       <div id="board-recent"></div>
+      <div id="board-app"></div>
       ${this.app.templates.length ? `<h3>Sample circuits</h3>
       <p class="tip">Opens as a new board; your current board stays saved.</p>
       <div class="acts">${this.app.templates.map((t) => `<button class="act" data-act="template" data-arg="${esc(t.id)}">${esc(t.title)}</button>`).join('')}</div>` : ''}
@@ -187,7 +188,15 @@ export class UI {
   }
 
   showPanel(show) { this.panel.hidden = !show; if (show) this.menu.hidden = true; this.refresh(); }
-  showMenu(show) { this.menu.hidden = !show; if (show) { this.panel.hidden = true; this.refreshRecent(); } this.refresh(); }
+  showMenu(show) { this.menu.hidden = !show; if (show) { this.panel.hidden = true; this.refreshRecent(); this.refreshApp(); } this.refresh(); }
+
+  refreshApp() {
+    const el = this.menu.querySelector('#board-app'), inst = this.app.installer;
+    if (!inst) return;
+    el.innerHTML = inst.installed
+      ? '<h3>App</h3><p class="tip">ChalkLab is installed on this device and works offline.</p>'
+      : '<h3>App</h3><p class="tip">Install ChalkLab: its own window, a Start menu and desktop icon, works offline, updates itself.</p><div class="acts"><button class="act" data-act="install">Install ChalkLab on this device</button></div>';
+  }
 
   // Boards saved in this browser, newest first, so opening a sample or a new board never loses one.
   async refreshRecent() {
@@ -219,6 +228,7 @@ export class UI {
       case 'new': a.newBoard().then(() => this.showMenu(false)); break;
       case 'template': a.openTemplate(arg).then(() => this.showMenu(false)); break;
       case 'open': a.openBoard(arg).then(() => this.showMenu(false)); break;
+      case 'install': a.installer?.install(); break;
       case 'hide': a.toggleClean(); break;
       case 'prev': a.prevPage(); break;
       case 'next': a.nextPage(); break;
