@@ -2,7 +2,7 @@
 
 A browser-based teaching toolkit for physics and maths, built for teaching online by sharing a browser tab in Google Meet, with a stylus.
 
-> **Status:** build steps 1–3 done: pen, highlighter, eraser, undo/redo, pages, backgrounds, autosave and save/open as a file. See [docs/HANDOFF.md](docs/HANDOFF.md).
+> **Status:** build steps 1–4 done: pen, highlighter, eraser, shapes, text, laser, select and move, undo/redo, pages, backgrounds, autosave, save/open as a file, PNG export. See [docs/HANDOFF.md](docs/HANDOFF.md).
 
 **Module 1: Whiteboard** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 
@@ -46,9 +46,15 @@ Google Drive saving comes in a later step.
 
 | Action | Stylus / mouse | Key |
 |---|---|---|
+| Select and move | tap, drag a box, drag to move, double tap to edit | V |
 | Pen | draw | P |
 | Highlighter | draw | L |
-| Eraser | pen's eraser end or side button (setting) | E |
+| Eraser (ink, shapes, text) | pen's eraser end or side button (setting) | E |
+| Shapes (Shift keeps them straight) | drag | S |
+| Text | tap, type, tap away | T |
+| Laser pointer | move | K |
+| Delete selection | | Delete |
+| Select all | | Ctrl+A |
 | Pan | two fingers, hold Space and drag, middle mouse, or scroll wheel | Space |
 | Zoom | pinch, or Ctrl + scroll | Ctrl +/- , 0 to reset |
 | Undo / redo | | Ctrl+Z / Ctrl+Y |

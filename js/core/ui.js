@@ -1,4 +1,7 @@
-// Toolbar rail, page/zoom pill, settings panel and toast. Built from what modules register.
+// Toolbar UI, built from what modules register:
+//   left rail = tools; top centre = options for the active tool; top right = board actions;
+//   bottom right = save state, undo/redo, pages, zoom.
+// A tool can describe its options statically (colors, widths, kinds) or via options().
 import { icons } from './icons.js';
 import { BACKGROUNDS } from './app.js';
 
@@ -9,75 +12,83 @@ export class UI {
     this.app = app;
     const r = app.root;
     this.rail = r.querySelector('#rail');
+    this.opts = r.querySelector('#opts');
+    this.top = r.querySelector('#top');
     this.pager = r.querySelector('#pager');
     this.panel = r.querySelector('#settings');
-    this.toastEl = r.querySelector('#toast');
     this.menu = r.querySelector('#menu');
-    for (const el of [this.rail, this.pager, this.panel, this.menu, r.querySelector('#reveal')]) {
+    this.toastEl = r.querySelector('#toast');
+    for (const el of [this.rail, this.opts, this.top, this.pager, this.panel, this.menu, r.querySelector('#reveal')]) {
       el.addEventListener('click', (e) => this.click(e));
     }
     this.buildPager();
     this.buildPanel();
     this.buildMenu();
-    app.bus.on('save', () => this.refreshSave());
-    app.bus.on('note', () => { this.titleEl.value = app.note.title; });
     app.bus.on('ui', () => this.refresh());
     app.bus.on('view', () => this.refreshPager());
     app.bus.on('input', () => this.refreshStatus());
+    app.bus.on('save', () => this.refreshSave());
+    app.bus.on('note', () => { this.titleEl.value = app.note.title; });
     app.bus.on('toast', ({ msg, ms }) => this.toast(msg, ms));
     app.bus.on('escape', () => { this.showPanel(false); this.showMenu(false); });
   }
 
-  btn(act, icon, label, { on, arg, dis, key } = {}) {
-    return `<button class="btn${on ? ' on' : ''}" data-act="${act}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}
-      title="${esc(label)}${key ? ` (${key})` : ''}" aria-label="${esc(label)}"${on ? ' aria-pressed="true"' : ''}${dis ? ' disabled' : ''}>${icon}</button>`;
+  btn(act, icon, label, { on, arg, dis, key, text } = {}) {
+    return `<button class="btn${text ? ' txt' : ''}${on ? ' on' : ''}" data-act="${act}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}
+      title="${esc(label)}${key ? ` (${key})` : ''}" aria-label="${esc(label)}"${on ? ' aria-pressed="true"' : ''}${dis ? ' disabled' : ''}>${icon}${text ? `<span>${esc(text)}</span>` : ''}</button>`;
   }
 
   refresh() {
-    const a = this.app, t = a.tool, st = a.style[a.toolId] || {};
-    const tools = a.toolOrder.map((id) => {
+    const a = this.app;
+    this.rail.innerHTML = a.toolOrder.map((id) => {
       const x = a.tools.get(id);
       return this.btn('tool', x.icon, x.label, { on: id === a.toolId, arg: id, key: x.key?.toUpperCase() });
     }).join('');
-    const colors = (t.colors || []).map((c) =>
-      `<button class="sw${st.color === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${c}" title="Colour" aria-label="Colour ${c}"></button>`).join('');
-    const widths = (t.widths || []).map((w, i) =>
-      `<button class="wd${st.w === w ? ' on' : ''}" data-act="width" data-arg="${w}" title="Size ${i + 1}" aria-label="Size ${i + 1}"><i style="--d:${4 + i * 6}px"></i></button>`).join('');
-    const bg = BACKGROUNDS[a.page.bg];
-    this.rail.innerHTML = `
-      <div class="grp">${tools}</div>
-      ${colors ? `<div class="grp sws">${colors}</div>` : ''}
-      ${widths ? `<div class="grp wds">${widths}</div>` : ''}
-      <div class="grp">
-        ${this.btn('undo', icons.undo, 'Undo', { dis: !a.history.canUndo, key: 'Ctrl+Z' })}
-        ${this.btn('redo', icons.redo, 'Redo', { dis: !a.history.canRedo, key: 'Ctrl+Y' })}
-        ${this.btn('clear', icons.trash, 'Clear page')}
-      </div>
-      <div class="grp">
-        ${this.btn('menu', icons.board, 'Board: save, open, new', { on: !this.menu.hidden })}
-        ${this.btn('bg', icons.grid, 'Background: ' + bg)}
-        ${this.btn('settings', icons.gear, 'Settings', { on: !this.panel.hidden })}
-        ${this.btn('hide', icons.hide, 'Hide toolbar', { key: 'H' })}
-      </div>`;
+    this.refreshOpts();
+    this.top.innerHTML = `
+      ${this.btn('menu', icons.board, 'Board: save, open, image, new', { on: !this.menu.hidden })}
+      ${this.btn('bg', icons.grid, 'Background: ' + BACKGROUNDS[a.page.bg])}
+      ${this.btn('clear', icons.trash, 'Clear page')}
+      ${this.btn('settings', icons.gear, 'Settings', { on: !this.panel.hidden })}
+      ${this.btn('hide', icons.hide, 'Hide toolbar', { key: 'H' })}`;
+    this.undoEl.disabled = !a.history.canUndo;
+    this.redoEl.disabled = !a.history.canRedo;
     this.refreshPager();
+  }
+
+  refreshOpts() {
+    const a = this.app, t = a.tool, st = a.style[a.toolId] || {};
+    const o = t.options ? t.options() : { kinds: t.kinds, colors: t.colors, widths: t.widths };
+    const parts = [];
+    if (o.kinds) parts.push(o.kinds.map((k) => this.btn('kind', k.icon, k.label, { on: (o.kind ?? st.kind) === k.id, arg: k.id })).join(''));
+    if (o.colors) parts.push(o.colors.map((c) =>
+      `<button class="sw${(o.color ?? st.color) === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${c}" title="Colour" aria-label="Colour ${c}"></button>`).join(''));
+    if (o.widths) parts.push(o.widths.map((w, i) =>
+      `<button class="wd${st.w === w ? ' on' : ''}" data-act="width" data-arg="${w}" title="Size ${i + 1}" aria-label="Size ${i + 1}"><i style="--d:${4 + i * 6}px"></i></button>`).join(''));
+    if (o.actions?.length) parts.push(o.actions.map((x) => this.btn('action', x.icon || '', x.label, { arg: x.act, text: x.text, on: x.on })).join(''));
+    if (o.hint) parts.push(`<span class="hint">${esc(o.hint)}</span>`);
+    this.opts.innerHTML = parts.map((p) => `<div class="og">${p}</div>`).join('<span class="sep"></span>');
+    this.opts.hidden = !parts.length;
   }
 
   buildPager() {
     this.pager.innerHTML = `
       <span class="save" data-state="saved" title="Autosave"></span>
       <span class="sep"></span>
+      ${this.btn('undo', icons.undo, 'Undo', { key: 'Ctrl+Z' })}
+      ${this.btn('redo', icons.redo, 'Redo', { key: 'Ctrl+Y' })}
+      <span class="sep"></span>
       ${this.btn('prev', icons.prev, 'Previous page', { key: 'PageUp' })}
       <span class="pg" aria-live="polite"></span>
       ${this.btn('next', icons.next, 'Next page', { key: 'PageDown' })}
       <span class="sep"></span>
-      ${this.btn('zoomout', icons.minus, 'Zoom out', { key: 'Ctrl+-' })}
+      <span class="zm">${this.btn('zoomout', icons.minus, 'Zoom out', { key: 'Ctrl+-' })}</span>
       <button class="zv" data-act="zoomreset" title="Reset zoom (Ctrl+0)"></button>
-      ${this.btn('zoomin', icons.plus, 'Zoom in', { key: 'Ctrl++' })}`;
-    this.pgEl = this.pager.querySelector('.pg');
-    this.saveEl = this.pager.querySelector('.save');
-    this.zvEl = this.pager.querySelector('.zv');
-    this.prevEl = this.pager.querySelector('[data-act=prev]');
-    this.nextEl = this.pager.querySelector('[data-act=next]');
+      <span class="zm">${this.btn('zoomin', icons.plus, 'Zoom in', { key: 'Ctrl++' })}</span>`;
+    const q = (s) => this.pager.querySelector(s);
+    this.pgEl = q('.pg'); this.saveEl = q('.save'); this.zvEl = q('.zv');
+    this.prevEl = q('[data-act=prev]'); this.nextEl = q('[data-act=next]');
+    this.undoEl = q('[data-act=undo]'); this.redoEl = q('[data-act=redo]');
   }
 
   refreshPager() {
@@ -88,6 +99,14 @@ export class UI {
     this.nextEl.innerHTML = last ? icons.plus : icons.next;
     this.nextEl.title = last ? 'New page (PageDown)' : 'Next page (PageDown)';
     this.nextEl.setAttribute('aria-label', last ? 'New page' : 'Next page');
+  }
+
+  refreshSave() {
+    const s = this.app.saveState;
+    this.saveEl.dataset.state = s;
+    this.saveEl.textContent = { saved: 'Saved', pending: 'Saving…', saving: 'Saving…', error: 'Not saved', off: 'Not saving' }[s];
+    this.saveEl.title = s === 'off' ? 'This browser blocks local saving. Use Board > Save to file.'
+      : s === 'error' ? 'Saving failed. Use Board > Save to file to keep a copy.' : 'Saved automatically in this browser';
   }
 
   buildPanel() {
@@ -109,24 +128,13 @@ export class UI {
     $('s-barrel').value = s.barrel; $('s-touch').value = s.touchDraw;
     const sv = () => { $('s-smooth-v').textContent = Math.round($('s-smoothing').value * 100) + '%'; };
     sv();
-    $('s-pressure').addEventListener('change', (e) => this.app.settings.set('pressure', e.target.checked));
-    $('s-smoothing').addEventListener('input', (e) => { this.app.settings.set('smoothing', +e.target.value); sv(); });
-    $('s-barrel').addEventListener('change', (e) => this.app.settings.set('barrel', e.target.value));
-    $('s-touch').addEventListener('change', (e) => this.app.settings.set('touchDraw', e.target.value));
-    $('s-lowlat').addEventListener('change', (e) => {
-      this.app.settings.set('lowLatency', e.target.checked);
-      this.toast('Reload the page to apply low-latency ink.', 4000);
-    });
+    const set = (k, v) => this.app.settings.set(k, v);
+    $('s-pressure').addEventListener('change', (e) => set('pressure', e.target.checked));
+    $('s-smoothing').addEventListener('input', (e) => { set('smoothing', +e.target.value); sv(); });
+    $('s-barrel').addEventListener('change', (e) => set('barrel', e.target.value));
+    $('s-touch').addEventListener('change', (e) => set('touchDraw', e.target.value));
+    $('s-lowlat').addEventListener('change', (e) => { set('lowLatency', e.target.checked); this.toast('Reload the page to apply low-latency ink.', 4000); });
     this.statusEl = $('s-status');
-  }
-
-  refreshSave() {
-    const s = this.app.saveState;
-    const text = { saved: 'Saved', pending: 'Saving…', saving: 'Saving…', error: 'Not saved', off: 'Not saving' }[s];
-    this.saveEl.dataset.state = s;
-    this.saveEl.textContent = text;
-    this.saveEl.title = s === 'off' ? 'This browser blocks local saving. Use Board > Save to file.'
-      : s === 'error' ? 'Saving failed. Use Board > Save to file to keep a copy.' : 'Saved automatically in this browser';
   }
 
   buildMenu() {
@@ -137,6 +145,7 @@ export class UI {
       <div class="acts">
         <button class="act" data-act="export">Save to file</button>
         <button class="act" data-act="import">Open file…</button>
+        <button class="act" data-act="png">Save page as image (PNG)</button>
         <button class="act" data-act="new">New board</button>
       </div>
       <input type="file" id="board-file" accept=".json,application/json" hidden>
@@ -153,8 +162,6 @@ export class UI {
     });
   }
 
-  showMenu(show) { this.menu.hidden = !show; if (show) this.panel.hidden = true; this.refresh(); }
-
   refreshStatus() {
     if (this.panel.hidden) return;
     const li = this.app.lastInput;
@@ -170,15 +177,18 @@ export class UI {
   }
 
   showPanel(show) { this.panel.hidden = !show; if (show) this.menu.hidden = true; this.refresh(); }
+  showMenu(show) { this.menu.hidden = !show; if (show) this.panel.hidden = true; this.refresh(); }
 
   click(e) {
     const b = e.target.closest('[data-act]');
     if (!b) return;
-    const a = this.app, { act, arg } = b.dataset;
+    const a = this.app, t = a.tool, { act, arg } = b.dataset;
     switch (act) {
       case 'tool': a.setTool(arg); break;
-      case 'color': a.style[a.toolId].color = arg; this.refresh(); break;
-      case 'width': a.style[a.toolId].w = +arg; this.refresh(); break;
+      case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; this.refresh(); break;
+      case 'color': if (t.onColor) t.onColor(arg); else a.style[a.toolId].color = arg; this.refresh(); break;
+      case 'width': if (t.onWidth) t.onWidth(+arg); else a.style[a.toolId].w = +arg; this.refresh(); break;
+      case 'action': t.onAction?.(arg); this.refresh(); break;
       case 'undo': a.undo(); break;
       case 'redo': a.redo(); break;
       case 'clear': a.clearPage(); break;
@@ -187,6 +197,7 @@ export class UI {
       case 'menu': this.showMenu(this.menu.hidden); break;
       case 'export': a.exportFile(); break;
       case 'import': this.fileEl.click(); break;
+      case 'png': a.exportPNG(); break;
       case 'new': a.newBoard().then(() => this.showMenu(false)); break;
       case 'hide': a.toggleClean(); break;
       case 'prev': a.prevPage(); break;

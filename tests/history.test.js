@@ -72,3 +72,15 @@ test('touchedIds and pageOfCmd', () => {
   assert.deepEqual([...touchedIds(c)], ['a', 'b']);
   assert.equal(pageOfCmd(c), 'p1');
 });
+
+test('record pushes an already-applied command that undoes exactly', () => {
+  const note = newNote(), h = new History(note), pid = note.pages[0].id;
+  h.do({ op: 'add', page: pid, obj: stroke('a') });
+  const o = note.pages[0].objects[0];
+  o.pts = [5, 5, 0.5, 15, 15, 0.5]; // moved live
+  h.record({ op: 'update', page: pid, id: 'a', before: { pts: [0, 0, 0.5, 10, 10, 0.5] }, after: { pts: [5, 5, 0.5, 15, 15, 0.5] } });
+  h.undo();
+  assert.deepEqual(note.pages[0].objects[0].pts, [0, 0, 0.5, 10, 10, 0.5]);
+  h.redo();
+  assert.deepEqual(note.pages[0].objects[0].pts, [5, 5, 0.5, 15, 15, 0.5]);
+});

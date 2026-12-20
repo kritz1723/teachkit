@@ -84,6 +84,13 @@ export class History {
     this.redoStack.length = 0;
     this.onChange?.(c, 'do');
   }
+  // Record a command whose effect is already applied (e.g. a live drag).
+  record(c) {
+    this.undoStack.push(c);
+    if (this.undoStack.length > this.limit) this.undoStack.shift();
+    this.redoStack.length = 0;
+    this.onChange?.(c, 'do');
+  }
   undo() {
     const c = this.undoStack.pop();
     if (!c) return null;

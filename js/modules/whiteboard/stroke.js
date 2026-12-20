@@ -81,6 +81,6 @@ export const strokeType = {
     }
     return false;
   },
-  ports: () => [],
+  translate(o, dx, dy) { return { pts: o.pts.map((v, i) => (i % 3 === 0 ? v + dx : i % 3 === 1 ? v + dy : v)) }; },
   migrate: (o) => o,
 };

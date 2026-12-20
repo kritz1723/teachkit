@@ -22,7 +22,7 @@ Page  { id, bg:'plain'|'grid'|'graph'|'lined', grid:20, view:{x,y,zoom}, objects
 Obj   { id (crypto.randomUUID), type, ...fields }
   stroke    { pts:[x,y,p,...] (2 dp, RDP-simplified), color, w, kind:'pen'|'hl' }
   shape     { kind:'line'|'arrow', x1,y1,x2,y2, color, w }
-  shape     { kind:'rect'|'ellipse', x,y,w,h,rot, color, w, fill? }
+  shape     { kind:'rect'|'ellipse', x,y,w,h,rot, color, sw, fill? }    sw = line width (w/h are the size)
   text      { x,y,text,size,color }
   equation  { x,y,tex,size,color }
   sticky    { x,y,w,h,text,color }                      ports: n,e,s,w

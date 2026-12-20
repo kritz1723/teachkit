@@ -23,7 +23,7 @@ export class Input {
   point(e) {
     const { sx, sy } = this.pos(e), w = this.app.view.toWorld(sx, sy);
     const usePressure = e.pointerType === 'pen' && this.app.settings.get().pressure;
-    return { x: w.x, y: w.y, p: usePressure ? e.pressure : 0.5, sx, sy };
+    return { x: w.x, y: w.y, p: usePressure ? e.pressure : 0.5, sx, sy, shift: e.shiftKey };
   }
 
   touchMayDraw() {
@@ -71,7 +71,7 @@ export class Input {
     this.active = { id: e.pointerId, tool, type: e.pointerType };
     this.app.activeTool = tool;
     this.app.noteInput(e);
-    tool.begin(this.point(e), { type: e.pointerType });
+    tool.begin(this.point(e), { type: e.pointerType, shift: e.shiftKey });
     this.hover(e);
   }
 
@@ -97,7 +97,7 @@ export class Input {
       this.hover(e);
       return;
     }
-    if (!this.active && e.pointerType !== 'touch') { this.app.noteInput(e); this.hover(e); }
+    if (!this.active && e.pointerType !== 'touch') { this.app.noteInput(e); this.hover(e); this.app.tool?.hoverMove?.(this.point(e)); }
   }
 
   up(e) {

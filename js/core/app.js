@@ -1,5 +1,18 @@
-// App shell: owns the note, history, viewport, layers, input and render loop.
-// Modules plug in with app.use({ install(app) }) and register object types and tools.
+// App shell: owns the note, history, viewport, layers, input, selection and render loop.
+// Modules plug in with app.use({ id, install(app) }) and register object types and tools.
+//
+// Object type hooks (all optional except prepare/render):
+//   prepare(o, app)            -> { bounds:{x0,y0,x1,y1}, ...cache }   cached per id unless type.volatile
+//   render(ctx, o, cache, app)
+//   hitTest(o, x, y, r, app, mode)   mode: 'select' | 'erase'
+//   translate(o, dx, dy)       -> patch of moved fields
+//   ports(o, app)              -> [{ name, x, y, kind:'side'|'terminal' }] in world coords
+//   onDeleted(o, ids, app)     -> 'remove' | patch | null   (react to objects it depends on being deleted)
+//   edit(o, app)               open an editor (double tap with the select tool)
+//   snap(o)                    -> {x,y} anchor to keep on the grid while moving
+//   zIndex(o)                  0 = under ink, 1 = normal
+//   erasable                   false to protect from the eraser (default true)
+//   migrate(o, fromVersion)
 import { Bus } from './events.js';
 import { Settings } from './settings.js';
 import { newNote, newPage } from './scene.js';
@@ -12,23 +25,27 @@ import { Storage } from './storage.js';
 import { migrate, parse, serialise, fileName } from './format.js';
 
 export const BACKGROUNDS = { plain: 'Plain', grid: 'Grid', graph: 'Graph paper', lined: 'Lined' };
-const PAPER = '#fbfbf8';
+export const PAPER = '#fbfbf8';
+const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, structuredClone(o[k])]));
 
 export class App {
   constructor(root) {
     this.root = root;
     this.bus = new Bus();
-    this.types = new Map();   // type name -> { prepare, render, hitTest, ports, migrate }
-    this.tools = new Map();   // tool id -> tool
+    this.types = new Map();
+    this.tools = new Map();
     this.toolOrder = [];
-    this.style = {};          // per-tool style, e.g. style.pen = { color, w }
+    this.style = {};
+    this.selectionActions = []; // { act, label, icon, when(objs), run(objs, app) }
+    this.keys = new Map();      // plain key -> handler(e) registered by modules
     this.settings = new Settings();
     this.note = newNote();
     this.pageIndex = 0;
     this.history = new History(this.note, { onChange: (c, how) => this.changed(c, how) });
     this.view = new Viewport(this);
-    this.cache = new Map();   // obj id -> { path, bounds } (never saved)
-    this.hidden = new Set();  // ids hidden while an eraser drag is in progress
+    this.cache = new Map();
+    this.hidden = new Set();
+    this.selection = new Set();
     this.dirty = new Set();
     this.hover = null; this.live = null; this.activeTool = null; this.lastInput = null;
     this.board = root.querySelector('#board');
@@ -43,14 +60,168 @@ export class App {
     this.storage = new Storage();
     this.saveState = 'saved';
     this.bus.on('change', () => this.scheduleSave(600));
-    this.bus.on('view', () => this.scheduleSave(2000)); // page views are saved too, less eagerly
+    this.bus.on('view', () => this.scheduleSave(2000));
+  }
+
+  get page() { return this.note.pages[this.pageIndex]; }
+
+  use(mod) { mod.install(this); if (!this.note.modules.includes(mod.id)) this.note.modules.push(mod.id); return this; }
+  registerType(name, hooks) { this.types.set(name, hooks); }
+  registerTool(tool) { this.tools.set(tool.id, tool); if (tool.inToolbar !== false) this.toolOrder.push(tool.id); }
+
+  setTool(id) {
+    if (!this.tools.has(id)) return;
+    if (id !== 'select' && this.selection.size) this.selection.clear();
+    this.tool?.deactivate?.();
+    this.tool = this.tools.get(id); this.toolId = id;
+    this.setCursor(null);
+    this.bus.emit('ui'); this.invalidate('overlay');
+  }
+
+  // ---- lookup ----
+  byId(id) {
+    if (!this._index || this._indexPage !== this.page) {
+      this._index = new Map(this.page.objects.map((o) => [o.id, o]));
+      this._indexPage = this.page;
+    }
+    return this._index.get(id);
+  }
+
+  prep(o) {
+    const t = this.types.get(o.type);
+    if (!t) return null; // unknown type: kept in data, not drawn
+    if (t.volatile) return t.prepare(o, this);
+    let c = this.cache.get(o.id);
+    if (!c) { c = t.prepare(o, this); this.cache.set(o.id, c); }
+    return c;
+  }
+
+  objectAt(x, y, r, mode = 'select', filter) {
+    const objs = this.page.objects;
+    for (let i = objs.length - 1; i >= 0; i--) {
+      const o = objs[i], t = this.types.get(o.type);
+      if (!t || this.hidden.has(o.id) || (filter && !filter(o, t))) continue;
+      const c = this.prep(o), b = c?.bounds;
+      if (!b || x + r < b.x0 || x - r > b.x1 || y + r < b.y0 || y - r > b.y1) continue;
+      if (t.hitTest ? t.hitTest(o, x, y, r, this, mode) : true) return o;
+    }
+    return null;
+  }
+
+  portsOf(o) { return this.types.get(o.type)?.ports?.(o, this) || []; }
+  portPos(ref) {
+    if (!ref) return null;
+    const o = this.byId(ref.id);
+    return o ? this.portsOf(o).find((p) => p.name === ref.port) || null : null;
+  }
+  // Nearest port within r (world units), optionally filtered by port kind and object.
+  findPort(x, y, r, kind, skipId) {
+    let best = null, bd = r;
+    for (const o of this.page.objects) {
+      if (o.id === skipId || this.hidden.has(o.id)) continue;
+      for (const p of this.portsOf(o)) {
+        if (kind && p.kind !== kind) continue;
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (d <= bd) { bd = d; best = { id: o.id, port: p.name, x: p.x, y: p.y }; }
+      }
+    }
+    return best;
+  }
+
+  // ---- commands ----
+  exec(c) { this.history.do(c); }
+  undo() { this.history.undo(); }
+  redo() { this.history.redo(); }
+
+  changed(c, how) {
+    touchedIds(c).forEach((id) => this.cache.delete(id));
+    this._index = null;
+    this.note.updated = Date.now();
+    if (how !== 'do') {
+      const pid = pageOfCmd(c), i = this.note.pages.findIndex((p) => p.id === pid);
+      if (i >= 0) this.pageIndex = i;
+    }
+    this.pageIndex = clamp(this.pageIndex, 0, this.note.pages.length - 1);
+    for (const id of this.selection) if (!this.byId(id)) this.selection.delete(id);
+    this.invalidate('bg', 'objects', 'live', 'overlay');
+    this.bus.emit('change', { cmd: c, how });
+    this.bus.emit('ui');
+  }
+
+  // Delete objects plus whatever depends on them (connectors removed, wires detached).
+  deleteObjects(ids) {
+    ids = new Set(ids);
+    if (!ids.size) return;
+    const pid = this.page.id, updates = [];
+    for (const o of this.page.objects) {
+      if (ids.has(o.id)) continue;
+      const r = this.types.get(o.type)?.onDeleted?.(o, ids, this);
+      if (r === 'remove') ids.add(o.id);
+      else if (r) updates.push({ op: 'update', page: pid, id: o.id, before: pick(o, Object.keys(r)), after: r });
+    }
+    const rm = removeCmd(this.note, pid, ids);
+    this.exec({ op: 'batch', cmds: [...updates, ...(rm.op === 'batch' ? rm.cmds : [rm])] });
+  }
+
+  updateObjects(patches) { // [{ id, patch }] as one undo step
+    const pid = this.page.id, cmds = [];
+    for (const { id, patch } of patches) {
+      const o = this.byId(id);
+      if (o) cmds.push({ op: 'update', page: pid, id, before: pick(o, Object.keys(patch)), after: patch });
+    }
+    if (cmds.length) this.exec(cmds.length === 1 ? cmds[0] : { op: 'batch', cmds });
+  }
+
+  // Live move: objects are moved in place while dragging, then one command is recorded.
+  beginMove(ids) {
+    const orig = new Map();
+    for (const id of ids) { const o = this.byId(id); if (o && this.types.get(o.type)?.translate) orig.set(id, structuredClone(o)); }
+    this.moving = { orig, dx: 0, dy: 0 };
+  }
+  moveBy(dx, dy) {
+    const m = this.moving;
+    if (!m) return;
+    m.dx = dx; m.dy = dy;
+    for (const [id, o0] of m.orig) {
+      Object.assign(this.byId(id), this.types.get(o0.type).translate(o0, dx, dy));
+      this.cache.delete(id);
+    }
+    this.invalidate('objects', 'overlay');
+  }
+  endMove() {
+    const m = this.moving;
+    this.moving = null;
+    if (!m || (!m.dx && !m.dy) || !m.orig.size) return;
+    const pid = this.page.id, cmds = [];
+    for (const [id, o0] of m.orig) {
+      const keys = Object.keys(this.types.get(o0.type).translate(o0, 0, 0));
+      cmds.push({ op: 'update', page: pid, id, before: pick(o0, keys), after: pick(this.byId(id), keys) });
+    }
+    this.history.record(cmds.length === 1 ? cmds[0] : { op: 'batch', cmds });
+  }
+
+  select(ids) { this.selection = new Set(ids); this.bus.emit('ui'); this.invalidate('overlay'); }
+  selectedObjects() { return [...this.selection].map((id) => this.byId(id)).filter(Boolean); }
+
+  clearPage() {
+    const pg = this.page;
+    if (!pg.objects.length) return;
+    this.exec(removeCmd(this.note, pg.id, new Set(pg.objects.map((o) => o.id))));
+    this.toast('Page cleared. Press Ctrl+Z to undo.');
+  }
+
+  cycleBg() {
+    const keys = Object.keys(BACKGROUNDS), pg = this.page;
+    const bg = keys[(keys.indexOf(pg.bg) + 1) % keys.length];
+    this.exec({ op: 'pageProps', page: pg.id, before: { bg: pg.bg }, after: { bg } });
+    this.toast('Background: ' + BACKGROUNDS[bg]);
   }
 
   // ---- notes: load, autosave, files ----
   setNote(note) {
     this.note = note;
     this.history = new History(note, { onChange: (c, how) => this.changed(c, how) });
-    this.pageIndex = 0; this.cache.clear(); this.hidden.clear(); this.live = null;
+    this.pageIndex = 0; this.cache.clear(); this.hidden.clear(); this.selection.clear(); this.live = null; this._index = null;
     this.invalidate('bg', 'objects', 'live', 'overlay');
     this.bus.emit('note'); this.bus.emit('ui'); this.bus.emit('view');
   }
@@ -69,14 +240,12 @@ export class App {
   }
 
   setSaveState(s) { this.saveState = s; this.bus.emit('save', s); }
-
   scheduleSave(ms) {
     if (this.saveState === 'off') return;
     this.setSaveState('pending');
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.saveNow(), ms);
   }
-
   async saveNow() {
     clearTimeout(this.saveTimer);
     if (!this.storage.ok) { this.setSaveState('off'); return; }
@@ -84,28 +253,24 @@ export class App {
     try { await this.storage.saveNote(this.note); this.setSaveState('saved'); }
     catch (e) { console.error(e); this.setSaveState('error'); }
   }
-
   async newBoard() {
     await this.saveNow();
     this.setNote(newNote());
     await this.saveNow();
     this.toast('New board. Your previous board is still saved in this browser.');
   }
-
   renameBoard(title) {
     this.note.title = title.trim() || 'Untitled board';
     this.note.updated = Date.now();
     this.scheduleSave(400);
   }
-
-  exportFile() {
-    const blob = new Blob([serialise(this.note)], { type: 'application/json' });
+  download(blob, name) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = fileName(this.note);
+    a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-
+  exportFile() { this.download(new Blob([serialise(this.note)], { type: 'application/json' }), fileName(this.note)); }
   async importFile(file) {
     try {
       const note = parse(await file.text(), this.types);
@@ -118,63 +283,40 @@ export class App {
     }
   }
 
-  get page() { return this.note.pages[this.pageIndex]; }
-
-  use(mod) { mod.install(this); if (!this.note.modules.includes(mod.id)) this.note.modules.push(mod.id); return this; }
-  registerType(name, hooks) { this.types.set(name, hooks); }
-  registerTool(tool) { this.tools.set(tool.id, tool); if (tool.inToolbar !== false) this.toolOrder.push(tool.id); }
-
-  setTool(id) {
-    if (!this.tools.has(id)) return;
-    this.tool = this.tools.get(id); this.toolId = id;
-    this.bus.emit('ui'); this.invalidate('overlay');
-  }
-
-  // ---- commands ----
-  exec(c) { this.history.do(c); }
-  undo() { this.history.undo(); }
-  redo() { this.history.redo(); }
-
-  changed(c, how) {
-    touchedIds(c).forEach((id) => this.cache.delete(id));
-    this.note.updated = Date.now();
-    if (how !== 'do') {
-      const pid = pageOfCmd(c), i = this.note.pages.findIndex((p) => p.id === pid);
-      if (i >= 0) this.pageIndex = i;
-    }
-    this.pageIndex = clamp(this.pageIndex, 0, this.note.pages.length - 1);
-    this.invalidate('bg', 'objects', 'live', 'overlay');
-    this.bus.emit('change', { cmd: c, how });
-    this.bus.emit('ui');
-  }
-
-  clearPage() {
+  // Current page as a PNG: everything drawn, plus a margin; no toolbar, selection or laser.
+  exportPNG() {
     const pg = this.page;
-    if (!pg.objects.length) return;
-    this.exec(removeCmd(this.note, pg.id, new Set(pg.objects.map((o) => o.id))));
-    this.toast('Page cleared. Press Ctrl+Z to undo.');
-  }
-
-  cycleBg() {
-    const keys = Object.keys(BACKGROUNDS), pg = this.page;
-    const bg = keys[(keys.indexOf(pg.bg) + 1) % keys.length];
-    this.exec({ op: 'pageProps', page: pg.id, before: { bg: pg.bg }, after: { bg } });
-    this.toast('Background: ' + BACKGROUNDS[bg]);
+    let b = null;
+    for (const o of pg.objects) {
+      const c = this.prep(o);
+      if (!c) continue;
+      b = b ? { x0: Math.min(b.x0, c.bounds.x0), y0: Math.min(b.y0, c.bounds.y0), x1: Math.max(b.x1, c.bounds.x1), y1: Math.max(b.y1, c.bounds.y1) } : { ...c.bounds };
+    }
+    b = b || this.view.visible();
+    const pad = 40, r = { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad };
+    const w = r.x1 - r.x0, h = r.y1 - r.y0, scale = Math.min(2, 8000 / Math.max(w, h));
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(w * scale); cv.height = Math.ceil(h * scale);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(scale, 0, 0, scale, -r.x0 * scale, -r.y0 * scale);
+    this.drawBackground(ctx, pg, r, scale);
+    this.drawObjects(ctx, r, false);
+    const name = fileName(this.note).replace('.teachkit.json', '') + `-page-${this.pageIndex + 1}.png`;
+    cv.toBlob((blob) => blob && this.download(blob, name), 'image/png');
   }
 
   // ---- pages ----
   goToPage(i) {
     i = clamp(i, 0, this.note.pages.length - 1);
     if (i === this.pageIndex) return;
-    this.pageIndex = i; this.hover = null;
+    this.pageIndex = i; this.hover = null; this.selection.clear(); this._index = null;
     this.invalidate('bg', 'objects', 'live', 'overlay');
     this.bus.emit('ui'); this.bus.emit('view');
   }
   prevPage() { this.goToPage(this.pageIndex - 1); }
   nextPage() {
     if (this.pageIndex === this.note.pages.length - 1) {
-      const pageObj = newPage(this.page.bg);
-      this.exec({ op: 'addPage', pageObj, index: this.note.pages.length });
+      this.exec({ op: 'addPage', pageObj: newPage(this.page.bg), index: this.note.pages.length });
     }
     this.goToPage(this.pageIndex + 1);
   }
@@ -185,7 +327,7 @@ export class App {
 
   // ---- ui hooks ----
   setHover(h) { this.hover = h; this.invalidate('overlay'); }
-  setCursor(c) { this.board.style.cursor = c || ''; }
+  setCursor(c) { this.board.style.cursor = c || this.tool?.cursor || ''; }
   setLive(fn) { this.live = fn; this.invalidate('live'); }
   noteInput(e) {
     this.lastInput = { type: e.pointerType, pressure: e.pressure, buttons: e.buttons };
@@ -203,16 +345,6 @@ export class App {
   toast(msg, ms = 2500) { this.bus.emit('toast', { msg, ms }); }
 
   // ---- rendering ----
-  prep(obj) {
-    let c = this.cache.get(obj.id);
-    if (!c) {
-      const t = this.types.get(obj.type);
-      if (!t) return null; // unknown type: kept in data, not drawn
-      c = t.prepare(obj); this.cache.set(obj.id, c);
-    }
-    return c;
-  }
-
   invalidate(...names) {
     names.forEach((n) => this.dirty.add(n));
     if (!this.raf) this.raf = requestAnimationFrame(() => this.render());
@@ -227,41 +359,47 @@ export class App {
     if (d.has('overlay')) this.renderOverlay();
   }
 
-  renderBg() {
-    const L = this.layers.bg, ctx = L.ctx, pg = this.page, v = pg.view;
-    this.layers.screen(L);
-    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, this.layers.w, this.layers.h);
+  drawBackground(ctx, pg, r, zoom) {
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
     if (pg.bg === 'plain') return;
-    const r = this.view.visible(), g = pg.grid || 20;
-    this.layers.world(L, v);
+    const g = pg.grid || 20;
     const lines = (step, color, vertical = true) => {
-      if (step * v.zoom < 5) return;
+      if (step * zoom < 5) return;
       ctx.beginPath();
       for (let y = Math.floor(r.y0 / step) * step; y <= r.y1; y += step) { ctx.moveTo(r.x0, y); ctx.lineTo(r.x1, y); }
       if (vertical) for (let x = Math.floor(r.x0 / step) * step; x <= r.x1; x += step) { ctx.moveTo(x, r.y0); ctx.lineTo(x, r.y1); }
-      ctx.strokeStyle = color; ctx.lineWidth = 1 / v.zoom; ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = 1 / zoom; ctx.stroke();
     };
     if (pg.bg === 'grid') { lines(g, '#e6e8ec'); lines(g * 5, '#d3d8df'); }
     else if (pg.bg === 'graph') { lines(g / 4, '#e3eef3'); lines(g, '#c5dde8'); lines(g * 5, '#9fc6d8'); }
     else if (pg.bg === 'lined') { lines(g * 1.6, '#cfdcec', false); }
   }
 
-  renderObjects() {
-    const L = this.layers.objects, ctx = L.ctx;
-    this.layers.clear(L);
-    this.layers.world(L, this.page.view);
-    const vis = this.view.visible();
-    // Types may put objects on an under-pass (zIndex 0, e.g. highlighter) below normal objects (1).
+  drawObjects(ctx, vis, skipHidden = true) {
     for (const pass of [0, 1]) {
       for (const o of this.page.objects) {
-        if (this.hidden.has(o.id)) continue;
+        if (skipHidden && this.hidden.has(o.id)) continue;
         const t = this.types.get(o.type);
-        if ((t?.zIndex?.(o) ?? 1) !== pass) continue;
+        if (!t || (t.zIndex?.(o) ?? 1) !== pass) continue;
         const c = this.prep(o);
         if (!c || !intersects(c.bounds, vis)) continue;
-        t.render(ctx, o, c);
+        t.render(ctx, o, c, this);
       }
     }
+  }
+
+  renderBg() {
+    const L = this.layers.bg, v = this.page.view;
+    this.layers.world(L, v);
+    this.drawBackground(L.ctx, this.page, this.view.visible(), v.zoom);
+  }
+
+  renderObjects() {
+    const L = this.layers.objects;
+    this.layers.clear(L);
+    this.layers.world(L, this.page.view);
+    this.drawObjects(L.ctx, this.view.visible());
   }
 
   renderLive() {
@@ -275,10 +413,22 @@ export class App {
   renderOverlay() {
     const L = this.layers.overlay, ctx = L.ctx, h = this.hover;
     this.layers.clear(L);
+    this.layers.screen(L);
+    if (this.selection.size) {
+      ctx.save();
+      ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#1f5bd8';
+      for (const o of this.selectedObjects()) {
+        const b = this.prep(o)?.bounds;
+        if (!b) continue;
+        const a = this.view.toScreen(b.x0, b.y0), z = this.view.toScreen(b.x1, b.y1);
+        ctx.strokeRect(a.sx - 4, a.sy - 4, z.sx - a.sx + 8, z.sy - a.sy + 8);
+      }
+      ctx.restore();
+    }
     const tool = this.activeTool || this.tool;
+    tool?.drawOverlay?.(ctx, this);
     if (!h || !tool?.cursorRadius) return;
     if (this.activeTool && !tool.showCursorWhileActive) return;
-    this.layers.screen(L);
     const r = Math.max(1.5, tool.cursorRadius());
     ctx.beginPath(); ctx.arc(h.sx, h.sy, r, 0, Math.PI * 2);
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
@@ -296,17 +446,19 @@ export class App {
     addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
     this.layers.resize();
+    this.setCursor(null);
     this.bus.emit('ui');
     return this.restore();
   }
 
   key(e) {
-    if (e.target.closest?.('input,select,textarea')) return;
+    if (e.target.closest?.('input,select,textarea,[contenteditable]')) return;
     const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
     if (mod) {
       if (k === 's') { e.preventDefault(); this.saveNow().then(() => this.toast(this.storage.ok ? 'Saved in this browser.' : 'Saving is blocked in this browser. Use Board > Save to file.')); }
       else if (k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); }
       else if (k === 'y') { e.preventDefault(); this.redo(); }
+      else if (k === 'a') { e.preventDefault(); this.setTool('select'); this.select(this.page.objects.map((o) => o.id)); }
       else if (k === '=' || k === '+') { e.preventDefault(); this.zoomBy(1.25); }
       else if (k === '-') { e.preventDefault(); this.zoomBy(0.8); }
       else if (k === '0') { e.preventDefault(); this.zoomReset(); }
@@ -316,8 +468,10 @@ export class App {
     if (k === ' ') { e.preventDefault(); this.input.space = true; if (!this.input.pan) this.setCursor('grab'); return; }
     if (e.key === 'PageDown') { e.preventDefault(); this.nextPage(); return; }
     if (e.key === 'PageUp') { e.preventDefault(); this.prevPage(); return; }
+    if ((k === 'delete' || k === 'backspace') && this.selection.size) { e.preventDefault(); this.deleteObjects(this.selection); return; }
+    if (k === 'escape') { if (this.selection.size) this.select([]); this.bus.emit('escape'); return; }
     if (k === 'h') { this.toggleClean(); return; }
-    if (k === 'escape') { this.bus.emit('escape'); return; }
+    if (this.keys.has(k) && this.keys.get(k)(e) !== false) return;
     for (const t of this.tools.values()) if (t.key === k) { this.setTool(t.id); return; }
   }
 }
