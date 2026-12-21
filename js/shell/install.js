@@ -31,9 +31,18 @@ export class Installer {
 
   help() {
     const ua = navigator.userAgent;
-    if (/iPhone|iPad|iPod/.test(ua)) return 'To install: tap the Share button in Safari, then "Add to Home Screen".';
-    if (/Edg\//.test(ua)) return 'To install in Edge: open the ⋯ menu > Apps > Install this site as an app.';
-    if (/Firefox\//.test(ua)) return 'Firefox cannot install apps. Open ChalkLab in Chrome or Edge to install it.';
-    return 'To install in Chrome: click the install icon at the right end of the address bar, or open the ⋮ menu > Cast, save and share > Install page as app.';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    // links opened inside Gmail, WhatsApp, Instagram, Google app etc. use a built-in browser that cannot install
+    const inApp = /; wv\)|FBAN|FBAV|Instagram|Line\/|GSA\/|WhatsApp|Snapchat/.test(ua) || (ios && !/Safari\//.test(ua));
+    const already = ' If ChalkLab is already installed, open it from your apps instead (Chrome may show "Open in app" in the address bar).';
+    if (inApp) return 'This link opened inside another app, which cannot install. Open it in ' + (ios ? 'Safari' : 'Chrome') + ' (⋮ or Share menu > Open in browser), then press Install.';
+    if (ios) return /CriOS|EdgiOS|FxiOS/.test(ua)
+      ? 'To install on iPhone/iPad: tap Share (square with arrow) > "Add to Home Screen". If it is missing, open ChalkLab in Safari.'
+      : 'To install: tap the Share button (square with arrow) in Safari, then "Add to Home Screen".';
+    if (/SamsungBrowser/.test(ua)) return 'To install in Samsung Internet: open the ☰ menu > "Add page to" > "Home screen".' + already;
+    if (/Firefox\//.test(ua)) return /Android/.test(ua) ? 'To install in Firefox: open the ⋮ menu > "Install" (or "Add to Home screen").' : 'Firefox on a PC cannot install apps. Open ChalkLab in Chrome or Edge to install it.';
+    if (/Android/.test(ua)) return 'To install in Chrome: open the ⋮ menu (top right) > "Add to Home screen" > "Install".' + already;
+    if (/Edg\//.test(ua)) return 'To install in Edge: open the ⋯ menu > Apps > "Install this site as an app".' + already;
+    return 'To install in Chrome: click the install icon at the right end of the address bar, or open the ⋮ menu > "Cast, save and share" > "Install page as app".' + already;
   }
 }

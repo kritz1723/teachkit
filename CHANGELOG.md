@@ -13,6 +13,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **ChalkLab** (formerly TeachKit): one app with tabs at the top left, **Board** (Module 1) and **Material** (books; the library arrives in M3). Modules can extend the board, add a tab, or answer links from other modules. `#material` in the address opens that tab. Saved boards, settings and files carry over unchanged; new files are named `*.chalklab.json`.
 - Board menu > Recent boards: every board saved in this browser, newest first; tap to reopen (opening a sample or a new board no longer looks like it wiped the last one).
 ### Fixed
+- Install help: clearer steps for Chrome on Android, Samsung Internet, iPhone, and links opened inside another app (Gmail, WhatsApp…), which cannot install; says what to do if ChalkLab is already installed.
 - The tool options bar (circuit parts, pen colours) no longer hides under the tab bar on a PC screen; it now sits just below it.
 - Deploy: shell quoting in the service worker file-list step (`$#` was expanded by bash), which stopped the M2 deploy before publishing.
 - Deploys tag every module and stylesheet link with the commit, so a phone that cached files for a few minutes never mixes old and new code after an update.
