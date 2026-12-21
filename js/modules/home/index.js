@@ -13,7 +13,7 @@ function ago(t) {
   return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 const MODULE_INFO = {
-  board: 'Pen, shapes, text, notes, laser, pages. Circuit parts you can simulate.',
+  board: 'Pen, shapes, text, notes, laser, pages.',
   material: 'Your books: read, search, mark a problem or diagram and drop it on the board.',
 };
 
@@ -36,6 +36,7 @@ class HomeView {
     this.app.bus.on('boards', later);
     this.app.bus.on('save', (s) => { if (s === 'saved') later(); });
     this.app.bus.on('ui', () => { if (!el.hidden) this.renderInstall(); });
+    this.app.bus.on('kits', later);
   }
 
   async refresh() {
@@ -56,7 +57,7 @@ class HomeView {
     const app = this.app, cur = app.note;
     const all = await app.storage.listNotes(), others = all.filter((n) => n.id !== cur.id).slice(0, 24);
     // redraw only when something shown has changed, so a tap never lands on a page being replaced
-    const sig = JSON.stringify([cur.id, cur.title, cur.updated, app.thumbsSaved, others.map((n) => [n.id, n.title, n.updated]), app.settings.get().openOn]);
+    const sig = JSON.stringify([cur.id, cur.title, cur.updated, app.thumbsSaved, others.map((n) => [n.id, n.title, n.updated]), app.settings.get().openOn, app.settings.get().kitsOff]);
     if (sig === this.sig && this.el.firstElementChild) return;
     this.sig = sig;
     const old = this.urls; this.urls = [];
@@ -71,6 +72,8 @@ class HomeView {
         <button class="card-del" data-home="delete" data-id="${esc(n.id)}" title="Delete this board" aria-label="Delete ${esc(n.title || 'board')}">${icons.trash}</button>
       </div>`));
     const tabs = this.shell.tabs.filter((t) => t.id !== 'home');
+    const kitsOn = app.kits.filter((k) => app.kitOn(k.id)).map((k) => k.label);
+    const about = (id) => (MODULE_INFO[id] || '') + (id === 'board' && app.kits.length ? ` Subject kits: ${kitsOn.length ? kitsOn.join(', ') : 'none'} (Settings).` : '');
     const openOn = app.settings.get().openOn || 'home';
     this.el.innerHTML = `
       <div class="home-wrap">
@@ -98,7 +101,7 @@ class HomeView {
 
         ${cards.length ? `<section><h2>Recent boards</h2><div class="grid">${cards.join('')}</div></section>` : ''}
 
-        ${app.templates.length ? `<section><h2>Start from a sample</h2><div class="grid small">${app.templates.map((t) => `
+        ${app.visibleTemplates.length ? `<section><h2>Start from a sample</h2><div class="grid small">${app.visibleTemplates.map((t) => `
           <button class="card sample" data-home="sample" data-id="${esc(t.id)}">
             <span class="sample-icon">${icons.circuit}</span>
             <span class="card-title">${esc(t.title)}</span>
@@ -109,7 +112,7 @@ class HomeView {
           <button class="card module" data-home="tab" data-id="${esc(t.id)}">
             <span class="sample-icon">${t.icon || ''}</span>
             <span class="card-title">${esc(t.label)}</span>
-            <span class="card-sub">${esc(MODULE_INFO[t.id] || '')}</span>
+            <span class="card-sub">${esc(about(t.id))}</span>
           </button>`).join('')}</div></section>
 
         <section class="home-foot">
@@ -121,7 +124,7 @@ class HomeView {
             <select id="home-openon"><option value="home"${openOn === 'home' ? ' selected' : ''}>Home</option><option value="board"${openOn === 'board' ? ' selected' : ''}>Last board</option></select>
           </label>
           <p class="tip">Boards are saved in this browser on this device. Use Board menu > Save to file to move one to another device.</p>
-          <p class="tip build">${esc(buildText())}</p>
+          <p class="tip build">${esc(buildText())} · <a href="#" data-home="update">Check for updates</a></p>
         </section>
       </div>`;
     old.forEach((u) => URL.revokeObjectURL(u));
@@ -147,6 +150,7 @@ class HomeView {
       case 'tab': this.shell.show(id); break;
       case 'install': app.installer?.install(); break;
       case 'fb': app.feedback?.open(id); break;
+      case 'update': e.preventDefault(); app.updater?.run(); break;
       case 'delete': {
         const n = (await app.storage.listNotes()).find((x) => x.id === id);
         if (n && confirm(`Delete "${n.title || 'Untitled board'}" from this device? This cannot be undone.`)) {

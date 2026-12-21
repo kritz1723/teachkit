@@ -4,6 +4,8 @@ Date: 2026-12-21
 
 ## Status
 - **Feedback**: in-app form (`js/shell/feedback.js`) -> relay (`tools/feedback-relay/Code.gs`, Google Apps Script with a fine-grained token, Issues only) -> GitHub issue (labels `feedback` + `idea|problem|new|praise`) -> `.github/workflows/feedback.yml` saves `feedback/<year>/<n>.md` on main (bot commit; Pages deploy ignores `feedback/**`). `RELAY` is empty until the owner deploys the script; meanwhile the form opens a prefilled issue (`.github/ISSUE_TEMPLATE/feedback.yml`).
+- **Subject kits**: `app.registerKit({id,label,about})`; tools, templates and extraSettings carry `kit`; `app.kitOn(id)`, `app.setKit(id,on)` (settings key `kitsOff`, a list), `app.visibleTools`, `app.visibleTemplates`; bus event `kits`. Circuits registers kit `circuits`.
+- **Updates**: `js/shell/update.js` fetches `js/build.js?check=<time>` (the service worker skips `?check`), compares the stamped commit/number, shows an Update tab button; `apply()` saves, `reg.update()`, drops old `chalklab-*` caches (keeps vendor and the new build's), refetches the page with `cache: 'reload'`, reloads. Never automatic.
 - **Build info**: `js/build.js` (`version` by hand; deploy fills number, commit, built). Shown on Home and in Settings; attached to feedback.
 - Arrows: heads end/start/both, filled/open/mid, dashed/dotted, curved (`shapes.js`, optional fields).
 - Owner: ChalkLab is for any subject (2026-12-21). Keep core subject-neutral; kits like circuits are modules.

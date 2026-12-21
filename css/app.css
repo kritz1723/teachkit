@@ -152,6 +152,11 @@ output { color: var(--muted); }
   .pill .btn.txt { width: auto; }
   .save { font-size: 0; padding: 0 4px; gap: 0; }
 }
+/* narrow phones: the tab bar and the board buttons do not fit on one line, so the board buttons go below */
+@media (max-width: 600px) {
+  #top { top: 60px; }
+  .panel { top: 108px; max-height: calc(100% - 180px); }
+}
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
 
 /* Shell: tab bar (top left) and module views */
@@ -324,6 +329,8 @@ output { color: var(--muted); }
 
 /* Feedback */
 #tabs .fbtab { color: var(--muted); }
+#tabs .upd { color: #fff; background: #1f9d55; }
+#tabs .upd:hover { background: #17834a; }
 .fbbox { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--ui); }
 .fb-quick { display: flex; gap: 6px; flex-wrap: wrap; }
 .fb-quick .act { height: 36px; padding: 0 12px; font: inherit; font-size: 14px; }
@@ -345,4 +352,4 @@ output { color: var(--muted); }
 .fb-row { display: flex; justify-content: flex-end; gap: 8px; }
 .fb-row .act { padding: 0 18px; font: inherit; font-weight: 500; }
 .fb-status { margin: 0; font-size: 14px; min-height: 1em; }
-@media (max-width: 520px) { #tabs .fbtab span { display: none; } }
+@media (max-width: 520px) { #tabs .fbtab span, #tabs .upd span { display: none; } }

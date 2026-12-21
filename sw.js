@@ -31,6 +31,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.searchParams.has('check')) return; // update check (js/shell/update.js): always the live file, never stored
   if (url.pathname.includes('/vendor/')) {
     e.respondWith((async () => {
       const v = await caches.open(VENDOR), hit = await v.match(req, { ignoreSearch: true });

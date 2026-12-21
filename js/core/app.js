@@ -39,7 +39,8 @@ export class App {
     this.selectionActions = []; // { act, label, icon, when(objs), run(objs, app) }
     this.keys = new Map();      // plain key -> handler(e) registered by modules
     this.templates = [];        // { id, title, hint?, tool?, build() -> objects } ready-made boards, from modules
-    this.extraSettings = [];    // { key, label, options:[[value,label]], onChange } added to the Settings panel by modules
+    this.extraSettings = [];    // { key, label, options:[[value,label]], onChange, kit? } added to the Settings panel by modules
+    this.kits = [];             // { id, label, about } subject kits; tools, samples and settings with kit:<id> show only while it is on
     this.interceptTap = null;   // (worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
     this.note = newNote();
@@ -72,8 +73,24 @@ export class App {
   registerType(name, hooks) { this.types.set(name, hooks); }
   registerTool(tool) { this.tools.set(tool.id, tool); if (tool.inToolbar !== false) this.toolOrder.push(tool.id); }
 
+  // ---- subject kits (Settings > Subject kits) ----
+  // A kit is a set of subject tools (Circuits now, more later). Turning one off hides its tools,
+  // samples and settings; its parts already on a board stay there and still draw.
+  registerKit(kit) { this.kits.push(kit); }
+  kitOn(id) { return !id || !(this.settings.get().kitsOff || []).includes(id); }
+  setKit(id, on) {
+    const off = new Set(this.settings.get().kitsOff || []);
+    if (on) off.delete(id); else off.add(id);
+    this.settings.set('kitsOff', [...off]);
+    if (!this.kitOn(this.tools.get(this.toolId)?.kit)) this.setTool(this.tools.has('pen') ? 'pen' : this.toolOrder[0]);
+    this.bus.emit('kits', { id, on });
+    this.bus.emit('ui');
+  }
+  get visibleTools() { return this.toolOrder.filter((id) => this.kitOn(this.tools.get(id).kit)); }
+  get visibleTemplates() { return this.templates.filter((t) => this.kitOn(t.kit)); }
+
   setTool(id) {
-    if (!this.tools.has(id)) return;
+    if (!this.tools.has(id) || !this.kitOn(this.tools.get(id).kit)) return;
     if (id !== 'select' && this.selection.size) this.selection.clear();
     this.tool?.deactivate?.();
     this.tool = this.tools.get(id); this.toolId = id;
@@ -588,6 +605,6 @@ export class App {
     if (k === 'escape') { if (this.selection.size) this.select([]); this.bus.emit('escape'); return; }
     if (k === 'h') { this.toggleClean(); return; }
     if (this.keys.has(k) && this.keys.get(k)(e) !== false) return;
-    for (const t of this.tools.values()) if (t.key === k) { this.setTool(t.id); return; }
+    for (const t of this.tools.values()) if (t.key === k && this.kitOn(t.kit)) { this.setTool(t.id); return; }
   }
 }
