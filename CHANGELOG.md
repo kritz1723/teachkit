@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Changed
+- Where wires overlap (one runs back over another), the current arrows show the net flow on that stretch: none for an out-and-back stub, one direction everywhere else.
 - Simulation shows one direction only: the arrow next to Simulate is now a fixed key ("Current flows + to −"), not a switch that flipped the arrows. Showing electron flow (− to +) instead is a choice under Settings > Simulation arrows show.
 ### Added
 - **Home** (M1.5): ChalkLab now opens on Home: continue the last board, new board, open a file, recent boards with preview pictures (delete from this device), samples, module tiles, Meet tip, install. "Open ChalkLab on: Home / Last board" setting. Every tab has its own address (`#home`, `#board`, `#material`); app shortcuts for each.
@@ -12,6 +13,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **ChalkLab** (formerly TeachKit): one app with tabs at the top left, **Board** (Module 1) and **Material** (books; the library arrives in M3). Modules can extend the board, add a tab, or answer links from other modules. `#material` in the address opens that tab. Saved boards, settings and files carry over unchanged; new files are named `*.chalklab.json`.
 - Board menu > Recent boards: every board saved in this browser, newest first; tap to reopen (opening a sample or a new board no longer looks like it wiped the last one).
 ### Fixed
+- The tool options bar (circuit parts, pen colours) no longer hides under the tab bar on a PC screen; it now sits just below it.
 - Deploy: shell quoting in the service worker file-list step (`$#` was expanded by bash), which stopped the M2 deploy before publishing.
 - Deploys tag every module and stylesheet link with the commit, so a phone that cached files for a few minutes never mixes old and new code after an update.
 - Board and Settings panels no longer run off the bottom of short screens.

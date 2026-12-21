@@ -26,7 +26,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   user-select: none; -webkit-user-select: none; touch-action: pan-y;
 }
 /* Options for the active tool (top centre) and board actions (top right) */
-#opts { left: 50%; top: 12px; right: auto; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 560px); overflow-x: auto; scrollbar-width: none; }
+#opts { left: 50%; top: 64px; right: auto; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
 #opts[hidden] { display: none; }
 .og { display: flex; align-items: center; gap: 4px; flex: none; }
 .og .sw { margin: 0 3px; }
@@ -115,7 +115,7 @@ output { color: var(--muted); }
 .clean #reveal:hover, .clean #reveal:focus-visible { opacity: 1; }
 
 /* Simulation status bar */
-#simbar { left: 50%; top: 64px; bottom: auto; right: auto; transform: translateX(-50%); padding: 4px 4px 4px 14px; gap: 10px; max-width: calc(100% - 24px); }
+#simbar { left: 50%; top: 116px; bottom: auto; right: auto; transform: translateX(-50%); padding: 4px 4px 4px 14px; gap: 10px; max-width: calc(100% - 24px); }
 #simbar[hidden] { display: none; }
 #simbar .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff8a00; flex: none; animation: simpulse 1.2s ease-in-out infinite; }
 #simbar .msg { font-size: 14px; }
