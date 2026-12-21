@@ -2,6 +2,7 @@
 // (with previews), start from a sample, jump to a module. "Open ChalkLab on" chooses Home or the board.
 import { icons } from '../../core/icons.js';
 import { buildText } from '../../build.js';
+import { classes, lessonsOf, askNewClass } from '../../shell/classes.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 function ago(t) {
@@ -23,6 +24,7 @@ class HomeView {
     el.classList.add('home');
     el.addEventListener('click', (e) => this.click(e));
     el.addEventListener('change', (e) => {
+      if (e.target.matches('[data-move]')) { this.move(e.target.dataset.move, e.target.value, e.target); return; }
       if (e.target.id === 'home-openon') { this.app.settings.set('openOn', e.target.value); this.app.toast(`ChalkLab will open on ${e.target.value === 'home' ? 'Home' : 'the board'}.`); }
     });
     this.fileEl = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json', hidden: true });
@@ -55,22 +57,48 @@ class HomeView {
 
   async render() {
     const app = this.app, cur = app.note;
-    const all = await app.storage.listNotes(), others = all.filter((n) => n.id !== cur.id).slice(0, 24);
+    const all = await app.storage.listNotes(), names = classes.list(all);
+    let cls = app.settings.get().homeClass || '';
+    if (cls && !names.includes(cls)) cls = '';
+    // All boards: the most recent (the open one is under Continue); a class: its lessons in order
+    const shown = cls ? lessonsOf(all, cls) : all.filter((n) => n.id !== cur.id).slice(0, 24);
     // redraw only when something shown has changed, so a tap never lands on a page being replaced
-    const sig = JSON.stringify([cur.id, cur.title, cur.updated, app.thumbsSaved, others.map((n) => [n.id, n.title, n.updated]), app.settings.get().openOn, app.settings.get().kitsOff]);
+    const sig = JSON.stringify([cur.id, cur.title, cur.updated, cur.class, app.thumbsSaved, all.map((n) => [n.id, n.title, n.updated, n.cls]), names, cls, app.settings.get().openOn, app.settings.get().kitsOff]);
     if (sig === this.sig && this.el.firstElementChild) return;
     this.sig = sig;
     const old = this.urls; this.urls = [];
     const curThumb = await this.thumb(cur.id);
-    const cards = await Promise.all(others.map(async (n) => `
+    const moveOpts = (sel) => `<option value="">No class</option>${names.map((c) => `<option value="${esc(c)}"${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="\u0000new">New class…</option>`;
+    const cards = await Promise.all(shown.map(async (n, i) => `
       <div class="card board-card">
         <button class="card-main" data-home="open" data-id="${esc(n.id)}" title="Open ${esc(n.title || 'Untitled board')}">
           <span class="thumb">${await this.thumb(n.id) || icons.board}</span>
+          ${cls ? `<span class="eyebrow">Lesson ${i + 1}${n.id === cur.id ? ' · open now' : ''}</span>` : ''}
           <span class="card-title">${esc(n.title || 'Untitled board')}</span>
           <span class="card-sub">${esc(ago(n.updated))}${n.pages > 1 ? ` · ${n.pages} pages` : ''}</span>
         </button>
+        <div class="card-foot">
+          <select data-move="${esc(n.id)}" title="Class of this board" aria-label="Class of ${esc(n.title || 'board')}">${moveOpts(n.cls)}</select>
+          <button class="card-act" data-home="dup" data-id="${esc(n.id)}" title="Make a copy (for example for next year's class)" aria-label="Copy ${esc(n.title || 'board')}">${icons.copy}</button>
+        </div>
         <button class="card-del" data-home="delete" data-id="${esc(n.id)}" title="Delete this board" aria-label="Delete ${esc(n.title || 'board')}">${icons.trash}</button>
       </div>`));
+    const count = (c) => all.filter((n) => n.cls === c).length;
+    const boardsSection = `<section class="classes"><h2>Classes and boards</h2>
+          <div class="cls-chips" role="tablist" aria-label="Show boards of">
+            <button class="cls-chip${cls ? '' : ' on'}" role="tab" aria-selected="${!cls}" data-home="cls" data-id="">All boards</button>
+            ${names.map((c) => `<button class="cls-chip${c === cls ? ' on' : ''}" role="tab" aria-selected="${c === cls}" data-home="cls" data-id="${esc(c)}">${esc(c)} <small>${count(c)}</small></button>`).join('')}
+            <button class="cls-chip add" data-home="cls-new">${icons.plus}<span>New class</span></button>
+          </div>
+          ${cls ? `<div class="cls-bar">
+            <button class="act primary" data-home="lesson-new">${icons.plus}<span>New lesson</span></button>
+            ${app.prepLesson ? `<button class="act" data-home="prep">${icons.book}<span>Lesson from book marks</span></button>` : ''}
+            <span class="grow"></span>
+            <button class="act" data-home="cls-rename">Rename</button>
+            <button class="act" data-home="cls-del">Delete class</button>
+          </div>` : (!names.length ? '<p class="tip">Make a class (for example "Grade 10 Physics") to keep its lessons together, in order.</p>' : '')}
+          ${cards.length ? `<div class="grid">${cards.join('')}</div>` : `<p class="tip">${cls ? `No lessons in ${esc(cls)} yet. Press New lesson, or make one from your book marks.` : 'No other boards yet.'}</p>`}
+        </section>`;
     const tabs = this.shell.tabs.filter((t) => t.id !== 'home');
     const kitsOn = app.kits.filter((k) => app.kitOn(k.id)).map((k) => k.label);
     const about = (id) => (MODULE_INFO[id] || '') + (id === 'board' && app.kits.length ? ` Subject kits: ${kitsOn.length ? kitsOn.join(', ') : 'none'} (Settings).` : '');
@@ -99,7 +127,7 @@ class HomeView {
           </div>
         </section>
 
-        ${cards.length ? `<section><h2>Recent boards</h2><div class="grid">${cards.join('')}</div></section>` : ''}
+        ${boardsSection}
 
         ${app.visibleTemplates.length ? `<section><h2>Start from a sample</h2><div class="grid small">${app.visibleTemplates.map((t) => `
           <button class="card sample" data-home="sample" data-id="${esc(t.id)}">
@@ -137,6 +165,14 @@ class HomeView {
     box.innerHTML = inst.installed ? '' : `<button class="quick-btn" data-home="install">${icons.download}<span>Install ChalkLab</span></button>`;
   }
 
+  async move(id, value, sel) {
+    const app = this.app;
+    let cls = value;
+    if (value === '\u0000new') { cls = askNewClass(app); if (!cls) { this.sig = null; this.refresh(); return; } }
+    await app.patchBoard(id, { class: cls });
+    app.toast(cls ? `Moved to ${cls}.` : 'Moved out of its class.');
+  }
+
   async click(e) {
     const b = e.target.closest('[data-home]');
     if (!b) return;
@@ -151,6 +187,26 @@ class HomeView {
       case 'install': app.installer?.install(); break;
       case 'fb': app.feedback?.open(id); break;
       case 'update': e.preventDefault(); app.updater?.run(); break;
+      case 'cls': app.settings.set('homeClass', id); this.refresh(); break;
+      case 'cls-new': { const c = askNewClass(app); if (c) { app.settings.set('homeClass', c); this.refresh(); } break; }
+      case 'lesson-new': { const c = app.settings.get().homeClass, n = lessonsOf(await app.storage.listNotes(), c).length + 1; await app.newBoard({ cls: c, title: `Lesson ${n}` }); this.shell.show('board'); break; }
+      case 'prep': app.prepLesson?.({ cls: app.settings.get().homeClass }); break;
+      case 'dup': { const copy = await app.duplicateBoard(id); if (copy) app.toast(`Made a copy: "${copy.title}". Change its class with the menu on its card.`, 5000); break; }
+      case 'cls-rename': {
+        const from = app.settings.get().homeClass, to = prompt(`New name for "${from}":`, from);
+        const name = to && classes.rename(from, to);
+        if (!name || name === from) break;
+        for (const n of lessonsOf(await app.storage.listNotes(), from)) await app.patchBoard(n.id, { class: name });
+        classes.remove(from); classes.add(name); app.settings.set('homeClass', name); this.refresh();
+        break;
+      }
+      case 'cls-del': {
+        const c = app.settings.get().homeClass, ls = lessonsOf(await app.storage.listNotes(), c);
+        if (!confirm(ls.length ? `Delete the class "${c}"? Its ${ls.length} lesson${ls.length > 1 ? 's stay' : ' stays'} under All boards, without a class.` : `Delete the class "${c}"?`)) break;
+        for (const n of ls) await app.patchBoard(n.id, { class: '' });
+        classes.remove(c); app.settings.set('homeClass', ''); this.refresh();
+        break;
+      }
       case 'delete': {
         const n = (await app.storage.listNotes()).find((x) => x.id === id);
         if (n && confirm(`Delete "${n.title || 'Untitled board'}" from this device? This cannot be undone.`)) {

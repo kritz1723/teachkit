@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- **Classes and lessons**: on Home, make classes (e.g. "Grade 10 Physics"); each shows its lessons in order (Lesson 1, 2, 3…) with New lesson, Rename and Delete class. Every board card has a class menu (move it) and a Copy button (e.g. reuse last year's lesson). The Board menu has a Class field. Boards keep an optional `class` field; older boards have none and load as before.
+- **Lesson from book marks**: tick saved marks from any of your books, name the lesson and pick its class; ChalkLab makes the board, one problem or diagram per page (or all on one page), each linking back to its book page. On Home (in a class) and in Material.
+- **From a book, on the board**: a book button in the board's top bar. Choose a book, then a page number (with preview), a section from its contents (its pages become new board pages), or saved marks, and put them on the board without leaving it. "Clip part of it" opens that page in Material ready to clip.
+- `docs/IDEAS.md`: every idea so far and its status.
 - **Paint fill** (bucket tool, key B): tap inside a closed area to fill it with colour. Works on hand-drawn outlines (small gaps are bridged), parts of a divided shape, rectangles and ellipses (the box itself is filled and moves with it). Fills sit under the ink; tap a fill again to recolour it. The eraser removes a fill only when it touches nothing else, so rubbing out ink on a fill keeps the fill. New `fill` object type (outlines in board units, even-odd).
 - **Graph axes** in Shapes: drag a box to draw x and y axes with arrowheads and x, y, O labels, as an L (origin bottom left) or crossing (four quadrants).
 - **Bend lines like Paint**: with Curved chosen, draw a straight line, then click or drag where it should bend. Any selected line or arrow now has handles: drag an end to move it, or the middle to bend it (drag back onto the line to straighten).

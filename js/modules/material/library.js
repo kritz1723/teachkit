@@ -57,6 +57,7 @@ export class Library {
           <div><h1>Material</h1><p>Your books and worksheets. They stay on this device and are never uploaded.</p></div>
           <div class="lib-actions">
             <button class="act primary" data-lib="import">${icons.plus}<span>Add PDF books</span></button>
+            <button class="act" data-lib="prep" title="Make a lesson board from marks you saved in your books">${icons.board}<span>Lesson from marks</span></button>
             ${folderSupported() ? `<button class="act" data-lib="folder" title="Use a folder of PDFs on this PC without copying them">${icons.folder}<span>Link a PC folder</span></button>` : ''}
           </div>
         </header>
@@ -94,6 +95,7 @@ export class Library {
     const id = b.dataset.id;
     switch (b.dataset.lib) {
       case 'import': this.fileEl.click(); break;
+      case 'prep': this.mat.app.prepLesson?.(); break;
       case 'folder': this.linkFolder(); break;
       case 'open': this.mat.openBook(id); break;
       case 'remove': {

@@ -5,6 +5,7 @@
 import { icons } from './icons.js';
 import { BACKGROUNDS } from './app.js';
 import { buildText } from '../build.js';
+import { classes, askNewClass } from '../shell/classes.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -50,6 +51,7 @@ export class UI {
     this.refreshOpts();
     this.top.innerHTML = `
       ${this.btn('menu', icons.board, 'Board: save, open, image, new', { on: !this.menu.hidden })}
+      ${a.topActions.map((x) => this.btn('top', x.icon, x.label, { arg: x.act })).join('')}
       ${this.btn('bg', icons.grid, 'Background: ' + BACKGROUNDS[a.page.bg])}
       ${this.btn('clear', icons.trash, 'Clear page')}
       ${this.btn('settings', icons.gear, 'Settings', { on: !this.panel.hidden })}
@@ -170,6 +172,7 @@ export class UI {
     this.menu.innerHTML = `
       <h2>Board</h2>
       <label class="row col"><span>Name</span><input type="text" id="board-title" maxlength="120" autocomplete="off"></label>
+      <label class="row"><span>Class</span><select id="board-class" aria-label="Class of this board"></select></label>
       <p class="tip">Saved automatically in this browser, also offline. Use a file to move a board to another device.</p>
       <div class="acts">
         <button class="act" data-act="export">Save to file</button>
@@ -188,6 +191,13 @@ export class UI {
     this.titleEl.value = this.app.note.title;
     this.titleEl.addEventListener('input', () => this.app.renameBoard(this.titleEl.value));
     this.titleEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.titleEl.blur(); });
+    this.classEl = this.menu.querySelector('#board-class');
+    this.classEl.addEventListener('change', () => {
+      let c = this.classEl.value;
+      if (c === '\u0000new') c = askNewClass(this.app);
+      this.app.setBoardClass(c); this.refreshClass();
+      if (c) this.toast(`This board is a lesson in ${c}. Home lists it under that class.`, 3500);
+    });
     this.fileEl = this.menu.querySelector('#board-file');
     this.fileEl.addEventListener('change', () => {
       const f = this.fileEl.files[0];
@@ -211,7 +221,14 @@ export class UI {
   }
 
   showPanel(show) { this.panel.hidden = !show; if (show) this.menu.hidden = true; this.refresh(); }
-  showMenu(show) { this.menu.hidden = !show; if (show) { this.panel.hidden = true; this.refreshRecent(); this.refreshApp(); } this.refresh(); }
+  showMenu(show) { this.menu.hidden = !show; if (show) { this.panel.hidden = true; this.refreshRecent(); this.refreshApp(); this.refreshClass(); } this.refresh(); }
+
+  async refreshClass() {
+    const cur = this.app.note.class || '', names = classes.list(await this.app.storage.listNotes());
+    if (cur && !names.includes(cur)) names.push(cur);
+    this.classEl.innerHTML = `<option value="">No class</option>${names.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}<option value="\u0000new">New class…</option>`;
+    this.classEl.value = cur;
+  }
 
   refreshApp() {
     const el = this.menu.querySelector('#board-app'), inst = this.app.installer;
@@ -253,6 +270,7 @@ export class UI {
       case 'open': a.openBoard(arg).then(() => this.showMenu(false)); break;
       case 'install': a.installer?.install(); break;
       case 'update': a.updater?.run(); break;
+      case 'top': a.topActions.find((x) => x.act === arg)?.run(a); break;
       case 'feedback': e.preventDefault(); this.showPanel(false); a.feedback?.open(); break;
       case 'hide': a.toggleClean(); break;
       case 'prev': a.prevPage(); break;
