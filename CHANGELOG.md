@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 ### Added
+- **Clips from books** (M4): in a book press **Clip**, drag a box round a diagram or problem, name it, then **Put on board** or **Save mark**. On the board the clip sits under your ink so you can write on it; select it to make it larger or smaller, or press the book button to jump back to that page with the box outlined. **Marks** lists saved boxes per book to reuse in any lesson. **Whole page to board** puts a full page on the board. Clip pictures are kept inside the board, so saved files carry them.
 - **Material library** (M3): add PDF books (button or drop), or link a folder of PDFs on the PC (Chrome/Edge; read in place, nothing copied, Refresh picks up new files). Covers, page counts, find a book. Reader: smooth scrolling pages drawn only near the screen, contents from the book's outline, search inside the book with highlighted results, zoom (buttons, Ctrl+wheel, + / −, Fit), page box, arrow keys, and it reopens each book where you left off. Books stay on this device; works offline once opened. pdf.js 6.5.438 vendored.
 - **Home** (M1.5): ChalkLab now opens on Home: continue the last board, new board, open a file, recent boards with preview pictures (delete from this device), samples, module tiles, Meet tip, install. "Open ChalkLab on: Home / Last board" setting. Every tab has its own address (`#home`, `#board`, `#material`); app shortcuts for each.
 - **ChalkLab logo** (owner's design) for the app icons, favicon, tab bar and Home.

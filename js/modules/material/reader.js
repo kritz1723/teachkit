@@ -1,8 +1,9 @@
 // Book reader: pages scroll top to bottom, drawn only near the screen (big books stay light);
 // contents (the PDF's outline), search inside the book, zoom, and it remembers the page.
+// Clip mode: drag a box round a diagram or problem, name it (a mark), and put it on the board.
 import { icons } from '../../core/icons.js';
-import { books, bookFile } from './store.js';
-import { openPdf, renderPage, pdfjs, closePdf } from './pdf.js';
+import { books, marks, bookFile } from './store.js';
+import { openPdf, renderPage, renderRegion, canvasAsset, pdfjs, closePdf } from './pdf.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const GAP = 14, KEEP = 12; // px between pages; pages kept drawn at once
@@ -10,7 +11,8 @@ const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const close = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 const search = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>`;
 const list = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>`;
-const fit = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>`;
+const crop = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg>`;
+const bookmark = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`;
 
 export class Reader {
   constructor(el, mat) {
@@ -24,6 +26,8 @@ export class Reader {
         <span class="sep"></span>
         <button class="btn" data-rd="contents" title="Contents">${list}</button>
         <button class="btn" data-rd="search" title="Search this book (Ctrl+F)">${search}</button>
+        <button class="btn" data-rd="marks" title="Marks: diagrams and problems you clipped">${bookmark}</button>
+        <button class="btn txt rd-clipbtn" data-rd="clip" title="Clip a diagram or problem to the board (C)">${crop}<span>Clip</span></button>
         <span class="sep"></span>
         <button class="btn" data-rd="prevp" title="Previous page">${icons.prev}</button>
         <span class="rd-page"><input type="text" inputmode="numeric" aria-label="Page number" value="1"><span class="rd-of">/ 1</span></span>
@@ -38,6 +42,7 @@ export class Reader {
         <div class="rd-find" hidden><input type="search" placeholder="Search this book" aria-label="Search this book"><span class="rd-status" role="status"></span></div>
         <div class="rd-list"></div>
       </aside>
+      <div class="rd-cliphint pill" hidden>Drag a box round a diagram or problem. <button class="act" data-rd="wholepage">Whole page to board</button><button class="act" data-rd="clip">Done</button></div>
       <div class="rd-scroll" tabindex="0"><div class="rd-pages"></div></div>`;
     this.scroller = el.querySelector('.rd-scroll'); this.host = el.querySelector('.rd-pages');
     this.pageIn = el.querySelector('.rd-page input');
@@ -48,14 +53,17 @@ export class Reader {
     this.scroller.addEventListener('scroll', () => this.onScroll(), { passive: true });
     // Ctrl + wheel or trackpad pinch zooms the book, not the page
     this.scroller.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); this.step(e.deltaY < 0 ? 1 : -1); } }, { passive: false });
+    this.host.addEventListener('pointerdown', (e) => this.clipDown(e));
     this.ro = new ResizeObserver(() => { if (this.doc && this.zoom === 'fit') this.layout(); });
     this.ro.observe(this.scroller);
   }
 
-  async open(id, page) {
+  // rect (PDF points) outlines where a board clip came from
+  async open(id, page, rect) {
     const book = await books.get(id);
-    if (!book) { this.app.toast('That book is no longer in the library.'); return false; }
-    if (this.book?.id === id && this.doc) { if (page) this.goto(page, true); return true; }
+    if (!book) { this.app.toast(rect ? 'The book this clip came from is not in this device\'s library. Add it in Material, then try again.' : 'That book is no longer in the library.', 8000); return false; }
+    this.mark = rect && page ? { page, rect } : null;
+    if (this.book?.id === id && this.doc) { if (page) this.goto(page, true); this.remark(); return true; }
     let file;
     try { file = await bookFile(book, true); } catch (err) { this.app.toast(err.message, 8000); return false; }
     this.closeDoc();
@@ -86,11 +94,12 @@ export class Reader {
     this.outline = null; this.text.clear(); this.hits = [];
     this.goto(page || book.lastPage || 1, true);
     this.sizeRest();
-    if (this.side === 'contents') this.showContents(); else if (this.side === 'search') this.showSearch();
+    if (this.side === 'contents') this.showContents(); else if (this.side === 'search') this.showSearch(); else if (this.side === 'marks') this.showMarks();
     return true;
   }
 
   closeDoc() {
+    this.setClipping(false);
     for (const p of this.pages) p.canvas?._task?.cancel();
     this.pages = []; this.drawn.clear();
     closePdf(this.doc); this.doc = null;
@@ -215,7 +224,15 @@ export class Reader {
         case 'fit': this.setZoom('fit'); break;
         case 'contents': this.side === 'contents' ? this.closeSide() : this.showContents(); break;
         case 'search': this.side === 'search' ? this.closeSide() : this.showSearch(); break;
+        case 'marks': this.side === 'marks' ? this.closeSide() : this.showMarks(); break;
         case 'closeside': this.closeSide(); break;
+        case 'clip': this.setClipping(!this.clipping); break;
+        case 'wholepage': this.wholePage(); break;
+        case 'pop-board': this.popDone(true); break;
+        case 'pop-save': this.popDone(false); break;
+        case 'pop-cancel': this.closePop(); break;
+        case 'mark-board': this.markToBoard(b.dataset.id); break;
+        case 'mark-del': this.deleteMark(b.dataset.id); break;
       }
       return;
     }
@@ -223,6 +240,7 @@ export class Reader {
     if (go) {
       const n = +go.dataset.page;
       if (go.dataset.q) this.mark = { page: n, q: go.dataset.q };
+      else if (go.dataset.mark) { const m = this.marksList?.find((x) => x.id === go.dataset.mark); if (m) this.mark = { page: n, rect: m.rect }; }
       this.goto(n);
       const p = this.pages[n - 1];
       if (p?.canvas?.isConnected && this.mark) this.showMark(p);
@@ -244,7 +262,8 @@ export class Reader {
     else if (k === '+' || k === '=') this.step(1);
     else if (k === '-') this.step(-1);
     else if (k === '0') this.setZoom('fit');
-    else if (k === 'Escape') { if (this.side) this.closeSide(); else this.mat.showLibrary(); }
+    else if (k === 'c' && !e.ctrlKey && !e.metaKey) this.setClipping(!this.clipping);
+    else if (k === 'Escape') { if (this.pop) this.closePop(); else if (this.clipping) this.setClipping(false); else if (this.side) this.closeSide(); else this.mat.showLibrary(); }
   }
 
   openSide(kind, title) {
@@ -253,7 +272,7 @@ export class Reader {
     s.hidden = false; s.querySelector('strong').textContent = title;
     s.querySelector('.rd-find').hidden = kind !== 'search';
     this.el.classList.add('with-side');
-    this.el.querySelectorAll('[data-rd=contents],[data-rd=search]').forEach((b) => b.classList.toggle('on', b.dataset.rd === kind));
+    this.el.querySelectorAll('[data-rd=contents],[data-rd=search],[data-rd=marks]').forEach((b) => b.classList.toggle('on', b.dataset.rd === kind));
     if (this.zoom === 'fit') this.layout();
     return s.querySelector('.rd-list');
   }
@@ -262,7 +281,7 @@ export class Reader {
     this.side = null;
     this.el.querySelector('.rd-side').hidden = true;
     this.el.classList.remove('with-side');
-    this.el.querySelectorAll('[data-rd=contents],[data-rd=search]').forEach((b) => b.classList.remove('on'));
+    this.el.querySelectorAll('[data-rd=contents],[data-rd=search],[data-rd=marks]').forEach((b) => b.classList.remove('on'));
     if (this.zoom === 'fit') this.layout();
     this.scroller.focus({ preventScroll: true });
   }
@@ -346,9 +365,22 @@ export class Reader {
     void status;
   }
 
-  // Yellow boxes over the text items that contain the searched words on a page.
+  remark() {
+    const p = this.mark && this.pages[this.mark.page - 1];
+    if (p?.canvas?.isConnected) this.showMark(p);
+  }
+
+  // Yellow boxes over the text items that contain the searched words on a page, or a blue outline
+  // round the box a clip or mark came from.
   async showMark(p) {
     p.el.querySelectorAll('.rd-hit').forEach((h) => h.remove());
+    if (this.mark.rect) {
+      const [x, y, w, h] = this.mark.rect, s = this.scale, d = document.createElement('span');
+      d.className = 'rd-hit box';
+      Object.assign(d.style, { left: x * s + 'px', top: y * s + 'px', width: w * s + 'px', height: h * s + 'px' });
+      p.el.appendChild(d);
+      return;
+    }
     const { q } = this.mark, low = q.toLowerCase(), t = await this.pageText(p.n), m = await pdfjs();
     const page = await this.doc.getPage(p.n), vp = page.getViewport({ scale: this.scale });
     let i = t.low.indexOf(low);
@@ -363,5 +395,108 @@ export class Reader {
       }
       i = t.low.indexOf(low, i + low.length);
     }
+  }
+
+  // ---- clipping ----
+  setClipping(on) {
+    this.clipping = !!on && !!this.doc;
+    this.el.classList.toggle('clipping', this.clipping);
+    this.el.querySelector('.rd-cliphint').hidden = !this.clipping;
+    this.el.querySelector('.rd-clipbtn').classList.toggle('on', this.clipping);
+    if (!this.clipping) this.closePop();
+  }
+
+  // Drag a box on a page (pen, mouse or finger: page scrolling pauses while clipping).
+  clipDown(e) {
+    if (!this.clipping || e.button > 0 || e.target.closest('.rd-pop')) return;
+    const pg = e.target.closest('.rd-pg');
+    if (!pg) return;
+    e.preventDefault();
+    this.closePop();
+    const r = pg.getBoundingClientRect(), x0 = e.clientX - r.left, y0 = e.clientY - r.top;
+    const box = document.createElement('span'); box.className = 'rd-sel'; pg.appendChild(box);
+    const at = (ev) => {
+      const x1 = Math.max(0, Math.min(r.width, ev.clientX - r.left)), y1 = Math.max(0, Math.min(r.height, ev.clientY - r.top));
+      return [Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)];
+    };
+    const show = (b) => Object.assign(box.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px' });
+    show([x0, y0, 0, 0]);
+    pg.setPointerCapture(e.pointerId);
+    const move = (ev) => show(at(ev));
+    const up = (ev) => {
+      pg.removeEventListener('pointermove', move); pg.removeEventListener('pointerup', up); pg.removeEventListener('pointercancel', up);
+      const b = at(ev);
+      if (ev.type === 'pointercancel' || b[2] < 12 || b[3] < 12) { box.remove(); return; }
+      const s = this.scale;
+      this.openPop(pg, box, +pg.dataset.n, b.map((v) => v / s));
+    };
+    pg.addEventListener('pointermove', move); pg.addEventListener('pointerup', up); pg.addEventListener('pointercancel', up);
+  }
+
+  openPop(pg, box, page, rect) {
+    const pop = document.createElement('div');
+    pop.className = 'rd-pop';
+    pop.innerHTML = `<input type="text" aria-label="Name of this mark" value="${esc('p. ' + page)}" maxlength="80">
+      <div class="rd-pop-row"><button class="act primary" data-rd="pop-board">Put on board</button><button class="act" data-rd="pop-save">Save mark</button><button class="btn" data-rd="pop-cancel" title="Cancel (Esc)">${close}</button></div>`;
+    const s = this.scale, below = rect[1] * s + rect[3] * s + 8, room = pg.offsetHeight - below > 110;
+    Object.assign(pop.style, { left: Math.min(Math.max(0, rect[0] * s), Math.max(0, pg.offsetWidth - 300)) + 'px', top: (room ? below : Math.max(0, rect[1] * s - 110)) + 'px' });
+    pg.appendChild(pop);
+    this.pop = { el: pop, box, page, rect };
+    const inp = pop.querySelector('input');
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.popDone(true); if (e.key === 'Escape') this.closePop(); });
+    inp.focus({ preventScroll: true }); inp.select();
+  }
+
+  closePop() {
+    if (!this.pop) return;
+    this.pop.el.remove(); this.pop.box.remove(); this.pop = null;
+  }
+
+  async popDone(toBoard) {
+    const p = this.pop;
+    if (!p) return;
+    const title = p.el.querySelector('input').value.trim() || 'p. ' + p.page;
+    const m = { id: crypto.randomUUID(), book: this.book.id, page: p.page, rect: p.rect, title, created: Date.now() };
+    this.closePop();
+    await marks.put(m);
+    if (this.side === 'marks') this.showMarks();
+    if (toBoard) await this.markToBoard(m);
+    else this.app.toast(`Saved mark "${title}". Find it under Marks.`);
+  }
+
+  async markToBoard(m) {
+    if (typeof m === 'string') m = this.marksList?.find((x) => x.id === m);
+    if (!m || !this.doc) return;
+    this.app.toast('Putting it on the board…');
+    const page = await this.doc.getPage(m.page);
+    const asset = await canvasAsset(await renderRegion(page, m.rect));
+    this.setClipping(false);
+    this.mat.toBoard({ asset, title: m.title === 'p. ' + m.page ? this.book.title : m.title, src: { book: this.book.id, page: m.page, rect: m.rect, bookTitle: this.book.title } });
+  }
+
+  async wholePage() {
+    if (!this.doc) return;
+    const n = this.current, page = await this.doc.getPage(n), vp = page.getViewport({ scale: 1 });
+    await this.markToBoard({ id: '', page: n, rect: [0, 0, vp.width, vp.height], title: 'p. ' + n, whole: true });
+  }
+
+  async showMarks() {
+    const box = this.openSide('marks', 'Marks');
+    if (!this.book) return;
+    const list = this.marksList = await marks.of(this.book.id);
+    if (this.side !== 'marks') return;
+    box.innerHTML = list.length ? list.map((m) => `<div class="rd-markrow">
+        <button class="rd-item" data-page="${m.page}" data-mark="${esc(m.id)}"><span>${esc(m.title)}</span><em>p. ${m.page}</em></button>
+        <button class="btn" data-rd="mark-board" data-id="${esc(m.id)}" title="Put on the board">${icons.board}</button>
+        <button class="btn" data-rd="mark-del" data-id="${esc(m.id)}" title="Delete this mark">${icons.trash}</button>
+      </div>`).join('')
+      : '<p class="rd-status">No marks yet. Press Clip, drag a box round a diagram or problem, and save it here to use again in any lesson.</p>';
+  }
+
+  async deleteMark(id) {
+    const m = this.marksList?.find((x) => x.id === id);
+    if (!m || !confirm(`Delete the mark "${m.title}"? Clips already on boards stay.`)) return;
+    await marks.remove(id);
+    this.showMarks();
   }
 }

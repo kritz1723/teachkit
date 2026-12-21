@@ -295,3 +295,29 @@ output { color: var(--muted); }
   .rd-side { width: auto; right: 0; }
   .with-side .rd-scroll { left: 0; }
 }
+
+/* Material: clipping and marks (M4) */
+.rd-clipbtn { gap: 6px; padding: 0 10px 0 8px; }
+.clipping .rd-pages { touch-action: none; }
+.clipping .rd-pg { cursor: crosshair; }
+.rd-cliphint { left: 50%; right: auto; top: 76px; bottom: auto; transform: translateX(-50%); padding: 6px 6px 6px 14px; gap: 10px; font-size: 14px; z-index: 3; white-space: nowrap; }
+.rd-cliphint .act { height: 32px; padding: 0 10px; font: inherit; font-size: 13px; }
+.rd-sel { position: absolute; z-index: 3; border: 2px solid var(--accent); background: rgba(31, 91, 216, .08); border-radius: 2px; pointer-events: none; }
+.rd-hit.box { background: none; mix-blend-mode: normal; border: 3px solid #1f5bd8; box-shadow: 0 0 0 4px rgba(31, 91, 216, .18); border-radius: 3px; animation: rdpulse 1.4s ease-out 2; }
+@keyframes rdpulse { 50% { box-shadow: 0 0 0 10px rgba(31, 91, 216, .1); } }
+.rd-pop { position: absolute; z-index: 4; width: 290px; padding: 10px; background: var(--ui); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.22); display: grid; gap: 8px; cursor: default; }
+.rd-pop input { font: inherit; font-size: 16px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; }
+.rd-pop-row { display: flex; gap: 6px; align-items: center; }
+.rd-pop-row .act { height: 36px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 500; flex: 1; }
+.rd-pop-row .btn { width: 36px; height: 36px; flex: none; }
+.rd-markrow { display: flex; align-items: center; gap: 2px; }
+.rd-markrow .rd-item { flex: 1; min-width: 0; }
+.rd-markrow .btn { width: 34px; height: 34px; flex: none; color: var(--muted); }
+.rd-markrow .btn svg { width: 18px; height: 18px; }
+@media (max-width: 900px) {
+  .rd-cliphint { top: 112px; left: 8px; right: 8px; transform: none; white-space: normal; flex-wrap: wrap; }
+  .rd-clipbtn span { display: none; }
+  .rd-bar .sep { display: none; }
+  .rd-bar .btn { width: 34px; }
+  .rd-clipbtn { padding: 0; width: 36px; }
+}

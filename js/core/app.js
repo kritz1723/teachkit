@@ -169,6 +169,19 @@ export class App {
     this.exec({ op: 'batch', cmds: [...updates, ...(rm.op === 'batch' ? rm.cmds : [rm])] });
   }
 
+  // Pictures used by objects (e.g. a clip from a book), kept in the board itself so saved files and
+  // copies carry them: note.assets[id] = { mime, data (data: URL), w, h }. Objects refer to one by
+  // `asset`. Adding one is not an undo step; ones no object uses are dropped when a board opens.
+  addAsset(id, asset) {
+    if (!this.note.assets[id]) { this.note.assets[id] = asset; this.note.updated = Date.now(); }
+    return id;
+  }
+
+  pruneAssets(note) {
+    const used = new Set(note.pages.flatMap((p) => p.objects.map((o) => o.asset).filter(Boolean)));
+    for (const k of Object.keys(note.assets || {})) if (!used.has(k)) delete note.assets[k];
+  }
+
   updateObjects(patches) { // [{ id, patch }] as one undo step
     const pid = this.page.id, cmds = [];
     for (const { id, patch } of patches) {
@@ -225,6 +238,7 @@ export class App {
 
   // ---- notes: load, autosave, files ----
   setNote(note) {
+    this.pruneAssets(note);
     this.note = note; this._thumbDirty = true;
     this.history = new History(note, { onChange: (c, how) => this.changed(c, how) });
     this.pageIndex = 0; this.cache.clear(); this.hidden.clear(); this.selection.clear(); this.live = null; this._index = null;

@@ -48,3 +48,23 @@ export async function renderPage(page, cssWidth, canvas = document.createElement
 export function closePdf(doc) {
   try { (doc?.loadingTask || doc)?.destroy?.(); } catch { /* already closed */ }
 }
+
+// Draw just a box of a page (PDF points: [x, y, w, h], from the top left) sharp enough for the
+// board: about 1600 px across, at least 2× and at most 2400 px on a side.
+export async function renderRegion(page, [x, y, w, h]) {
+  let k = Math.min(4, Math.max(2, 1600 / w));
+  k = Math.min(k, 2400 / w, 2400 / h);
+  const vp = page.getViewport({ scale: k, offsetX: -x * k, offsetY: -y * k });
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  await page.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: vp, background: '#ffffff' }).promise;
+  return c;
+}
+
+// Canvas -> { mime, data (data: URL), w, h }. WebP keeps book diagrams small; PNG where WebP is missing.
+export async function canvasAsset(c) {
+  let blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.9));
+  if (!blob || blob.type !== 'image/webp') blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const data = await new Promise((r, j) => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => j(f.error); f.readAsDataURL(blob); });
+  return { mime: blob.type, data, w: c.width, h: c.height };
+}
