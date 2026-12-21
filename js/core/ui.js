@@ -30,6 +30,8 @@ export class UI {
     app.bus.on('input', () => this.refreshStatus());
     app.bus.on('save', () => this.refreshSave());
     app.bus.on('note', () => { this.titleEl.value = app.note.title; });
+    app.bus.on('kits', () => { this.buildPanel(); this.buildMenu(); });
+    app.bus.on('update', () => this.refreshUpdate());
     app.bus.on('toast', ({ msg, ms }) => this.toast(msg, ms));
     app.bus.on('escape', () => { this.showPanel(false); this.showMenu(false); r.querySelector('#editor').hidden = true; });
   }
@@ -41,7 +43,7 @@ export class UI {
 
   refresh() {
     const a = this.app;
-    this.rail.innerHTML = a.toolOrder.map((id) => {
+    this.rail.innerHTML = a.visibleTools.map((id) => {
       const x = a.tools.get(id);
       return this.btn('tool', x.icon, x.label, { on: id === a.toolId, arg: id, key: x.key?.toUpperCase() });
     }).join('');
@@ -122,10 +124,14 @@ export class UI {
       <label class="row"><span>Finger draws</span><select id="s-touch">
         <option value="auto">Until a pen is used</option><option value="always">Always</option><option value="never">Never</option></select></label>
       <label class="row"><span>Low-latency ink<small>Experimental. Turn off if the board goes black.</small></span><input type="checkbox" id="s-lowlat"${s.lowLatency ? ' checked' : ''}></label>
-      ${this.app.extraSettings.map((x) => `<label class="row"><span>${esc(x.label)}</span><select data-extra="${esc(x.key)}">${x.options.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>`).join('')}
+      ${this.app.kits.length ? `<h3>Subject kits</h3><p class="tip">Choose the subject tools on your board. Parts already on a board stay there.</p>
+      ${this.app.kits.map((k) => `<label class="row"><span>${esc(k.label)}<small>${esc(k.about || '')}</small></span><input type="checkbox" data-kit="${esc(k.id)}"${this.app.kitOn(k.id) ? ' checked' : ''}></label>`).join('')}` : ''}
+      ${this.app.extraSettings.filter((x) => this.app.kitOn(x.kit)).map((x) => `<label class="row"><span>${esc(x.label)}</span><select data-extra="${esc(x.key)}">${x.options.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>`).join('')}
       <div class="status" id="s-status">Move your pen over the board to test it.</div>
       <p class="tip">Pen tablet on Windows drawing with no pressure? Turn on <b>Windows Ink</b> in the tablet's settings (Wacom: Tablet Properties, Mapping), then reload.</p>
+      <h3>Software</h3>
       <p class="tip build">${esc(buildText())} · <a href="#" data-act="feedback">Send feedback</a></p>
+      <div class="acts"><button class="act" data-act="update" id="s-update">Check for updates</button></div>
       <button class="close" data-act="settings">Done</button>`;
     const $ = (id) => this.panel.querySelector('#' + id);
     $('s-barrel').value = s.barrel; $('s-touch').value = s.touchDraw;
@@ -137,12 +143,27 @@ export class UI {
     $('s-barrel').addEventListener('change', (e) => set('barrel', e.target.value));
     $('s-touch').addEventListener('change', (e) => set('touchDraw', e.target.value));
     $('s-lowlat').addEventListener('change', (e) => { set('lowLatency', e.target.checked); this.toast('Reload the page to apply low-latency ink.', 4000); });
-    for (const x of this.app.extraSettings) {
+    for (const box of this.panel.querySelectorAll('[data-kit]')) {
+      box.addEventListener('change', () => {
+        const k = this.app.kits.find((x) => x.id === box.dataset.kit);
+        this.app.setKit(k.id, box.checked);
+        this.toast(box.checked ? `${k.label} kit is on.` : `${k.label} kit is off. Its parts already on a board stay there.`, 3000);
+      });
+    }
+    for (const x of this.app.extraSettings.filter((x) => this.app.kitOn(x.kit))) {
       const sel = this.panel.querySelector(`[data-extra="${x.key}"]`);
       sel.value = s[x.key] ?? x.options[0][0];
       sel.addEventListener('change', () => { set(x.key, sel.value); x.onChange?.(sel.value); });
     }
     this.statusEl = $('s-status');
+    this.refreshUpdate();
+  }
+
+  refreshUpdate() {
+    const b = this.panel.querySelector('#s-update'), u = this.app.updater;
+    if (!b || !u) return;
+    b.textContent = u.busy ? 'Checking…' : u.latest ? `Update to build ${u.latest.number}` : 'Check for updates';
+    b.classList.toggle('primary', !!u.latest);
   }
 
   buildMenu() {
@@ -158,9 +179,9 @@ export class UI {
       </div>
       <div id="board-recent"></div>
       <div id="board-app"></div>
-      ${this.app.templates.length ? `<h3>Sample circuits</h3>
+      ${this.app.visibleTemplates.length ? `<h3>Sample circuits</h3>
       <p class="tip">Opens as a new board; your current board stays saved.</p>
-      <div class="acts">${this.app.templates.map((t) => `<button class="act" data-act="template" data-arg="${esc(t.id)}">${esc(t.title)}</button>`).join('')}</div>` : ''}
+      <div class="acts">${this.app.visibleTemplates.map((t) => `<button class="act" data-act="template" data-arg="${esc(t.id)}">${esc(t.title)}</button>`).join('')}</div>` : ''}
       <input type="file" id="board-file" accept=".json,application/json" hidden>
       <button class="close" data-act="menu">Done</button>`;
     this.titleEl = this.menu.querySelector('#board-title');
@@ -231,6 +252,7 @@ export class UI {
       case 'template': a.openTemplate(arg).then(() => this.showMenu(false)); break;
       case 'open': a.openBoard(arg).then(() => this.showMenu(false)); break;
       case 'install': a.installer?.install(); break;
+      case 'update': a.updater?.run(); break;
       case 'feedback': e.preventDefault(); this.showPanel(false); a.feedback?.open(); break;
       case 'hide': a.toggleClean(); break;
       case 'prev': a.prevPage(); break;

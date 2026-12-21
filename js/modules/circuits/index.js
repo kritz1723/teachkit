@@ -320,7 +320,9 @@ function openEditor(o, app) {
 export default {
   id: 'circuits',
   install(app) {
+    app.registerKit({ id: 'circuits', label: 'Circuits', about: 'Circuit parts, wires and Simulate (physics, electronics).' });
     app.sim = new Simulator(app);
+    app.bus.on('kits', ({ id, on }) => { if (id === 'circuits' && !on) app.sim.stop(); });
     addCircuitAction({
       act: 'simulate',
       button: (a) => (a.sim.active ? { act: 'simulate', label: 'Stop simulation', icon: icons.stop, text: 'Stop', on: true } : { act: 'simulate', label: 'Simulate this circuit', icon: icons.play, text: 'Simulate' }),
@@ -331,16 +333,16 @@ export default {
     app.bus.on('view', () => { if (app.sim.active && app._simPage !== app.page) app.sim.stop(); app._simPage = app.page; });
     // resistor drawing style (UK/IEC box or US zigzag), chosen in Settings
     const applyStyle = () => { setResistorStyle(app.settings.get().resistorStyle || 'box'); app.cache.clear(); app.invalidate('objects'); app.bus.emit('ui'); };
-    app.extraSettings.push({ key: 'flow', label: 'Simulation arrows show', options: [['conventional', 'Current (+ to −)'], ['electron', 'Electrons (− to +)']], onChange: () => { if (app.sim.active) app.sim.status(); app.invalidate('objects'); } });
-    app.extraSettings.push({ key: 'resistorStyle', label: 'Resistor symbol', options: [['box', 'Box (UK)'], ['zigzag', 'Zigzag (US)']], onChange: applyStyle });
+    app.extraSettings.push({ kit: 'circuits', key: 'flow', label: 'Simulation arrows show', options: [['conventional', 'Current (+ to −)'], ['electron', 'Electrons (− to +)']], onChange: () => { if (app.sim.active) app.sim.status(); app.invalidate('objects'); } });
+    app.extraSettings.push({ kit: 'circuits', key: 'resistorStyle', label: 'Resistor symbol', options: [['box', 'Box (UK)'], ['zigzag', 'Zigzag (US)']], onChange: applyStyle });
     applyStyle();
     app.registerType('symbol', symbolType);
     app.registerType('wire', wireType);
     app.registerType('junction', junctionType);
-    app.templates.push(...SAMPLES);
+    app.templates.push(...SAMPLES.map((t) => ({ ...t, kit: 'circuits' })));
     app.style.circuit = { kind: 'bulb', rot: 0 };
-    app.registerTool(new SymbolTool(app, { id: 'circuit', label: 'Circuit parts (R rotates)', key: 'q', icon: icons.circuit }));
-    app.registerTool(new WireTool(app, { id: 'wire', label: 'Wire (drag between part ends)', key: 'w', icon: icons.wire }));
+    app.registerTool(new SymbolTool(app, { kit: 'circuits', id: 'circuit', label: 'Circuit parts (R rotates)', key: 'q', icon: icons.circuit }));
+    app.registerTool(new WireTool(app, { kit: 'circuits', id: 'wire', label: 'Wire (drag between part ends)', key: 'w', icon: icons.wire }));
 
     const syms = (objs) => objs.filter((o) => o.type === 'symbol');
     const rotate = (objs) => app.updateObjects(syms(objs).map((o) => ({ id: o.id, patch: { rot: ((o.rot || 0) + 90) % 360 } })));
