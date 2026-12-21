@@ -18,6 +18,7 @@ export class Shell {
     this.views = root.querySelector('#views');
     this.bar.addEventListener('click', (e) => {
       if (e.target.closest('[data-install]')) return this.app.installer?.install();
+      if (e.target.closest('[data-feedback]')) return this.app.feedback?.open();
       const b = e.target.closest('[data-tab]'); if (b) this.show(b.dataset.tab);
     });
     addEventListener('hashchange', () => this.fromHash());
@@ -57,7 +58,8 @@ export class Shell {
   renderBar() {
     this.bar.innerHTML = `<span class="brand" title="${APP_NAME}"><img src="icons/favicon-64.png" alt="" width="22" height="22">${APP_NAME}</span>` + this.tabs.map((t) =>
       `<button class="tab${t.id === this.current ? ' on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${t.id === this.current}" title="${t.label}">${t.icon || ''}<span>${t.label}</span></button>`).join('')
-      + (this.app.installer?.canPrompt && !this.app.installer.installed ? `<button class="tab install" data-install title="Install ChalkLab as an app on this device">${icons.download}<span>Install</span></button>` : '');
+      + (this.app.installer?.canPrompt && !this.app.installer.installed ? `<button class="tab install" data-install title="Install ChalkLab as an app on this device">${icons.download}<span>Install</span></button>` : '')
+      + `<button class="tab fbtab" data-feedback title="Feedback: an idea, a problem, or something new you'd like">${icons.feedback}<span>Feedback</span></button>`;
   }
 
   show(id, force = false) {

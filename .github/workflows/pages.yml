@@ -5,6 +5,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore: ['feedback/**', 'tools/**', '.github/ISSUE_TEMPLATE/**']
   workflow_dispatch:
 
 permissions:
@@ -51,6 +52,12 @@ jobs:
           sed -i -E "s#(src=\"js/main\.js)\"#\1?v=$v\"#; s#(href=\"css/app\.css)\"#\1?v=$v\"#" _site/index.html
           if grep -rqE "from '\.{1,2}/[^']+\.js'" _site/js; then echo 'unversioned import left'; exit 1; fi
           grep -q "main.js?v=$v" _site/index.html
+      # Which build this is, shown in Settings and Home and sent with feedback.
+      - name: Stamp build details
+        run: |
+          built=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          sed -i "s#number: '', commit: 'dev', built: ''#number: '${GITHUB_RUN_NUMBER}', commit: '${GITHUB_SHA::8}', built: '$built'#" _site/js/build.js
+          grep -q "commit: '${GITHUB_SHA::8}'" _site/js/build.js
       # Offline: give the service worker this version and the full file list to store on install.
       - name: Fill service worker file list
         run: |

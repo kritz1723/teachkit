@@ -1,0 +1,58 @@
+# Saves every feedback issue (label "feedback") as a Markdown file in feedback/, so the record of
+# what people asked for lives in Git history. Runs when the issue is opened, edited or closed.
+# Issue text is untrusted: it only ever passes through the GitHub API as data, never a shell.
+name: Save feedback to Git
+
+on:
+  issues:
+    types: [opened, edited, labeled, closed, reopened]
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: feedback-files
+  cancel-in-progress: false
+
+jobs:
+  save:
+    if: contains(github.event.issue.labels.*.name, 'feedback')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const i = context.payload.issue;
+            const date = i.created_at.slice(0, 10);
+            const path = `feedback/${date.slice(0, 4)}/${String(i.number).padStart(4, '0')}.md`;
+            const kind = (i.labels || []).map((l) => l.name).find((n) => ['idea', 'problem', 'new', 'praise'].includes(n)) || 'feedback';
+            const clean = (s) => String(s || '').replace(/\r/g, '');
+            const yaml = (s) => JSON.stringify(clean(s));
+            const content = [
+              '---',
+              `issue: ${i.number}`,
+              `title: ${yaml(i.title)}`,
+              `kind: ${kind}`,
+              `state: ${i.state}`,
+              `created: ${i.created_at}`,
+              `url: ${i.html_url}`,
+              '---',
+              '',
+              clean(i.body),
+              '',
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            let sha;
+            try {
+              const cur = await github.rest.repos.getContent({ owner, repo, path, ref: 'main' });
+              sha = cur.data.sha;
+              if (Buffer.from(cur.data.content, 'base64').toString('utf8') === content) return core.info('No change');
+            } catch (e) { if (e.status !== 404) throw e; }
+            await github.rest.repos.createOrUpdateFileContents({
+              owner, repo, path, branch: 'main',
+              message: `Feedback #${i.number}: ${clean(i.title).slice(0, 60)}`,
+              content: Buffer.from(content, 'utf8').toString('base64'),
+              sha,
+            });
+            core.info(`Saved ${path}`);
