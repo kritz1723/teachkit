@@ -11,6 +11,7 @@ export const icons = {
   rect: s('<rect x="4" y="6" width="16" height="12" rx="1"/>'),
   ellipse: s('<ellipse cx="12" cy="12" rx="8.5" ry="6"/>'),
   text: s('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
+  fill: s('<path d="M4 11l7-7 8 8-7 7a2 2 0 0 1-2.8 0L4 13.8a2 2 0 0 1 0-2.8z"/><path d="M4 12h15"/><path d="M20 16s2 2.4 2 3.6a2 2 0 0 1-4 0c0-1.2 2-3.6 2-3.6z"/>'),
   laser: s('<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),
   sticky: s('<path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/>'),
   connector: s('<rect x="2.5" y="4" width="7" height="6" rx="1"/><rect x="14.5" y="14" width="7" height="6" rx="1"/><path d="M9.5 7h3a2 2 0 0 1 2 2v5"/>'),

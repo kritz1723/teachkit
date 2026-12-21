@@ -74,7 +74,9 @@ export class EraserTool {
   cursorColor() { return '#666'; }
   r() { return this.st.w / 2 / this.app.view.v.zoom; }
 
-  begin(pt) { this.ids = new Set(); this.prev = pt; this.hit(pt.x, pt.y); }
+  // Paint fills (type.eraseLast) go only when the eraser touched nothing else, so rubbing out
+  // ink drawn over a fill keeps the fill.
+  begin(pt) { this.ids = new Set(); this.under = new Set(); this.prev = pt; this.hit(pt.x, pt.y); }
   add(list) {
     if (!this.ids) return;
     const r = this.r();
@@ -94,13 +96,14 @@ export class EraserTool {
       if (x + r < b.x0 || x - r > b.x1 || y + r < b.y0 || y - r > b.y1) continue;
       const t = app.types.get(o.type);
       if (t.erasable !== false && t.hitTest?.(o, x, y, r, app, 'erase')) {
+        if (t.eraseLast) { this.under.add(o.id); continue; }
         this.ids.add(o.id); app.hidden.add(o.id); app.invalidate('objects');
       }
     }
   }
   end() {
-    const ids = this.ids;
-    this.ids = null; this.app.hidden.clear();
+    const ids = this.ids?.size ? this.ids : this.under;
+    this.ids = null; this.under = null; this.app.hidden.clear();
     if (ids?.size) this.app.deleteObjects(ids);
     else this.app.invalidate('objects');
   }

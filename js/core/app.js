@@ -236,6 +236,29 @@ export class App {
     this.history.record(cmds.length === 1 ? cmds[0] : { op: 'batch', cmds });
   }
 
+  // Live edit of one object (bending a line, dragging its end): changed in place while dragging,
+  // then recorded as one update command.
+  beginEdit(id, keys) { const o = this.byId(id); this.editing = o ? { id, keys, before: pick(o, keys) } : null; }
+  editLive(patch) {
+    const e = this.editing, o = e && this.byId(e.id);
+    if (!o) return;
+    Object.assign(o, patch); this.cache.delete(e.id);
+    this.invalidate('objects', 'overlay');
+  }
+  endEdit() {
+    const e = this.editing, o = e && this.byId(e.id);
+    this.editing = null;
+    if (!o) return;
+    const after = pick(o, e.keys);
+    if (JSON.stringify(after) === JSON.stringify(e.before)) return;
+    this.history.record({ op: 'update', page: this.page.id, id: e.id, before: e.before, after });
+  }
+  cancelEdit() {
+    const e = this.editing, o = e && this.byId(e.id);
+    this.editing = null;
+    if (o) { Object.assign(o, e.before); this.cache.delete(e.id); this.invalidate('objects', 'overlay'); }
+  }
+
   select(ids) { this.selection = new Set(ids); this.bus.emit('ui'); this.invalidate('overlay'); }
   selectedObjects() { return [...this.selection].map((id) => this.byId(id)).filter(Boolean); }
 
@@ -537,17 +560,7 @@ export class App {
     const L = this.layers.overlay, ctx = L.ctx, h = this.hover;
     this.layers.clear(L);
     this.layers.screen(L);
-    if (this.selection.size) {
-      ctx.save();
-      ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#1f5bd8';
-      for (const o of this.selectedObjects()) {
-        const b = this.prep(o)?.bounds;
-        if (!b) continue;
-        const a = this.view.toScreen(b.x0, b.y0), z = this.view.toScreen(b.x1, b.y1);
-        ctx.strokeRect(a.sx - 4, a.sy - 4, z.sx - a.sx + 8, z.sy - a.sy + 8);
-      }
-      ctx.restore();
-    }
+    if (this.selection.size) this.drawSelection(ctx);
     const tool = this.activeTool || this.tool;
     tool?.drawOverlay?.(ctx, this);
     if (!h || !tool?.cursorRadius) return;
@@ -556,6 +569,39 @@ export class App {
     ctx.beginPath(); ctx.arc(h.sx, h.sy, r, 0, Math.PI * 2);
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
     ctx.lineWidth = 1.25; ctx.strokeStyle = tool.cursorColor?.() || '#555'; ctx.stroke();
+  }
+
+  // Selected things: each gets a blue tint, a solid outline and corner marks, so it is plain
+  // which ones are picked; several get a dashed box round the lot with a count.
+  drawSelection(ctx) {
+    const boxes = [];
+    for (const o of this.selectedObjects()) {
+      const b = this.prep(o)?.bounds;
+      if (!b) continue;
+      const a = this.view.toScreen(b.x0, b.y0), z = this.view.toScreen(b.x1, b.y1);
+      boxes.push({ x: a.sx - 5, y: a.sy - 5, w: z.sx - a.sx + 10, h: z.sy - a.sy + 10 });
+    }
+    if (!boxes.length) return;
+    ctx.save();
+    for (const r of boxes) {
+      ctx.fillStyle = 'rgba(31, 91, 216, .10)'; ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeRect(r.x, r.y, r.w, r.h);
+      ctx.lineWidth = 2; ctx.strokeStyle = '#1f5bd8'; ctx.strokeRect(r.x, r.y, r.w, r.h);
+      ctx.fillStyle = '#1f5bd8';
+      for (const [cx, cy] of [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]]) ctx.fillRect(cx - 3.5, cy - 3.5, 7, 7);
+    }
+    if (boxes.length > 1) {
+      const x0 = Math.min(...boxes.map((r) => r.x)) - 6, y0 = Math.min(...boxes.map((r) => r.y)) - 6;
+      const x1 = Math.max(...boxes.map((r) => r.x + r.w)) + 6, y1 = Math.max(...boxes.map((r) => r.y + r.h)) + 6;
+      ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#1f5bd8'; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.setLineDash([]);
+      const label = `${boxes.length} selected`;
+      ctx.font = '600 12px system-ui, sans-serif';
+      const tw = ctx.measureText(label).width + 14, ty = y0 > 26 ? y0 - 24 : y1 + 4;
+      ctx.fillStyle = '#1f5bd8'; ctx.beginPath(); ctx.roundRect?.(x0, ty, tw, 20, 10) ?? ctx.rect(x0, ty, tw, 20); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, x0 + 7, ty + 10.5);
+    }
+    ctx.restore();
   }
 
   // ---- keyboard ----
