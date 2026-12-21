@@ -1,5 +1,6 @@
 {
   "name": "teachkit",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "No build step. This file only lets `npm test` run the pure-logic tests with node --test.",

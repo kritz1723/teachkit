@@ -1,6 +1,7 @@
 // Home: where ChalkLab opens. Continue the last board, start a new one, reopen recent boards
 // (with previews), start from a sample, jump to a module. "Open ChalkLab on" chooses Home or the board.
 import { icons } from '../../core/icons.js';
+import { buildText } from '../../build.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 function ago(t) {
@@ -112,12 +113,15 @@ class HomeView {
           </button>`).join('')}</div></section>
 
         <section class="home-foot">
+          <div class="fbbox"><div><strong>Help shape ChalkLab.</strong> How can it do better? What would you like to see next?</div>
+            <div class="fb-quick"><button class="act" data-home="fb" data-id="idea">Share an idea</button><button class="act" data-home="fb" data-id="problem">Report a problem</button><button class="act" data-home="fb" data-id="new">Ask for something new</button></div></div>
           <div class="tipbox"><strong>Teaching in Google Meet:</strong> Share screen, then choose the ChalkLab window (installed app) or this Chrome tab.
           Press H on the board to hide the toolbars for a clean view.</div>
           <label class="row"><span>Open ChalkLab on</span>
             <select id="home-openon"><option value="home"${openOn === 'home' ? ' selected' : ''}>Home</option><option value="board"${openOn === 'board' ? ' selected' : ''}>Last board</option></select>
           </label>
           <p class="tip">Boards are saved in this browser on this device. Use Board menu > Save to file to move one to another device.</p>
+          <p class="tip build">${esc(buildText())}</p>
         </section>
       </div>`;
     old.forEach((u) => URL.revokeObjectURL(u));
@@ -142,6 +146,7 @@ class HomeView {
       case 'sample': if (await app.openTemplate(id)) this.shell.show('board'); break;
       case 'tab': this.shell.show(id); break;
       case 'install': app.installer?.install(); break;
+      case 'fb': app.feedback?.open(id); break;
       case 'delete': {
         const n = (await app.storage.listNotes()).find((x) => x.id === id);
         if (n && confirm(`Delete "${n.title || 'Untitled board'}" from this device? This cannot be undone.`)) {

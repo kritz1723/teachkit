@@ -4,6 +4,7 @@
 // A tool can describe its options statically (colors, widths, kinds) or via options().
 import { icons } from './icons.js';
 import { BACKGROUNDS } from './app.js';
+import { buildText } from '../build.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -124,6 +125,7 @@ export class UI {
       ${this.app.extraSettings.map((x) => `<label class="row"><span>${esc(x.label)}</span><select data-extra="${esc(x.key)}">${x.options.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>`).join('')}
       <div class="status" id="s-status">Move your pen over the board to test it.</div>
       <p class="tip">Pen tablet on Windows drawing with no pressure? Turn on <b>Windows Ink</b> in the tablet's settings (Wacom: Tablet Properties, Mapping), then reload.</p>
+      <p class="tip build">${esc(buildText())} · <a href="#" data-act="feedback">Send feedback</a></p>
       <button class="close" data-act="settings">Done</button>`;
     const $ = (id) => this.panel.querySelector('#' + id);
     $('s-barrel').value = s.barrel; $('s-touch').value = s.touchDraw;
@@ -229,6 +231,7 @@ export class UI {
       case 'template': a.openTemplate(arg).then(() => this.showMenu(false)); break;
       case 'open': a.openBoard(arg).then(() => this.showMenu(false)); break;
       case 'install': a.installer?.install(); break;
+      case 'feedback': e.preventDefault(); this.showPanel(false); a.feedback?.open(); break;
       case 'hide': a.toggleClean(); break;
       case 'prev': a.prevPage(); break;
       case 'next': a.nextPage(); break;

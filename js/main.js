@@ -3,6 +3,7 @@ import { App } from './core/app.js';
 import { UI } from './core/ui.js';
 import { Shell } from './shell/shell.js';
 import { Installer } from './shell/install.js';
+import { Feedback } from './shell/feedback.js';
 import whiteboard from './modules/whiteboard/index.js';
 import circuits from './modules/circuits/index.js';
 import material from './modules/material/index.js';
@@ -10,6 +11,7 @@ import home from './modules/home/index.js';
 
 const app = new App(document.getElementById('app'));
 app.installer = new Installer(app); // offline support and the Install ChalkLab button
+app.feedback = new Feedback(app);   // Feedback button: ideas and problems, filed in GitHub
 const shell = new Shell(app.root, app)
   .use(home)         // Home tab: continue, recent boards, samples, modules (opens first)
   .use(whiteboard)   // board tools: pen, shapes, text, notes, connectors, laser

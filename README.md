@@ -10,6 +10,10 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 
 **Module 1: Board** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 
+## Feedback
+
+Use the **Feedback** button in the app. Each message becomes a GitHub issue labelled `feedback` and is archived in [`feedback/`](feedback/). To let people send feedback without a GitHub account, set up the relay once: [`tools/feedback-relay/README.md`](tools/feedback-relay/README.md).
+
 ## Install on Windows (or a phone)
 
 ChalkLab installs straight from the website, with no installer file:

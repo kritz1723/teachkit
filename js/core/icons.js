@@ -32,6 +32,7 @@ export const icons = {
   folder: s('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
   arrowRight: s('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   download: s('<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>'),
+  feedback: s('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
   book: s('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>'),
   board: s('<path d="M4 5h16v11H4z"/><path d="M9 20l3-4 3 4"/>'),
   prev: s('<path d="M15 5l-7 7 7 7"/>'),

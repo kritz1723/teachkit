@@ -3,6 +3,10 @@
 Date: 2026-12-21
 
 ## Status
+- **Feedback**: in-app form (`js/shell/feedback.js`) -> relay (`tools/feedback-relay/Code.gs`, Google Apps Script with a fine-grained token, Issues only) -> GitHub issue (labels `feedback` + `idea|problem|new|praise`) -> `.github/workflows/feedback.yml` saves `feedback/<year>/<n>.md` on main (bot commit; Pages deploy ignores `feedback/**`). `RELAY` is empty until the owner deploys the script; meanwhile the form opens a prefilled issue (`.github/ISSUE_TEMPLATE/feedback.yml`).
+- **Build info**: `js/build.js` (`version` by hand; deploy fills number, commit, built). Shown on Home and in Settings; attached to feedback.
+- Arrows: heads end/start/both, filled/open/mid, dashed/dotted, curved (`shapes.js`, optional fields).
+- Owner: ChalkLab is for any subject (2026-12-21). Keep core subject-neutral; kits like circuits are modules.
 - **M4 done**: clip a diagram or problem from a book onto the board (Material reader > Clip), name and save marks, open the book from a clip at the exact box. Clip pictures live in the board's `assets`, so boards and saved files carry them.
 - **M3 done**: Material library and reader (`js/modules/material/`). Books import into the browser (IndexedDB `chalklab-books`) or are read in place from a linked PC folder (Chrome/Edge). pdf.js 6.5.438 vendored in `vendor/`. Books are private: `.gitignore` blocks `*.pdf`; test PDFs are generated in the scratchpad, never committed.
 - Simulation arrows: one direction only (fixed key; electron flow is a setting); overlapping wires show net current (`flowSegments`).
