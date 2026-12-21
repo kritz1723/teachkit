@@ -90,7 +90,7 @@ Steps 1–6 are done, plus the simulation proof of concept. Approved next (2026-
 - **M1** ChalkLab shell: tabs, module registry, links, rename. *(done)*
 - **M1.5** Home tab (`js/modules/home/`): continue, recent boards with previews (stored as `thumb:<id>` in the meta store), samples, modules, "Open on" setting. *(done)*
 - **M2** Install from the website: web app manifest, icons, service worker (offline, versioned cache), Install button. *(done: `manifest.webmanifest`, `sw.js` network-first with offline fallback; the deploy job fills its VERSION and PRECACHE list; `js/shell/install.js`)*
-- **M3** Material library: add PDFs (folder on the PC via File System Access, or import into the app), viewer (pdf.js vendored), search, outline.
+- **M3** Material library: add PDFs (folder on the PC via File System Access, or import into the app), viewer (pdf.js vendored), search, outline. *(done: `js/modules/material/` with `store.js` (own IndexedDB `chalklab-books`: books, files, handles, folders, covers), `library.js`, `reader.js` (lazy page drawing, outline, search with highlights, last page per book), `pdf.js` (loads `vendor/pdfjs-6.5.438/` on first use). Link `{ module:'material', book, page }` opens a page. The service worker keeps `vendor/` in its own long-lived cache.)*
 - **M4** Marks and clips: named boxes on pages, clip object on the board (cached image in note assets + link back), page as board background.
 - **M5** (optional) Windows installer file via Tauri in GitHub Actions, attached to Releases.
 - **R1–R3** Hand-drawn circuit recognition: graph-to-circuit builder with preview; Claude reader with cost tracking; accuracy/cost comparison.

@@ -6,18 +6,24 @@
 const VERSION = 'dev';
 const PRECACHE = [];
 const CACHE = 'chalklab-' + VERSION;
+// Vendored libraries live in versioned folders (vendor/pdfjs-6.5.438/…) and never change, so they
+// are kept in their own cache across app updates and served from it first.
+const VENDOR = 'chalklab-vendor';
+const VENDOR_PRECACHE = ['vendor/pdfjs-6.5.438/pdf.min.mjs', 'vendor/pdfjs-6.5.438/pdf.worker.min.mjs'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await Promise.all(['./', ...PRECACHE].map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    const v = await caches.open(VENDOR);
+    await Promise.all(VENDOR_PRECACHE.map(async (u) => { if (!(await v.match(u))) await v.add(u).catch(() => {}); }));
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('chalklab-') && k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith('chalklab-') && k !== CACHE && k !== VENDOR) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -25,6 +31,16 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.includes('/vendor/')) {
+    e.respondWith((async () => {
+      const v = await caches.open(VENDOR), hit = await v.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok && res.type === 'basic') v.put(req, res.clone());
+      return res;
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     try {

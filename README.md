@@ -6,7 +6,7 @@ A teaching app for physics and maths, built for teaching online by sharing a bro
 
 > **Status:** build steps 1–6 done: pen, highlighter, eraser, shapes, text, sticky notes, connectors, circuit symbols and wires, live circuit simulation with current-direction arrows, laser, select and move, undo/redo, pages, backgrounds, autosave, save/open as a file, PNG export. See [docs/HANDOFF.md](docs/HANDOFF.md).
 
-**One app, many modules.** Tabs along the top left: **Board** (Module 1) and **Material** (books, coming in M3/M4). Circuits plug into the Board. See [ARCHITECTURE](docs/ARCHITECTURE.md#chalklab-shell-and-modules).
+**One app, many modules.** Tabs along the top left: **Board** (Module 1) and **Material** (your PDF books: add them or link a PC folder, read, search, contents; they never leave the device). Circuits plug into the Board. See [ARCHITECTURE](docs/ARCHITECTURE.md#chalklab-shell-and-modules).
 
 **Module 1: Board** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 

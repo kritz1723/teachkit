@@ -3,6 +3,9 @@
 Date: 2026-12-21
 
 ## Status
+- **M3 done**: Material library and reader (`js/modules/material/`). Books import into the browser (IndexedDB `chalklab-books`) or are read in place from a linked PC folder (Chrome/Edge). pdf.js 6.5.438 vendored in `vendor/`. Books are private: `.gitignore` blocks `*.pdf`; test PDFs are generated in the scratchpad, never committed.
+- Simulation arrows: one direction only (fixed key; electron flow is a setting); overlapping wires show net current (`flowSegments`).
+- Google sign-in with boards saved to each user's Drive: plan approved in principle; owner will create the OAuth client ID first.
 - **M1.5 done**: Home tab (opens first; setting to open on last board), board previews, owner's logo in `icons/` (originals in `icons/source/`, not deployed).
 - **M2 done**: installable from the website (manifest, icons in `icons/`, `sw.js` offline network-first, Install button). Chrome reports no installability errors.
 - **Renamed to ChalkLab; M1 done** (shell with Board and Material tabs, module registry, links). Owner approved (2026-12-20): name ChalkLab, install-from-website first, books from a PC folder *and* imported, order M1–M4 then recognition R1–R3. Owner will use their own Claude API key and wants cost monitoring (per-conversion cost, monthly totals, budget) before deciding long term.
@@ -44,4 +47,4 @@ Stylus: pen tablet on a PC. Owner will add more devices later, so input behaviou
 9. Google Drive (GIS token model; owner must create an OAuth client ID — write the setup guide in README).
 10. Measuring tools, shape snap, stamps, diagram parts.
 
-Next: M3 (Material library), M4 (marks and clips), then R1–R3 (recognition with cost tracking), then step 7 onwards.
+Next: M4 (marks and clips), Google sign-in + Drive (once the owner has the OAuth client ID), then R1–R3 (recognition with cost tracking), then step 7 onwards.
