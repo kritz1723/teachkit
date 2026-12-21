@@ -3,7 +3,7 @@
 Instructions for Claude Code working in this repo.
 
 ## What this is
-ChalkLab (formerly TeachKit) is a browser teaching app for a physics and maths teacher who teaches over Google Meet by sharing a Chrome tab, using a **stylus**. One app hosts modules (see ARCHITECTURE "ChalkLab shell and modules"): the Board is module 1, Circuits plug into it, Material (books) has its own tab. A live circuit simulator is planned and must run on circuits drawn with the circuit symbol kit.
+ChalkLab (formerly TeachKit) is a browser teaching app for teachers of any subject (built first for a physics and maths teacher who teaches over Google Meet by sharing a Chrome tab, using a **stylus**). Keep the core subject-neutral; subject kits are modules. One app hosts modules (see ARCHITECTURE "ChalkLab shell and modules"): the Board is module 1, Circuits plug into it, Material (books) has its own tab. A live circuit simulator is planned and must run on circuits drawn with the circuit symbol kit.
 
 Read before coding:
 - `docs/REQUIREMENTS.md` — approved scope

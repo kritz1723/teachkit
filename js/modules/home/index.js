@@ -75,7 +75,7 @@ class HomeView {
       <div class="home-wrap">
         <header class="home-head">
           <h1><img class="wordmark" src="icons/wordmark.png" alt="ChalkLab" width="1000" height="272"></h1>
-          <p>Teach physics and maths: a board for your pen, circuits that simulate, and your books alongside.</p>
+          <p>Teach any subject: a board for your pen, your books alongside, and extras like circuits that simulate.</p>
         </header>
 
         <section class="home-top">

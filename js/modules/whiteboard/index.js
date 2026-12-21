@@ -24,7 +24,7 @@ export default {
       pen: { color: PEN_COLORS[0], w: 3 },
       highlighter: { color: HL_COLORS[0], w: 22 },
       eraser: { w: 24 },
-      shapes: { color: PEN_COLORS[1], w: 3, kind: 'arrow' },
+      shapes: { color: PEN_COLORS[1], w: 3, kind: 'arrow', heads: 'end', head: 'fill', dash: 'solid', bend: 'straight' },
       text: { color: PEN_COLORS[0], w: 28 },
       sticky: { color: STICKY_COLORS[0] },
       connector: { color: '#1d1d1f' },

@@ -5,7 +5,7 @@
 > Circuits are a module that plugs into the Board. It must install on Windows (first as an app installed from the
 > website in Chrome or Edge; a Windows installer file later if wanted). See "Material" and "Install" below.
 
-ChalkLab is a browser-based teaching toolkit for a physics and maths teacher.
+ChalkLab is a browser-based teaching toolkit for teachers of any subject. It started with a physics and maths teacher, so subject kits (circuits first) plug in as modules; the board, books and saving work for everyone. (Owner, 2026-12-21: not limited to physics and maths.)
 It is used mainly in Google Meet by sharing a browser tab, and it is stylus-first.
 The whiteboard is module 1. Later modules reuse the same board format, notes library and Drive connection.
 

@@ -1,7 +1,7 @@
 {
   "name": "ChalkLab",
   "short_name": "ChalkLab",
-  "description": "A stylus-first teaching board for physics and maths, with circuits you can simulate and your books alongside.",
+  "description": "A stylus-first teaching board for any subject: draw, explain, use your books alongside, and add extras like circuits you can simulate.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

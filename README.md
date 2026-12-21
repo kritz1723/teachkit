@@ -2,7 +2,7 @@
 
 *(formerly TeachKit)*
 
-A teaching app for physics and maths, built for teaching online by sharing a browser tab in Google Meet, with a stylus.
+A teaching app for any subject (it started with physics and maths, hence the circuit kit), built for teaching online by sharing a browser tab in Google Meet, with a stylus.
 
 > **Status:** build steps 1–6 done: pen, highlighter, eraser, shapes, text, sticky notes, connectors, circuit symbols and wires, live circuit simulation with current-direction arrows, laser, select and move, undo/redo, pages, backgrounds, autosave, save/open as a file, PNG export. See [docs/HANDOFF.md](docs/HANDOFF.md).
 
