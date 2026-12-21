@@ -1,9 +1,10 @@
 // DC circuit solver (modified nodal analysis with Norton-form sources). Pure, runnable under node --test.
 // Input: a netlist from extractNetlist(). Node 0 is the reference (ground, or the first node).
-// Models: resistor/bulb R; switch closed 1 mΩ / open (absent); ammeter 1 mΩ; voltmeter 1 GΩ;
+// Models: resistor/bulb R; switch closed 1 mΩ / open (absent); meters ideal unless given an internal
+// resistance R (ammeter: an exact short with its own current unknown; voltmeter: open, takes no current);
 // inductor 1 mΩ (DC); capacitor open (DC); cell/battery V with 0.05 Ω internal resistance;
 // diode: 0.7 V drop + 0.5 Ω when forward biased, open otherwise; AC: instantaneous V·sin(2πft).
-export const R_SMALL = 1e-3, R_METER_V = 1e9, R_INTERNAL = 0.05, G_LEAK = 1e-9, DIODE_VF = 0.7, DIODE_RON = 0.5;
+export const R_SMALL = 1e-3, R_INTERNAL = 0.05, G_LEAK = 1e-9, DIODE_VF = 0.7, DIODE_RON = 0.5;
 export const SHORT_CIRCUIT_A = 5;
 
 function solveLinear(A, b) {
@@ -38,8 +39,9 @@ function element(c, diodeOn, t) {
   switch (c.kind) {
     case 'resistor': case 'bulb': return { G: 1 / Math.max(p.R || 1, R_SMALL) };
     case 'switch': return p.closed ? { G: 1 / R_SMALL } : null;
-    case 'ammeter': case 'inductor': return { G: 1 / R_SMALL };
-    case 'voltmeter': return { G: 1 / R_METER_V };
+    case 'inductor': return { G: 1 / R_SMALL };
+    case 'ammeter': return p.R > 0 ? { G: 1 / p.R } : { short: true };
+    case 'voltmeter': return p.R > 0 ? { G: 1 / p.R } : null;
     case 'capacitor': return null;
     case 'cell': case 'battery': return { G: 1 / R_INTERNAL, J: (p.V || 0) / R_INTERNAL };
     case 'ac': return { G: 1 / R_INTERNAL, J: ((p.V || 0) * Math.sin(2 * Math.PI * (p.f || 50) * t)) / R_INTERNAL };
@@ -51,9 +53,12 @@ function element(c, diodeOn, t) {
 export function solve(net, { t = 0 } = {}) {
   const n = Math.max(net.nodeCount, 1), comps = net.components;
   const diodeOn = new Set();
-  let V = new Array(n).fill(0);
+  let V = new Array(n).fill(0), shortI = new Map();
   for (let iter = 0; iter < 25; iter++) {
-    const m = n - 1, A = Array.from({ length: m }, () => new Array(m).fill(0)), b = new Array(m).fill(0);
+    // unknowns: node voltages 1..n-1, then one current for each ideal short (ideal ammeters)
+    const shorts = comps.filter((c) => element(c, diodeOn, t)?.short);
+    const m = n - 1, size = m + shorts.length;
+    const A = Array.from({ length: size }, () => new Array(size).fill(0)), b = new Array(size).fill(0);
     const stampG = (i, j, g) => {
       if (i > 0) A[i - 1][i - 1] += g;
       if (j > 0) A[j - 1][j - 1] += g;
@@ -62,12 +67,20 @@ export function solve(net, { t = 0 } = {}) {
     for (let i = 1; i < n; i++) A[i - 1][i - 1] += G_LEAK; // keeps floating parts solvable
     for (const c of comps) {
       const e = element(c, diodeOn, t);
-      if (!e) continue;
+      if (!e || e.short) continue;
       const [a, bb] = pinsOf(c);
       stampG(a, bb, e.G);
       if (e.J) { if (a > 0) b[a - 1] += e.J; if (bb > 0) b[bb - 1] -= e.J; }
     }
-    V = [0, ...solveLinear(A, b)];
+    shorts.forEach((c, j) => {
+      // current I (a -> b) leaves node a and enters node b; and V(a) - V(b) = 0
+      const [a, bb] = pinsOf(c), q = m + j;
+      if (a > 0) { A[a - 1][q] += 1; A[q][a - 1] += 1; }
+      if (bb > 0) { A[bb - 1][q] -= 1; A[q][bb - 1] -= 1; }
+    });
+    const x = solveLinear(A, b);
+    V = [0, ...x.slice(0, m)];
+    shortI = new Map(shorts.map((c, j) => [c.id, x[m + j]]));
     let changed = false;
     for (const c of comps) if (c.kind === 'diode') {
       const [a, k] = pinsOf(c), on = diodeOn.has(c.id), fwd = V[a] - V[k];
@@ -81,7 +94,7 @@ export function solve(net, { t = 0 } = {}) {
   for (const c of comps) {
     const [a, bb] = pinsOf(c), e = element(c, diodeOn, t), dv = V[a] - V[bb];
     // current through the part from its first pin to its second (cells: + to -, so negative when supplying)
-    const I = e ? e.G * dv - (e.J || 0) : 0;
+    const I = e?.short ? shortI.get(c.id) || 0 : e ? e.G * dv - (e.J || 0) : 0;
     const P = c.kind === 'cell' || c.kind === 'battery' || c.kind === 'ac' ? -I * dv : I * dv;
     if ((c.kind === 'cell' || c.kind === 'battery') && Math.abs(I) > SHORT_CIRCUIT_A) short = true;
     parts[c.id] = { I, V: dv, P, on: c.kind === 'diode' ? diodeOn.has(c.id) : undefined };

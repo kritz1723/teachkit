@@ -287,7 +287,9 @@ function openEditor(o, app) {
   if (!d || !panel) return;
   const fields = Object.entries(d.params).map(([k, p]) => p.type === 'bool'
     ? `<label class="row"><span>${esc(p.label)}</span><input type="checkbox" data-k="${k}"${o.params?.[k] ? ' checked' : ''}></label>`
-    : `<label class="row col"><span>${esc(p.label)} <small>e.g. 4.7k, 220n, 1.5</small></span><input type="text" data-k="${k}" value="${esc(formatValue(o.params?.[k], '').trim())}" inputmode="decimal" autocomplete="off"></label>`).join('');
+    : p.ideal
+      ? `<label class="row col"><span>${esc(p.label)} <small>leave empty for ideal, or e.g. 10M, 0.5</small></span><input type="text" data-k="${k}" value="${o.params?.[k] > 0 ? esc(formatValue(o.params[k], '').trim()) : ''}" placeholder="${esc(p.ideal)}" inputmode="decimal" autocomplete="off"></label>`
+      : `<label class="row col"><span>${esc(p.label)} <small>e.g. 4.7k, 220n, 1.5</small></span><input type="text" data-k="${k}" value="${esc(formatValue(o.params?.[k], '').trim())}" inputmode="decimal" autocomplete="off"></label>`).join('');
   panel.innerHTML = `<h2>${esc(d.name)}</h2>
     ${d.prefix ? `<label class="row col"><span>Label</span><input type="text" data-k="__label" value="${esc(o.label || '')}" autocomplete="off"></label>` : ''}
     ${fields || '<p class="tip">This part has no values to set.</p>'}
@@ -301,6 +303,7 @@ function openEditor(o, app) {
       const k = inp.dataset.k;
       if (k === '__label') { label = inp.value.trim(); continue; }
       if (d.params[k].type === 'bool') { params[k] = inp.checked; continue; }
+      if (d.params[k].ideal && !inp.value.trim()) { params[k] = 0; continue; }
       const v = parseValue(inp.value);
       if (!Number.isFinite(v) || v <= 0) { err.textContent = `${d.params[k].label}: "${inp.value}" is not a value I can read. Try 4.7k or 220n.`; inp.focus(); return; }
       params[k] = v;
