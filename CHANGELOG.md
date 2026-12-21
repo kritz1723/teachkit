@@ -3,15 +3,16 @@
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
-### Changed
-- Where wires overlap (one runs back over another), the current arrows show the net flow on that stretch: none for an out-and-back stub, one direction everywhere else.
-- Simulation shows one direction only: the arrow next to Simulate is now a fixed key ("Current flows + to −"), not a switch that flipped the arrows. Showing electron flow (− to +) instead is a choice under Settings > Simulation arrows show.
 ### Added
+- **Material library** (M3): add PDF books (button or drop), or link a folder of PDFs on the PC (Chrome/Edge; read in place, nothing copied, Refresh picks up new files). Covers, page counts, find a book. Reader: smooth scrolling pages drawn only near the screen, contents from the book's outline, search inside the book with highlighted results, zoom (buttons, Ctrl+wheel, + / −, Fit), page box, arrow keys, and it reopens each book where you left off. Books stay on this device; works offline once opened. pdf.js 6.5.438 vendored.
 - **Home** (M1.5): ChalkLab now opens on Home: continue the last board, new board, open a file, recent boards with preview pictures (delete from this device), samples, module tiles, Meet tip, install. "Open ChalkLab on: Home / Last board" setting. Every tab has its own address (`#home`, `#board`, `#material`); app shortcuts for each.
 - **ChalkLab logo** (owner's design) for the app icons, favicon, tab bar and Home.
 - **Install ChalkLab** as an app (M2): Install button in the tab bar and Board menu (Chrome/Edge on Windows, Android; Safari Add to Home Screen). Own window, Start menu and desktop icon, app shortcuts to Board and Material, works offline (service worker, network first so updates arrive straight away), asks the browser to keep saved boards. New ChalkLab icon.
 - **ChalkLab** (formerly TeachKit): one app with tabs at the top left, **Board** (Module 1) and **Material** (books; the library arrives in M3). Modules can extend the board, add a tab, or answer links from other modules. `#material` in the address opens that tab. Saved boards, settings and files carry over unchanged; new files are named `*.chalklab.json`.
 - Board menu > Recent boards: every board saved in this browser, newest first; tap to reopen (opening a sample or a new board no longer looks like it wiped the last one).
+### Changed
+- Where wires overlap (one runs back over another), the current arrows show the net flow on that stretch: none for an out-and-back stub, one direction everywhere else.
+- Simulation shows one direction only: the arrow next to Simulate is now a fixed key ("Current flows + to −"), not a switch that flipped the arrows. Showing electron flow (− to +) instead is a choice under Settings > Simulation arrows show.
 ### Fixed
 - Install help: clearer steps for Chrome on Android, Samsung Internet, iPhone, and links opened inside another app (Gmail, WhatsApp…), which cannot install; says what to do if ChalkLab is already installed.
 - The tool options bar (circuit parts, pen colours) no longer hides under the tab bar on a PC screen; it now sits just below it.

@@ -4,3 +4,8 @@ node_modules/
 *.log
 .env
 .claude/settings.local.json
+
+# Books and material stay private: never commit them
+*.pdf
+*.epub
+books/
