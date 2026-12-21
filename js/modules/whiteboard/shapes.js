@@ -4,7 +4,10 @@ import { icons } from '../../core/icons.js';
 import { uuid } from '../../core/scene.js';
 
 const headLen = (w) => Math.max(10, w * 4);
-const isBox = (o) => o.kind === 'rect' || o.kind === 'ellipse';
+const isBox = (o) => o.kind === 'rect' || o.kind === 'ellipse' || o.kind === 'axes';
+// graph axes: an L (origin bottom left) or a cross (origin in the middle), arrowheads, x and y labels
+const isAxes = (o) => o.kind === 'axes';
+const axesOrigin = (o) => (o.axes === 'cross' ? [o.x + o.w / 2, o.y + o.h / 2] : [o.x, o.y + o.h]);
 // Boxes use w/h for size, so their line width is `sw`; lines and arrows use `w`.
 const lw = (o) => (isBox(o) ? o.sw ?? 2 : o.w);
 // Optional looks (missing = the original look, so older boards draw as before):
@@ -24,6 +27,16 @@ const dirAt = (o, t) => {
   const dx = 2 * (1 - t) * (o.cx - o.x1) + 2 * t * (o.x2 - o.cx), dy = 2 * (1 - t) * (o.cy - o.y1) + 2 * t * (o.y2 - o.cy);
   return Math.atan2(dy, dx);
 };
+export const isLine = (o) => o?.type === 'shape' && (o.kind === 'line' || o.kind === 'arrow');
+export const midOf = (o) => at(o, 0.5);
+// The bend that makes the line pass through P half-way along (Paint style). Close to the straight
+// line it stays straight.
+export function bendThrough(o, P, tol = 4) {
+  const len = Math.hypot(o.x2 - o.x1, o.y2 - o.y1) || 1;
+  const d = Math.abs((o.x2 - o.x1) * (o.y1 - P.y) - (o.x1 - P.x) * (o.y2 - o.y1)) / len;
+  if (d <= tol) return { cx: undefined, cy: undefined };
+  return { cx: 2 * P.x - (o.x1 + o.x2) / 2, cy: 2 * P.y - (o.y1 + o.y2) / 2 };
+}
 const polyline = (o, n = 24) => (curved(o) ? Array.from({ length: n + 1 }, (_, i) => at(o, i / n)) : [[o.x1, o.y1], [o.x2, o.y2]]);
 
 // arrowhead with its tip at (x, y) pointing along ang
@@ -36,6 +49,13 @@ function headAt(head, x, y, ang, L, open) {
 
 function build(o) {
   const path = new Path2D(), head = new Path2D();
+  if (isAxes(o)) {
+    const [ox, oy] = axesOrigin(o), L = headLen(lw(o)) * 0.8, cross = o.axes === 'cross';
+    path.moveTo(cross ? o.x : ox, oy); path.lineTo(o.x + o.w, oy);
+    path.moveTo(ox, cross ? o.y + o.h : oy); path.lineTo(ox, o.y);
+    headAt(head, o.x + o.w, oy, 0, L, true); headAt(head, ox, o.y, -Math.PI / 2, L, true);
+    return { path, head, open: true };
+  }
   if (isBox(o)) {
     if (o.kind === 'rect') path.rect(o.x, o.y, o.w, o.h);
     else path.ellipse(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2, 0, 0, Math.PI * 2);
@@ -72,6 +92,7 @@ function build(o) {
 
 function bounds(o) {
   const pad = lw(o) / 2 + (o.kind === 'arrow' ? headLen(lw(o)) : 0) + 1;
+  if (isAxes(o)) { const p2 = pad + headLen(lw(o)) + 22; return { x0: o.x - p2, y0: o.y - p2, x1: o.x + o.w + p2, y1: o.y + o.h + p2 }; }
   if (isBox(o)) return { x0: o.x - pad, y0: o.y - pad, x1: o.x + o.w + pad, y1: o.y + o.h + pad };
   const pts = polyline(o), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   return { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad };
@@ -82,11 +103,22 @@ export function renderShape(ctx, o, c) {
   const w = lw(o);
   ctx.strokeStyle = o.color; ctx.fillStyle = o.color; ctx.lineWidth = w;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (o.fill && isBox(o)) { ctx.globalAlpha = 0.18; ctx.fill(c.path); ctx.globalAlpha = 1; }
+  if (o.fill && isBox(o)) {
+    if (typeof o.fill === 'string') { ctx.fillStyle = o.fill; ctx.fill(c.path); ctx.fillStyle = o.color; } // paint fill
+    else { ctx.globalAlpha = 0.18; ctx.fill(c.path); ctx.globalAlpha = 1; }
+  }
   if (o.dash === 'dash') ctx.setLineDash([w * 3 + 4, w * 2 + 5]);
   else if (o.dash === 'dot') ctx.setLineDash([0.01, w * 2 + 4]);
   ctx.stroke(c.path);
   ctx.setLineDash([]);
+  if (isAxes(o)) {
+    ctx.stroke(c.head);
+    const [ox, oy] = axesOrigin(o), fs = Math.max(14, w * 6);
+    ctx.font = `italic ${fs}px "Times New Roman", serif`; ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left'; ctx.fillText('x', o.x + o.w + 8, oy);
+    ctx.textAlign = 'center'; ctx.fillText('y', ox, o.y - fs * 0.9);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.font = `${fs * 0.85}px "Times New Roman", serif`; ctx.fillText('O', ox - 5, oy + 4);
+  }
   if (o.kind === 'arrow') { if (c.open) ctx.stroke(c.head); else { ctx.fill(c.head); ctx.lineWidth = Math.min(w, 2); ctx.stroke(c.head); } }
   ctx.restore();
 }
@@ -94,12 +126,18 @@ export function renderShape(ctx, o, c) {
 export const shapeType = {
   prepare(o) { return { ...build(o), bounds: bounds(o) }; },
   render(ctx, o, c) { renderShape(ctx, o, c); },
+  zIndex: (o) => (isBox(o) && typeof o.fill === 'string' ? 0 : 1), // a paint-filled box sits under the ink
   hitTest(o, x, y, r, app, mode) {
     const tol = r + lw(o) / 2 + 2;
     if (!isBox(o)) {
       const pts = polyline(o);
       for (let i = 0; i < pts.length - 1; i++) if (distToSeg(x, y, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) <= tol) return true;
       return false;
+    }
+    if (isAxes(o)) {
+      const [ox, oy] = axesOrigin(o), cross = o.axes === 'cross';
+      if (mode === 'select' && x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h && !cross) return distToSeg(x, y, ox, oy, o.x + o.w, oy) <= tol * 3 || distToSeg(x, y, ox, oy, ox, o.y) <= tol * 3;
+      return Math.min(distToSeg(x, y, cross ? o.x : ox, oy, o.x + o.w, oy), distToSeg(x, y, ox, cross ? o.y + o.h : oy, ox, o.y)) <= tol;
     }
     if (o.kind === 'rect') {
       const inside = x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h;
@@ -121,7 +159,7 @@ export const shapeType = {
     return m;
   },
   ports(o) {
-    if (!isBox(o)) return [];
+    if (!isBox(o) || isAxes(o)) return [];
     const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
     return [
       { name: 'n', x: cx, y: o.y, kind: 'side' }, { name: 'e', x: o.x + o.w, y: cy, kind: 'side' },
@@ -134,6 +172,7 @@ export const shapeType = {
 export const SHAPE_KINDS = [
   { id: 'line', label: 'Line', icon: icons.line }, { id: 'arrow', label: 'Arrow', icon: icons.arrow },
   { id: 'rect', label: 'Rectangle', icon: icons.rect }, { id: 'ellipse', label: 'Ellipse', icon: icons.ellipse },
+  { id: 'axes', label: 'Graph axes (x and y)', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16h16M3 5l2-2 2 2M19 17l2 2-2 2"/></svg>' },
 ];
 
 const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -147,6 +186,8 @@ const OPTION_ICONS = {
   'dash:solid': ic('<path d="M3 12h18"/>'),
   'dash:dash': ic('<path d="M3 12h4M10 12h4M17 12h4"/>'),
   'dash:dot': ic('<path d="M4 12h.01M8 12h.01M12 12h.01M16 12h.01M20 12h.01" stroke-width="3"/>'),
+  'axes:l': ic('<path d="M5 3v16h16"/>'),
+  'axes:cross': ic('<path d="M12 3v18M3 12h18"/>'),
   'bend:straight': ic('<path d="M4 18L20 6"/>'),
   'bend:curved': ic('<path d="M4 18C6 8 14 4 20 6"/>'),
 };
@@ -154,23 +195,35 @@ const OPTION_LABELS = {
   'heads:end': 'Head at the end', 'heads:start': 'Head at the start', 'heads:both': 'Heads at both ends',
   'head:fill': 'Filled head', 'head:open': 'Open head', 'head:mid': 'Head in the middle (current, rays)',
   'dash:solid': 'Solid line', 'dash:dash': 'Dashed line', 'dash:dot': 'Dotted line',
-  'bend:straight': 'Straight', 'bend:curved': 'Curved: the line follows the bend you draw',
+  'axes:l': 'Axes as an L (origin bottom left)', 'axes:cross': 'Axes crossing (four quadrants)',
+  'bend:straight': 'Straight', 'bend:curved': 'Curved: draw the line, then click or drag where it should bend',
 };
-export const SHAPE_DEFAULTS = { heads: 'end', head: 'fill', dash: 'solid', bend: 'straight' };
+export const SHAPE_DEFAULTS = { heads: 'end', head: 'fill', dash: 'solid', bend: 'straight', axes: 'l' };
 
 export class ShapeTool {
   constructor(app, def) { Object.assign(this, def); this.app = app; this.cursor = 'crosshair'; this.kinds = SHAPE_KINDS; }
   get st() { return this.app.style[this.id]; }
   options() {
     const st = this.st, kind = st.kind, line = kind === 'line' || kind === 'arrow';
-    const groups = [...(kind === 'arrow' ? ['heads', 'head'] : []), 'dash', ...(line ? ['bend'] : [])];
-    const values = { heads: ['end', 'start', 'both'], head: ['fill', 'open', 'mid'], dash: ['solid', 'dash', 'dot'], bend: ['straight', 'curved'] };
+    const groups = kind === 'axes' ? ['axes'] : [...(kind === 'arrow' ? ['heads', 'head'] : []), 'dash', ...(line ? ['bend'] : [])];
+    const values = { heads: ['end', 'start', 'both'], head: ['fill', 'open', 'mid'], dash: ['solid', 'dash', 'dot'], bend: ['straight', 'curved'], axes: ['l', 'cross'] };
     const actions = groups.flatMap((g) => values[g].map((v) => ({ act: g + ':' + v, label: OPTION_LABELS[g + ':' + v], icon: OPTION_ICONS[g + ':' + v], on: (st[g] || SHAPE_DEFAULTS[g]) === v })));
     return { kinds: this.kinds, colors: this.colors, widths: this.widths, actions };
   }
-  onAction(act) { const [g, v] = act.split(':'); this.st[g] = v; }
+  onAction(act) { const [g, v] = act.split(':'); this.st[g] = v; this.bendId = null; this.app.invalidate('overlay'); }
+  deactivate() { this.bendId = null; }
+  // Curved (Paint style): draw a straight line, then the next click or drag bends it; the line
+  // passes through the pointer. After that, a drag draws a new line.
+  get bendTarget() { const o = this.bendId && this.app.byId(this.bendId); return isLine(o) ? o : null; }
   begin(pt, info) {
-    this.a = pt; this.b = pt; this.shift = info.shift; this.far = null;
+    const t = this.bendTarget;
+    if (t) {
+      this.bending = t; this.app.beginEdit(t.id, ['cx', 'cy']);
+      this.app.editLive(bendThrough(t, pt, 4 / this.app.view.v.zoom));
+      return;
+    }
+    this.bendId = null;
+    this.a = pt; this.b = pt; this.shift = info.shift;
     this.app.setLive((ctx) => { const o = this.obj(); if (o) renderShape(ctx, o, build(o)); });
   }
   obj() {
@@ -188,39 +241,51 @@ export class ShapeTool {
         if ((st.head || 'fill') !== 'fill') o.head = st.head;
       }
       if (st.dash && st.dash !== 'solid') o.dash = st.dash;
-      // curved: the curve passes through the point of the drag farthest from the straight line
-      if (st.bend === 'curved' && this.far && !this.shift) {
-        const len = Math.hypot(x2 - a.x, y2 - a.y) || 1, f = this.far;
-        const d = Math.abs((x2 - a.x) * (a.y - f.y) - (a.x - f.x) * (y2 - a.y)) / len;
-        if (d > 6 / this.app.view.v.zoom) { o.cx = 2 * f.x - (a.x + x2) / 2; o.cy = 2 * f.y - (a.y + y2) / 2; }
-      }
       return o;
     }
     let dw = b.x - a.x, dh = b.y - a.y;
     if (this.shift) { const m = Math.max(Math.abs(dw), Math.abs(dh)); dw = Math.sign(dw || 1) * m; dh = Math.sign(dh || 1) * m; }
     // boxes keep the stroke width in `sw` (w/h are the size)
-    return { type: 'shape', kind, x: Math.min(a.x, a.x + dw), y: Math.min(a.y, a.y + dh), w: Math.abs(dw), h: Math.abs(dh), rot: 0, color: st.color, sw: st.w };
+    const box = { type: 'shape', kind, x: Math.min(a.x, a.x + dw), y: Math.min(a.y, a.y + dh), w: Math.abs(dw), h: Math.abs(dh), rot: 0, color: st.color, sw: st.w };
+    if (kind === 'axes') { if (st.axes === 'cross') box.axes = 'cross'; return box; }
+    if (st.dash && st.dash !== 'solid') box.dash = st.dash;
+    return box;
   }
   add(list) {
     const q = list[list.length - 1];
     if (!q) return;
+    if (this.bending) { this.app.editLive(bendThrough(this.bending, q, 4 / this.app.view.v.zoom)); return; }
     this.b = q; this.shift = !!q.shift;
-    // remember the point of the drag farthest from the line start -> here (for curved lines)
-    const a = this.a, len = Math.hypot(q.x - a.x, q.y - a.y) || 1, dist = (p) => Math.abs((q.x - a.x) * (a.y - p.y) - (a.x - p.x) * (q.y - a.y)) / len;
-    this.trail ||= [];
-    for (const p of list) this.trail.push({ x: p.x, y: p.y });
-    this.far = null; let best = -1;
-    for (const p of this.trail) { const d = dist(p); if (d > best) { best = d; this.far = p; } }
     this.app.invalidate('live');
   }
   end() {
+    if (this.bending) { this.bending = null; this.bendId = null; this.app.endEdit(); this.app.invalidate('overlay'); return; }
     const o = this.obj(), z = this.app.view.v.zoom;
-    this.a = null; this.trail = null; this.app.setLive(null);
+    this.a = null; this.app.setLive(null);
     if (!o) return;
     const size = o.x1 !== undefined ? Math.hypot(o.x2 - o.x1, o.y2 - o.y1) : Math.max(o.w, o.h);
     if (size * z < 4) return;
     o.id = uuid();
     this.app.exec({ op: 'add', page: this.app.page.id, obj: o });
+    if (isLine(o) && this.st.bend === 'curved') {
+      this.bendId = o.id;
+      if (!this.app._bendHinted) { this.app._bendHinted = true; this.app.toast('Now click or drag where the line should bend.', 4000); }
+      this.app.invalidate('overlay');
+    }
   }
-  cancel() { this.a = null; this.trail = null; this.app.setLive(null); }
+  cancel() {
+    if (this.bending) { this.bending = null; this.app.cancelEdit(); return; }
+    this.a = null; this.app.setLive(null);
+  }
+  // while a line waits for its bend: its ends are marked and a dashed guide shows the middle
+  drawOverlay(ctx) {
+    const o = this.bending ? null : this.bendTarget;
+    if (!o) return;
+    const v = this.app.view, p = [v.toScreen(o.x1, o.y1), v.toScreen(o.x2, o.y2)], m = midOf(o), ms = v.toScreen(m[0], m[1]);
+    ctx.save();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1f5bd8'; ctx.lineWidth = 2;
+    for (const q of p) { ctx.beginPath(); ctx.arc(q.sx, q.sy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(ms.sx, ms.sy, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
 }

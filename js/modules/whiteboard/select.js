@@ -1,6 +1,7 @@
 // Select tool: tap to select (Shift adds), drag a box to select several, drag to move,
 // double tap to edit, Delete to remove, colour swatch to recolour.
 import { icons } from '../../core/icons.js';
+import { isLine, midOf, bendThrough } from './shapes.js';
 
 export class SelectTool {
   constructor(app, def) { Object.assign(this, def); this.app = app; this.mode = null; this.cursor = 'default'; }
@@ -36,9 +37,36 @@ export class SelectTool {
     a.selectionActions.find((x) => x.act === act)?.run(a.selectedObjects(), a);
   }
 
+  // One line or arrow selected: handles on its ends (drag to move an end) and in the middle
+  // (drag to bend it; drag back onto the straight line to straighten it).
+  handles() {
+    const objs = this.app.selectedObjects();
+    if (objs.length !== 1 || !isLine(objs[0])) return null;
+    const o = objs[0], m = midOf(o);
+    return { o, list: [{ k: 'p1', x: o.x1, y: o.y1 }, { k: 'p2', x: o.x2, y: o.y2 }, { k: 'bend', x: m[0], y: m[1] }] };
+  }
+  handleAt(pt) {
+    const h = this.handles(), r = 12 / this.app.view.v.zoom;
+    const q = h?.list.find((q) => Math.hypot(q.x - pt.x, q.y - pt.y) <= r);
+    return q ? { o: h.o, k: q.k } : null;
+  }
+  dragHandle(pt) {
+    const a = this.app, { o, k } = this.handle;
+    if (k === 'bend') a.editLive(bendThrough(o, pt, 4 / a.view.v.zoom));
+    else {
+      // keep the same bend while an end moves
+      const m = midOf(o), was = Number.isFinite(o.cx);
+      a.editLive(k === 'p1' ? { x1: pt.x, y1: pt.y } : { x2: pt.x, y2: pt.y });
+      if (was) a.editLive(bendThrough(o, { x: m[0], y: m[1] }, 0));
+    }
+  }
+
   begin(pt, info) {
-    const a = this.app, hit = a.objectAt(pt.x, pt.y, 8 / a.view.v.zoom, 'select');
+    const a = this.app;
     this.start = pt; this.mode = null; this.rect = null;
+    const h = !info.shift && this.handleAt(pt);
+    if (h) { this.mode = 'handle'; this.handle = h; a.beginEdit(h.o.id, ['x1', 'y1', 'x2', 'y2', 'cx', 'cy']); return; }
+    const hit = a.objectAt(pt.x, pt.y, 8 / a.view.v.zoom, 'select');
     if (hit) {
       const now = performance.now();
       if (this.lastTap?.id === hit.id && now - this.lastTap.t < 450) {
@@ -71,6 +99,7 @@ export class SelectTool {
     const a = this.app, q = list[list.length - 1];
     if (!q) return;
     let dx = q.x - this.start.x, dy = q.y - this.start.y;
+    if (this.mode === 'handle') { this.dragHandle(q); return; }
     if (this.mode === 'move') {
       if (this.anchor) {
         const g = a.page.grid || 20;
@@ -92,6 +121,7 @@ export class SelectTool {
   }
 
   end() {
+    if (this.mode === 'handle') this.app.endEdit();
     if (this.mode === 'move') this.app.endMove();
     if (this.mode === 'marquee') this.app.bus.emit('ui');
     this.mode = null; this.rect = null;
@@ -99,12 +129,24 @@ export class SelectTool {
   }
 
   cancel() {
+    if (this.mode === 'handle') this.app.cancelEdit();
     if (this.mode === 'move') { this.app.moveBy(0, 0); this.app.endMove(); }
     this.mode = null; this.rect = null;
     this.app.invalidate('overlay');
   }
 
   drawOverlay(ctx) {
+    const h = this.mode !== 'move' && this.handles();
+    if (h) {
+      const v = this.app.view;
+      ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = '#1f5bd8';
+      for (const q of h.list) {
+        const s = v.toScreen(q.x, q.y);
+        ctx.beginPath(); ctx.arc(s.sx, s.sy, q.k === 'bend' ? 7 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = q.k === 'bend' ? '#1f5bd8' : '#fff'; ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
     if (!this.rect) return;
     const v = this.app.view, a = v.toScreen(this.rect.x0, this.rect.y0), b = v.toScreen(this.rect.x1, this.rect.y1);
     ctx.save();
