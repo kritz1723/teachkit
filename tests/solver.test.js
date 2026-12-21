@@ -42,9 +42,42 @@ test('parallel resistors through junctions; meters read current and voltage', ()
     w('B', '+', 'A', 'a'), w('A', 'b', 'J1', 'j'), w('J1', 'j', 'R1', 'a'), w('J1', 'j', 'R2', 'a'),
     w('R1', 'b', 'J2', 'j'), w('R2', 'b', 'J2', 'j'), w('J2', 'j', 'B', '-'), w('V', 'a', 'J1', 'j'), w('V', 'b', 'J2', 'j')];
   const r = run(objs);
-  near(r.parts.A.I, 9 / (50 + R_INTERNAL + 1e-3), 1e-3);  // ammeter: total current
-  near(r.parts.R1.I, r.parts.A.I / 2, 1e-4);
-  near(r.parts.V.V, 50 * r.parts.A.I, 1e-3);            // voltmeter: across the pair
+  near(r.parts.A.I, 9 / (50 + R_INTERNAL), 1e-9);       // ideal ammeter: exactly the total current
+  near(r.parts.A.V, 0, 1e-9);                           // and no voltage across it
+  near(r.parts.R1.I, r.parts.A.I / 2, 1e-9);
+  near(r.parts.V.V, 50 * r.parts.A.I, 1e-9);            // ideal voltmeter: across the pair
+  near(r.parts.V.I, 0, 1e-12);                          // and takes no current
+});
+
+// divider: 9 V battery, two 10 kΩ resistors in series, voltmeter across the lower one
+const divider = (Rv) => [sym('B', 'battery', { V: 9 }), sym('R1', 'resistor', { R: 10e3 }), sym('R2', 'resistor', { R: 10e3 }), sym('V', 'voltmeter', Rv ? { R: Rv } : {}),
+  w('B', '+', 'R1', 'a'), w('R1', 'b', 'R2', 'a'), w('R2', 'b', 'B', '-'), w('V', 'a', 'R2', 'a'), w('V', 'b', 'R2', 'b')];
+
+test('meters are ideal by default', () => {
+  assert.equal(defaultParams('ammeter').R, 0);
+  assert.equal(defaultParams('voltmeter').R, 0);
+  near(run(divider()).parts.V.V, 4.5, 1e-4); // no loading: half the voltage
+});
+
+test('a voltmeter given an internal resistance loads the circuit', () => {
+  // 10 kΩ meter in parallel with 10 kΩ = 5 kΩ: reads 9 × 5 / 15 = 3 V instead of 4.5 V
+  near(run(divider(10e3)).parts.V.V, 3, 1e-3);
+});
+
+test('an ammeter given an internal resistance drops some voltage', () => {
+  const objs = [sym('B', 'cell', { V: 1.5 }), sym('A', 'ammeter', { R: 5 }), sym('L', 'bulb', { R: 10 }),
+    w('B', '+', 'A', 'a'), w('A', 'b', 'L', 'a'), w('L', 'b', 'B', '-')];
+  const r = run(objs);
+  near(r.parts.A.I, 1.5 / (15 + R_INTERNAL), 1e-6);
+  near(r.parts.A.V, 5 * r.parts.A.I, 1e-6);
+});
+
+test('two ideal ammeters in series read the same current', () => {
+  const objs = [sym('B', 'cell', { V: 1.5 }), sym('A1', 'ammeter'), sym('A2', 'ammeter'), sym('L', 'bulb', { R: 10 }),
+    w('B', '+', 'A1', 'a'), w('A1', 'b', 'A2', 'a'), w('A2', 'b', 'L', 'a'), w('L', 'b', 'B', '-')];
+  const r = run(objs);
+  near(r.parts.A1.I, 1.5 / (10 + R_INTERNAL), 1e-9);
+  near(r.parts.A2.I, r.parts.A1.I, 1e-9);
 });
 
 test('diode conducts forwards only', () => {

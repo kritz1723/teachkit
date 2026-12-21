@@ -44,11 +44,11 @@ export const DEFS = {
     paths: () => [{ d: LEADS(10) + 'M10 -10V10' }, { d: 'M-10 -10L10 0L-10 10Z', fill: true }],
   },
   ammeter: {
-    name: 'Ammeter', prefix: 'A', params: {}, ports: AB, letter: 'A',
+    name: 'Ammeter', prefix: 'A', params: { R: { label: 'Internal resistance', unit: 'Ω', def: 0, ideal: 'Ideal ammeter (no resistance)' } }, ports: AB, letter: 'A',
     paths: () => [{ d: LEADS(14) + C(0, 0, 14) }],
   },
   voltmeter: {
-    name: 'Voltmeter', prefix: 'V', params: {}, ports: AB, letter: 'V',
+    name: 'Voltmeter', prefix: 'V', params: { R: { label: 'Internal resistance', unit: 'Ω', def: 0, ideal: 'Ideal voltmeter (takes no current)' } }, ports: AB, letter: 'V',
     paths: () => [{ d: LEADS(14) + C(0, 0, 14) }],
   },
   ac: {
