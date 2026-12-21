@@ -3,6 +3,7 @@
 Date: 2026-12-21
 
 ## Status
+- **M4 done**: clip a diagram or problem from a book onto the board (Material reader > Clip), name and save marks, open the book from a clip at the exact box. Clip pictures live in the board's `assets`, so boards and saved files carry them.
 - **M3 done**: Material library and reader (`js/modules/material/`). Books import into the browser (IndexedDB `chalklab-books`) or are read in place from a linked PC folder (Chrome/Edge). pdf.js 6.5.438 vendored in `vendor/`. Books are private: `.gitignore` blocks `*.pdf`; test PDFs are generated in the scratchpad, never committed.
 - Simulation arrows: one direction only (fixed key; electron flow is a setting); overlapping wires show net current (`flowSegments`).
 - Google sign-in with boards saved to each user's Drive: plan approved in principle; owner will create the OAuth client ID first.
@@ -47,4 +48,4 @@ Stylus: pen tablet on a PC. Owner will add more devices later, so input behaviou
 9. Google Drive (GIS token model; owner must create an OAuth client ID — write the setup guide in README).
 10. Measuring tools, shape snap, stamps, diagram parts.
 
-Next: M4 (marks and clips), Google sign-in + Drive (once the owner has the OAuth client ID), then R1–R3 (recognition with cost tracking), then step 7 onwards.
+Next: Google sign-in + Drive (once the owner has the OAuth client ID), then R1–R3 (recognition with cost tracking), then step 7 onwards.

@@ -4,20 +4,24 @@
 //   handles id -> FileSystemFileHandle      (books in a linked PC folder: read from the folder)
 //   folders { id, name, handle, added }     (linked folders, Chrome/Edge on a PC)
 //   covers  id -> Blob                      (small picture of page 1)
+//   marks   { id, book, page, rect:[x,y,w,h] in PDF points, title, created }   (v2: named boxes on pages)
 const DB = 'chalklab-books';
 let dbp = null;
 
 function db() {
   if (!dbp) {
     dbp = new Promise((resolve, reject) => {
-      const r = indexedDB.open(DB, 1);
-      r.onupgradeneeded = () => {
+      const r = indexedDB.open(DB, 2);
+      r.onupgradeneeded = (e) => {
         const d = r.result;
-        d.createObjectStore('books', { keyPath: 'id' });
-        d.createObjectStore('files');
-        d.createObjectStore('handles');
-        d.createObjectStore('folders', { keyPath: 'id' });
-        d.createObjectStore('covers');
+        if (e.oldVersion < 1) {
+          d.createObjectStore('books', { keyPath: 'id' });
+          d.createObjectStore('files');
+          d.createObjectStore('handles');
+          d.createObjectStore('folders', { keyPath: 'id' });
+          d.createObjectStore('covers');
+        }
+        if (e.oldVersion < 2) d.createObjectStore('marks', { keyPath: 'id' }).createIndex('book', 'book');
       };
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error);
@@ -54,12 +58,21 @@ export const books = {
     return tx(['books', 'handles'], 'readwrite', (b, h) => { b.put(book); h.put(handle, book.id); });
   },
   async remove(id) {
-    return tx(['books', 'files', 'handles', 'covers'], 'readwrite', (b, f, h, c) => { b.delete(id); f.delete(id); h.delete(id); c.delete(id); });
+    const ms = await marks.of(id);
+    return tx(['books', 'files', 'handles', 'covers', 'marks'], 'readwrite', (b, f, h, c, m) => {
+      b.delete(id); f.delete(id); h.delete(id); c.delete(id); for (const x of ms) m.delete(x.id);
+    });
   },
   file: (id) => tx('files', 'readonly', (s) => req(s.get(id))),
   handle: (id) => tx('handles', 'readonly', (s) => req(s.get(id))),
   cover: (id) => tx('covers', 'readonly', (s) => req(s.get(id))),
   saveCover: (id, blob) => tx('covers', 'readwrite', (s) => { s.put(blob, id); }),
+};
+
+export const marks = {
+  async of(book) { return (await tx('marks', 'readonly', (s) => req(s.index('book').getAll(book)))).sort((a, b) => a.page - b.page || a.rect[1] - b.rect[1]); },
+  put: (m) => tx('marks', 'readwrite', (s) => { s.put(m); }),
+  remove: (id) => tx('marks', 'readwrite', (s) => { s.delete(id); }),
 };
 
 export const folders = {
