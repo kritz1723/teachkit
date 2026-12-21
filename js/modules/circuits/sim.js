@@ -6,7 +6,7 @@ import { extractNetlist } from './netlist.js';
 import { solve, brightness } from './solver.js';
 import { formatValue } from './units.js';
 import { toWorld } from './symbols.js';
-import { wireCurrents } from './wirecurrent.js';
+import { wireCurrents, flowSegments } from './wirecurrent.js';
 
 const SPACING = 26; // px between current arrows
 const FLOW = {
@@ -62,6 +62,9 @@ export class Simulator {
     // AC runs in slow motion so it can be watched (1/50 of real time)
     this.result = solve(this.net, { t: this.hasAC ? this.t / 50 : 0 });
     this.wireI = wireCurrents(objs, this.result.parts);
+    // overlapping wires are one conductor: draw the net current once per stretch
+    this.flowSeg = flowSegments(objs.filter((o) => o.type === 'wire' && app.prep(o)?.pts)
+      .map((o) => ({ id: o.id, pts: app.prep(o).pts, I: this.wireI.get(o.id) || 0 })));
     this.status();
     app.invalidate('objects');
   }
@@ -130,35 +133,35 @@ export class Simulator {
   }
 
   // Moving arrows on a wire show which way current flows (or electrons, if chosen) and how much.
-  decorateWire(ctx, w, c) {
+  // Arrows on one straight line share a phase, so they march on evenly across pieces.
+  decorateWire(ctx, w) {
     if (!this.active) return;
-    const f = FLOW[this.flow], Iw = this.wireI?.get(w.id) || 0, I = Math.abs(Iw);
-    if (I < 1e-4) return;
-    // positive Iw runs from the `from` end, which is the first routed point
-    const dir = (Iw > 0 ? 1 : -1) * f.sign;
-    const pts = c.pts, segs = [];
-    let total = 0;
-    for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); segs.push(l); total += l; }
-    if (total < 1) return;
+    const f = FLOW[this.flow], segs = this.flowSeg?.get(w.id);
+    if (!segs?.length) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const speed = still ? 0 : 25 + 70 * Math.min(1, Math.log10(I / 1e-4) / 3.5); // px per second, faster for more current
-    const off = ((this.t * speed * dir) % SPACING + SPACING) % SPACING;
     ctx.save();
     ctx.strokeStyle = f.color; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (let d = off + SPACING / 2; d < total - 4; d += SPACING) {
-      if (d < 4) continue;
-      let k = 0, s = d;
-      while (k < segs.length - 1 && s > segs[k]) { s -= segs[k]; k++; }
-      if (!segs[k]) continue;
-      const a = pts[k], b = pts[k + 1], t = s / segs[k];
-      const ux = ((b[0] - a[0]) / segs[k]) * dir, uy = ((b[1] - a[1]) / segs[k]) * dir;
-      const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
-      // chevron pointing along the flow
-      ctx.beginPath();
-      ctx.moveTo(x - ux * 5 - uy * 5, y - uy * 5 + ux * 5);
-      ctx.lineTo(x + ux * 2, y + uy * 2);
-      ctx.lineTo(x - ux * 5 + uy * 5, y - uy * 5 - ux * 5);
-      ctx.stroke();
+    for (const g of segs) {
+      const I = Math.abs(g.I);
+      if (I < 1e-4) continue;
+      const len = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]);
+      if (len < 8) continue;
+      const dir = (g.I > 0 ? 1 : -1) * f.sign; // +1: along a -> b
+      const speed = still ? 0 : 25 + 70 * Math.min(1, Math.log10(I / 1e-4) / 3.5); // px per second, faster for more current
+      // distance along the piece from a; for axis pieces measured from the line's origin so phases match
+      const base = g.axis === 'h' ? g.a[0] : g.axis === 'v' ? g.a[1] : 0;
+      const phase = ((this.t * speed * dir + SPACING / 2 - base) % SPACING + SPACING) % SPACING;
+      const ux = ((g.b[0] - g.a[0]) / len) * dir, uy = ((g.b[1] - g.a[1]) / len) * dir;
+      for (let d = phase; d < len - 3; d += SPACING) {
+        if (d < 3) continue;
+        const x = g.a[0] + ((g.b[0] - g.a[0]) * d) / len, y = g.a[1] + ((g.b[1] - g.a[1]) * d) / len;
+        // chevron pointing along the flow
+        ctx.beginPath();
+        ctx.moveTo(x - ux * 5 - uy * 5, y - uy * 5 + ux * 5);
+        ctx.lineTo(x + ux * 2, y + uy * 2);
+        ctx.lineTo(x - ux * 5 + uy * 5, y - uy * 5 - ux * 5);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }

@@ -45,3 +45,53 @@ export function wireCurrents(objects, parts) {
   }
   return out;
 }
+
+// Net current along each piece of conductor, for drawing arrows. Pure.
+// Wires can overlap: an L-route that overshoots and the next wire coming back along the same line
+// are one piece of metal there, so their currents add (out and back cancel). Each straight
+// horizontal or vertical stretch is split where any overlapping wire starts or ends, the signed
+// currents on each piece are summed, and the piece is given to the first wire that covers it, so
+// it is drawn once. Input: [{ id, pts: [[x,y],...], I }] with I > 0 flowing along pts.
+// Returns Map wireId -> [{ a: [x,y], b: [x,y], I, axis }], I > 0 flowing from a to b; axis is
+// 'h' or 'v' (a is then the lower x or y) or null for a slanted segment.
+export function flowSegments(wires) {
+  const out = new Map(wires.map((w) => [w.id, []]));
+  const lines = new Map();
+  const r = (v) => Math.round(v * 2) / 2;
+  for (const w of wires) {
+    if (!w.I) continue;
+    for (let i = 0; i < w.pts.length - 1; i++) {
+      const [x1, y1] = w.pts[i], [x2, y2] = w.pts[i + 1];
+      let axis = null;
+      if (Math.abs(y1 - y2) < 0.5 && Math.abs(x1 - x2) >= 0.5) axis = 'h';
+      else if (Math.abs(x1 - x2) < 0.5 && Math.abs(y1 - y2) >= 0.5) axis = 'v';
+      if (!axis) {
+        if (Math.hypot(x2 - x1, y2 - y1) >= 0.5) out.get(w.id).push({ a: [x1, y1], b: [x2, y2], I: w.I, axis: null });
+        continue;
+      }
+      const at = axis === 'h' ? r(y1) : r(x1), p = axis === 'h' ? x1 : y1, q = axis === 'h' ? x2 : y2;
+      const k = axis + ':' + at;
+      if (!lines.has(k)) lines.set(k, { axis, at, segs: [] });
+      lines.get(k).segs.push({ lo: Math.min(p, q), hi: Math.max(p, q), s: q > p ? w.I : -w.I, id: w.id });
+    }
+  }
+  for (const { axis, at, segs } of lines.values()) {
+    const cuts = [...new Set(segs.flatMap((s) => [s.lo, s.hi]))].sort((m, n) => m - n);
+    let run = null;
+    const flush = () => { if (run) out.get(run.id).push(run.seg); run = null; };
+    for (let i = 0; i < cuts.length - 1; i++) {
+      const lo = cuts[i], hi = cuts[i + 1], mid = (lo + hi) / 2;
+      const on = segs.filter((s) => s.lo < mid && s.hi > mid);
+      if (!on.length) { flush(); continue; }
+      const I = on.reduce((t, s) => t + s.s, 0), id = on[0].id;
+      if (run && run.id === id && Math.abs(run.seg.I - I) < 1e-12) {
+        run.seg.b = axis === 'h' ? [hi, at] : [at, hi];
+        continue;
+      }
+      flush();
+      run = { id, seg: { a: axis === 'h' ? [lo, at] : [at, lo], b: axis === 'h' ? [hi, at] : [at, hi], I, axis } };
+    }
+    flush();
+  }
+  return out;
+}
