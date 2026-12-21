@@ -71,6 +71,7 @@ export const books = {
 
 export const marks = {
   async of(book) { return (await tx('marks', 'readonly', (s) => req(s.index('book').getAll(book)))).sort((a, b) => a.page - b.page || a.rect[1] - b.rect[1]); },
+  async all() { return (await tx('marks', 'readonly', (s) => req(s.getAll()))).sort((a, b) => a.page - b.page || a.rect[1] - b.rect[1]); },
   put: (m) => tx('marks', 'readwrite', (s) => { s.put(m); }),
   remove: (id) => tx('marks', 'readwrite', (s) => { s.delete(id); }),
 };

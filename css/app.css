@@ -353,3 +353,49 @@ output { color: var(--muted); }
 .fb-row .act { padding: 0 18px; font: inherit; font-weight: 500; }
 .fb-status { margin: 0; font-size: 14px; min-height: 1em; }
 @media (max-width: 520px) { #tabs .fbtab span, #tabs .upd span { display: none; } }
+
+/* Classes and lessons (Home) */
+.cls-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.cls-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--ui); font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+.cls-chip small { color: var(--muted); font-size: 12px; }
+.cls-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.cls-chip.on small { color: rgba(255,255,255,.85); }
+.cls-chip.add { border-style: dashed; color: var(--accent); }
+.cls-chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.cls-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.cls-bar .grow { flex: 1; }
+.cls-bar .act { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 500; }
+.cls-bar .act svg, .card-act svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.card-foot { display: flex; gap: 6px; align-items: center; padding: 0 10px 10px; }
+.card-foot select { flex: 1; min-width: 0; height: 30px; font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); padding: 0 6px; }
+.card-act { width: 30px; height: 30px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.card-act:hover { color: var(--accent); }
+
+/* From a book (board) and Lesson from marks */
+.bk { width: min(640px, 100%); }
+.bk label.row { display: flex; align-items: center; gap: 10px; }
+.bk label.row > span { flex: none; min-width: 52px; color: var(--muted); font-size: 14px; }
+.bk select, .bk input[type=number], .bk input[type=text] { font: inherit; font-size: 15px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: #fff; min-width: 0; }
+.bk label.row select, .bk label.row input[type=text] { flex: 1; }
+.bk-seg { display: flex; gap: 4px; background: var(--paper); padding: 4px; border-radius: 10px; }
+.bk-seg button { flex: 1; height: 34px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+.bk-seg button.on { background: #fff; box-shadow: var(--shadow); font-weight: 600; color: var(--accent); }
+.bk-body { display: grid; gap: 10px; min-height: 120px; }
+.bk-page { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.bk-page .bk-prev { width: 200px; min-height: 120px; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; overflow: hidden; }
+.bk-page .bk-prev canvas { width: 100%; height: auto; display: block; }
+.bk-page .bk-ctl { display: grid; gap: 8px; flex: 1; min-width: 200px; align-content: start; }
+.bk-page .bk-num { display: flex; gap: 8px; align-items: center; }
+.bk-page .bk-num input { width: 90px; }
+.bk .act { padding: 0 14px; font: inherit; font-size: 14px; font-weight: 500; }
+.bk-list { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.bk-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.bk-item:last-child { border-bottom: 0; }
+.bk-item:hover { background: var(--hover); }
+.bk-item.on { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.bk-item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-item em { color: var(--muted); font-style: normal; font-size: 12px; flex: none; }
+.bk-item.d1 { padding-left: 24px; } .bk-item.d2 { padding-left: 38px; } .bk-item.d3 { padding-left: 52px; }
+.bk-group { padding: 8px 10px 4px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: var(--paper); }
+.bk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }

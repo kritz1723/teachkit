@@ -7,6 +7,8 @@ import { uuid } from '../../core/scene.js';
 import { clipType, scaleClips, assetId } from './clip.js';
 import { Library } from './library.js';
 import { Reader } from './reader.js';
+import { InsertDialog } from './insert.js';
+import { PrepDialog } from './prep.js';
 
 class Material {
   constructor(el, shell) {
@@ -17,14 +19,17 @@ class Material {
     el.append(this.libEl, this.rdEl);
     this.library = new Library(this.libEl, this);
     this.reader = new Reader(this.rdEl, this);
+    this.insert = new InsertDialog(this);
+    this.prep = new PrepDialog(this);
     addEventListener('keydown', (e) => { if (!el.hidden && !this.rdEl.hidden) this.reader.key(e); });
   }
 
   show() { if (this.rdEl.hidden) this.library.render(); }
 
-  async openBook(id, page, rect) {
+  async openBook(id, page, rect, clip) {
     this.libEl.hidden = true; this.rdEl.hidden = false; this.el.classList.add('reading');
-    if (!(await this.reader.open(id, page, rect))) this.showLibrary();
+    if (!(await this.reader.open(id, page, rect))) { this.showLibrary(); return; }
+    if (clip) this.reader.setClipping(true);
   }
 
   // Put a picture from a book on the current board page, in the middle of the view, selected.
@@ -58,6 +63,9 @@ export default {
   id: 'material',
   install(app) {
     app.registerType('clip', clipType);
+    // book button on the board: a page, a section or marks straight onto the board
+    app.topActions.push({ act: 'book', icon: icons.book, label: 'From a book: put a page, section or mark on the board', run: () => mat?.insert.open() });
+    app.prepLesson = (opts) => mat?.prep.open(opts);
     app.selectionActions.push(
       { act: 'clip-open', label: 'Open the book at this page', icon: icons.book, when: (o) => o.length === 1 && o[0].type === 'clip' && !!o[0].src?.book,
         run: (o) => app.shell.open({ module: 'material', book: o[0].src.book, page: o[0].src.page, rect: o[0].src.rect }) },
@@ -74,7 +82,7 @@ export default {
   links: {
     open(ref, shell) {
       shell.show('material');
-      if (ref.book) mat.openBook(ref.book, ref.page, ref.rect);
+      if (ref.book) mat.openBook(ref.book, ref.page, ref.rect, ref.clip);
     },
   },
 };

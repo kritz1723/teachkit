@@ -13,7 +13,7 @@ export function newPage(bg = 'grid') {
 export function newNote() {
   const now = Date.now();
   return {
-    v: FORMAT_VERSION, id: uuid(), title: 'Untitled board', subject: '', tags: [],
+    v: FORMAT_VERSION, id: uuid(), title: 'Untitled board', subject: '', class: '', tags: [],
     created: now, updated: now, modules: ['whiteboard'], assets: {}, pages: [newPage()],
   };
 }

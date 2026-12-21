@@ -53,6 +53,6 @@ export class Storage {
   async listNotes() {
     if (!this.ok) return [];
     const all = await req(this.tx('notes').getAll());
-    return all.map((n) => ({ id: n.id, title: n.title, updated: n.updated, pages: n.pages?.length || 0 })).sort((a, b) => b.updated - a.updated);
+    return all.map((n) => ({ id: n.id, title: n.title, updated: n.updated, created: n.created || n.updated, cls: n.class || '', pages: n.pages?.length || 0 })).sort((a, b) => b.updated - a.updated);
   }
 }

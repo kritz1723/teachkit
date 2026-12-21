@@ -40,6 +40,7 @@ export class App {
     this.keys = new Map();      // plain key -> handler(e) registered by modules
     this.templates = [];        // { id, title, hint?, tool?, build() -> objects } ready-made boards, from modules
     this.extraSettings = [];    // { key, label, options:[[value,label]], onChange, kit? } added to the Settings panel by modules
+    this.topActions = [];       // { act, icon, label, run(app) } extra buttons in the board's top bar, from modules
     this.kits = [];             // { id, label, about } subject kits; tools, samples and settings with kit:<id> show only while it is on
     this.interceptTap = null;   // (worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
@@ -351,11 +352,51 @@ export class App {
     this.bus.emit('boards');
     return true;
   }
-  async newBoard() {
+  async newBoard(opts = {}) {
     await this.saveNow({ thumb: true });
-    this.setNote(newNote());
+    const n = newNote();
+    if (opts.cls) n.class = opts.cls;
+    if (opts.title) n.title = opts.title;
+    this.setNote(n);
     await this.saveNow();
-    this.toast('New board. Your previous board is still saved in this browser.');
+    this.toast(opts.cls ? `New lesson in ${opts.cls}.` : 'New board. Your previous board is still saved in this browser.');
+  }
+  // Open a board built elsewhere (e.g. a lesson made from marks), one fitted view per page.
+  async openNewNote(note) {
+    await this.saveNow({ thumb: true });
+    this.setNote(note);
+    for (let i = 0; i < note.pages.length; i++) { this.goToPage(i); this.fitToContent(); }
+    this.goToPage(0);
+    await this.saveNow();
+  }
+  // ---- classes: a board can belong to a class (note.class); Home groups lessons by class ----
+  setBoardClass(cls) {
+    this.note.class = cls || ''; this.note.updated = Date.now();
+    this.scheduleSave(200); this.bus.emit('boards');
+  }
+  // Change a saved board without opening it (move to a class, rename a class).
+  async patchBoard(id, patch) {
+    if (id === this.note.id) { Object.assign(this.note, patch); await this.saveNow(); this.bus.emit('boards'); return; }
+    const n = await this.storage.loadNote(id);
+    if (!n) return;
+    await this.storage.saveNote({ ...n, ...patch });
+    await this.storage.setLastNoteId(this.note.id); // saving another board must not change which opens next
+    this.bus.emit('boards');
+  }
+  // A copy of a saved board (e.g. last year's lesson for this year's class). Not opened.
+  async duplicateBoard(id, cls) {
+    if (id === this.note.id) await this.saveNow();
+    const n = await this.storage.loadNote(id);
+    if (!n) return null;
+    const now = Date.now(), copy = { ...structuredClone(n), id: newNote().id, title: n.title + ' (copy)', created: now, updated: now };
+    if (cls !== undefined) copy.class = cls;
+    delete copy.driveFileId; delete copy.driveModified;
+    await this.storage.saveNote(copy);
+    if (id !== this.note.id) await this.storage.setLastNoteId(this.note.id);
+    const thumb = await this.storage.loadThumb(id).catch(() => null);
+    if (thumb) await this.storage.saveThumb(copy.id, thumb);
+    this.bus.emit('boards');
+    return copy;
   }
   // Open another board saved in this browser.
   async openBoard(id) {
