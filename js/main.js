@@ -9,6 +9,7 @@ import { Updater } from './shell/update.js';
 import whiteboard from './modules/whiteboard/index.js';
 import graphs from './modules/graphs/index.js';
 import sims from './modules/sims/index.js';
+import maths from './modules/maths/index.js';
 import chemistry from './modules/chemistry/index.js';
 import circuits from './modules/circuits/index.js';
 import diagrams from './modules/diagrams/index.js';
@@ -28,6 +29,7 @@ const shell = new Shell(app.root, app)
   .use(diagrams)     // physics and maths diagram parts (Insert panel)
   .use(graphs)       // graphs of equations, with sliders
   .use(sims)         // simulations: projectile, rays, pendulum, spring, waves
+  .use(maths)        // triangles, constructions, circle theorems, charts, chance
   .use(chemistry)    // periodic table, balancing, molar mass
   .use(classroom)    // covers to reveal, timer, name picker, teams (Insert panel)
   .use(lessons)      // question bank, exit quiz, lesson plans

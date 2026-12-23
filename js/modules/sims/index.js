@@ -1,7 +1,7 @@
 // Simulations on the board. 'sim' type { x, y, w, h, kind, params }. Time and play or pause are never
 // saved: a board opens with every simulation at its start.
 //   SIMS[kind] = { kit, label, H, params, rows | controls(p), draw(ctx, p, t, live, rt), still?, end?(p), rate?(p),
-//                  grips?(p, t) -> [[name, x, y]], drag?(p, name, x, y) -> params, step?(rt, p, dt), taps? }
+//                  grips?(p, t) -> [[name, x, y]], drag?(p, name, x, y) -> params, step?(rt, p, dt), act?(rt, p, name) -> nothing or params to change }
 import { scaleBox, inBox } from '../../core/xform.js';
 import { FONT } from '../../core/editor.js';
 import { PHYSICS } from './motion.js';
@@ -113,7 +113,7 @@ export const simType = {
   action(o, act, app) {
     if (act === 'play') app.sims.play(o, !app.sims.rt(o).on);
     if (act === 'reset') app.sims.reset(o);
-    if (act.startsWith('do:')) { SIMS[o.kind].act(app.sims.rt(o), paramsOf(o), act.slice(3)); app.invalidate('objects'); }
+    if (act.startsWith('do:')) { const more = SIMS[o.kind].act(app.sims.rt(o), paramsOf(o), act.slice(3)); if (more && typeof more === 'object') app.updateObjects([{ id: o.id, patch: { params: { ...paramsOf(o), ...more } } }]); app.invalidate('objects'); }
     if (act.startsWith('set:')) { // "set:g=9.8" or "set:A2=A" (another control's value)
       const p = paramsOf(o), n = { ...p };
       for (const q of act.slice(4).split(',')) { const [k, v] = q.split('='); n[k] = v in p ? p[v] : typeof p[k] === 'boolean' ? v === '1' : +v; }
