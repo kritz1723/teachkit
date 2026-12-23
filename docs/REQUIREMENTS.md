@@ -56,10 +56,11 @@ colour and width, undo and redo, clear, save as image.
 - Installable on Windows from the website (Chrome/Edge), with its own window, Start menu entry, offline use and automatic updates.
 - A Windows installer file (.msi/.exe, unsigned unless a certificate is bought) is optional, later.
 
-## Hand-drawn recognition (planned, after Material)
+## Hand-drawn recognition (built)
 - Convert a selected hand-drawn circuit into parts and wires, with a preview to correct before accepting (one undo step).
 - Uses the teacher's own Claude API key stored on the device. The app shows cost per conversion and monthly totals,
-  supports a monthly budget, and compares models on a test set before a default is chosen.
+  supports a monthly budget, and compares models: all three can read the same drawing, and the app counts how often each was right.
+- Accuracy on real drawings has not been measured yet; it needs the owner's key.
 
 ## Later modules (designed for, not built in v1)
 - Circuit simulator: solves voltages and currents live, animated current, sliders for R and V.

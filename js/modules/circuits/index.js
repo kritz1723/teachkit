@@ -10,6 +10,7 @@ import { extractNetlist } from './netlist.js';
 import { Simulator } from './sim.js';
 import { setResistorStyle } from './symbols.js';
 import { SAMPLES } from './samples.js';
+import { openReader } from './recognise.js';
 
 const INK = '#1d1d1f';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -328,6 +329,11 @@ export default {
       button: (a) => (a.sim.active ? { act: 'simulate', label: 'Stop simulation', icon: icons.stop, text: 'Stop', on: true } : { act: 'simulate', label: 'Simulate this circuit', icon: icons.play, text: 'Simulate' }),
       run: (a) => (a.sim.active ? a.sim.stop() : a.sim.start()),
     });
+    const READ = '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h3l1-3 2 6 1-3h3"/>', drawn = (o) => o.some((x) => ['stroke', 'image', 'clip'].includes(x.type));
+    const READ_ICON = icons.check.replace(/>.*<\/svg>/s, '>' + READ + '</svg>');
+    addCircuitAction({ act: 'read', button: () => ({ act: 'read', label: 'Turn a drawn circuit into parts and wires', icon: READ_ICON, text: 'Read drawing' }), run: openReader });
+    app.inserts.push({ kit: 'circuits', id: 'read-circuit', group: 'Circuits', label: 'Read drawing', icon: READ_ICON, run: openReader });
+    app.selectionActions.push({ act: 'read-circuit', label: 'Read as a circuit', icon: READ_ICON, when: (o) => app.kitOn('circuits') && drawn(o), run: () => openReader(app) });
     app.interceptTap = (pt) => app.sim.onTap(pt);
     app.bus.on('escape', () => app.sim.stop());
     app.bus.on('view', () => { if (app.sim.active && app._simPage !== app.page) app.sim.stop(); app._simPage = app.page; });

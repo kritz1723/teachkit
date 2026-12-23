@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Read a drawn circuit** (circuit tools, Insert, or select a drawing): Claude turns a hand-drawn or photographed circuit into real parts and wires, using your own API key. The result is shown next to the drawing with every part, value and join open to correction; accepting it is one undo step. Parts can also be listed by hand, with no key and no cost.
+- **Cost control for reading**: the price before each reading, this month's total, a monthly limit ($2 to start), and a choice of three models. "Compare all" reads with each; the app then keeps count of how often each model was right first time, judged by what you accepted. The key stays in the browser and is sent only to Claude.
+
 - **Ruler, protractor and compass** (Insert > Measure): move, turn, put away. Ink beside a ruler edge runs straight; the compass draws arcs and circles. They are helpers, never saved or printed.
 - **Clean shapes**: hold the pen still at the end of a rough line, circle or box and it becomes a clean one (Settings: when I hold still, always, never).
 - **Stamps**: tick, cross, star, question, numbers that count up, and more.
