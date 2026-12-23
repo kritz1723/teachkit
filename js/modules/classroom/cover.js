@@ -28,7 +28,7 @@ export class Covers {
     app.bus.on('note', () => { this.open.clear(); this.refresh(); });
     app.bus.on('ui', () => this.refresh());
     app.taps.push((pt) => this.tap(pt));
-    app.keys.set('.', () => { if (!this.list().length) return false; this.next(); });
+    app.keys.set('.', () => { const l = this.list(); if (!l.some((o) => !this.open.has(o.id)) && app.reveals.some((f) => f())) return; if (!l.length) return false; this.next(); });
   }
   list() { return this.app.page.objects.filter((o) => o.type === 'cover'); }
   // open for drawing: exports can ask for all open or all closed

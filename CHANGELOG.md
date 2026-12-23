@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: biology kit
+- Labelled **animal cell**, **plant cell**, **heart**, **flower** and **plant**. Tap a label to read what the part does.
+- Labels can be shown, hidden until you tap them, printed as numbers with blank lines, or left out. The full stop key shows the next one.
+- **Punnett square** for one or two genes, with chances and ratios worked out. The offspring can be hidden until you tap.
+- Biology can be switched off in Settings, like the other kits.
+
 ### Added: more maths tools
 - **Triangle** with corners you drag: angles and sides, medians, heights, and the outer and inner circles.
 - **Compass construction** in steps: perpendicular bisector, bisecting an angle, perpendicular from a point, 60°, parallel line.

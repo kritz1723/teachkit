@@ -1,7 +1,8 @@
 // Simulations on the board. 'sim' type { x, y, w, h, kind, params }. Time and play or pause are never
 // saved: a board opens with every simulation at its start.
 //   SIMS[kind] = { kit, label, H, params, rows | controls(p), draw(ctx, p, t, live, rt), still?, end?(p), rate?(p),
-//                  grips?(p, t) -> [[name, x, y]], drag?(p, name, x, y) -> params, step?(rt, p, dt), act?(rt, p, name) -> nothing or params to change }
+//                  grips?(p, t) -> [[name, x, y]], drag?(p, name, x, y) -> params, step?(rt, p, dt), act?(rt, p, name) -> nothing or params to change,
+//                  tap?(p, x, y, rt) -> handled, next?(p, rt) -> showed one more hidden thing (full stop key) }
 import { scaleBox, inBox } from '../../core/xform.js';
 import { FONT } from '../../core/editor.js';
 import { PHYSICS } from './motion.js';
@@ -17,6 +18,7 @@ export class Sims {
     this.app = app; this.state = new Map(); this.cursor = 'grabbing';
     app.taps.push((pt) => this.tap(pt));
     app.grabs.push((pt) => this.take(pt));
+    app.reveals.push(() => { const sel = app.selectedObjects(), l = sel.some((o) => o.type === 'sim') ? sel : app.page.objects, o = l.find((q) => q.type === 'sim' && SIMS[q.kind]?.next?.(paramsOf(q), this.rt(q))); if (o) app.invalidate('objects'); return !!o; });
     app.bus.on('note', () => { this.state.clear(); });
     app.bus.on('ui', () => this.wake());
     app.bus.on('escape', () => { for (const r of this.state.values()) r.on = false; app.invalidate('objects'); });
@@ -34,8 +36,11 @@ export class Sims {
   reset(o) { this.state.set(o.id, { t: 0, on: false }); this.app.invalidate('objects'); this.app.bus.emit('ui'); }
   tap(pt) {
     const o = !this.busy() && this.at(pt), s = o && SIMS[o.kind];
-    if (!s || s.still) return false;
-    const [x, y, k] = this.local(o, pt), r = Math.max(BR + 3, (18 / this.app.view.v.zoom) * k); // at least finger size
+    if (!s) return false;
+    const [x, y, k] = this.local(o, pt);
+    if (s.tap?.(paramsOf(o), x, y, this.rt(o))) { this.app.invalidate('objects'); this.app.bus.emit('ui'); return true; }
+    if (s.still) return false;
+    const r = Math.max(BR + 3, (18 / this.app.view.v.zoom) * k); // at least finger size
     const b = BTN.find(([, bx]) => Math.abs(x - bx) <= Math.min(20, r) && Math.abs(y - btnY(s)) <= r);
     if (!b) return false;
     if (b[0] === 'play') this.play(o, !this.rt(o).on); else this.reset(o);
@@ -85,7 +90,7 @@ export const simType = {
     const H = s?.H || 300;
     ctx.beginPath(); ctx.roundRect(0, 0, W, H, 10); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#b9c0ca'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.clip();
     if (!s) { ctx.fillStyle = '#5b626c'; ctx.font = `15px ${FONT}`; ctx.fillText('This simulation needs a newer ChalkLab. Press Update.', 20, 40); ctx.restore(); return; }
-    const r = app.sims.rt(o);
+    const r = app.sims.rt(o); r.cover = app.covers?.mode;
     s.draw(ctx, paramsOf(o), r.t, !app.printing, r);
     if (!s.still && !app.printing) for (const [k, x] of BTN) {
       const y = btnY(s); ctx.beginPath(); ctx.arc(x, y, BR, 0, Math.PI * 2); ctx.fillStyle = k === 'play' ? '#1f5bd8' : '#eef1f5'; ctx.fill();
