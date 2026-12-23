@@ -75,6 +75,7 @@ export class App {
     this.bus.on('view', () => this.scheduleSave(2000));
   }
 
+  hasControls(o) { return !!this.types.get(o.type)?.controls?.(o, this); }
   interceptTap(pt) { return this.taps.some((f) => f(pt)); }
   grab(pt) { for (const f of this.grabs) { const t = f(pt); if (t) return t; } return null; }
 
@@ -277,7 +278,7 @@ export class App {
   place(obj) {
     const v = this.view.visible(), o = { id: uuid(), ...obj };
     const b = this.types.get(o.type).prepare({ ...o }, this).bounds;
-    const mid = this.types.get(o.type).controls && innerWidth <= 900 ? 0.33 : 0.5; // small screens: above its controls
+    const mid = this.hasControls(o) && innerWidth <= 900 ? 0.33 : 0.5; // small screens: above its controls
     const off = 14 * (this._placed = ((this._placed || 0) + 1) % 6); // several in a row do not hide each other
     Object.assign(o, this.types.get(o.type).translate(o, Math.round((v.x0 + v.x1) / 2 - (b.x0 + b.x1) / 2) + off, Math.round(v.y0 + (v.y1 - v.y0) * mid - (b.y0 + b.y1) / 2) + off));
     this.exec({ op: 'add', page: this.page.id, obj: o });
@@ -685,7 +686,7 @@ export class App {
       const b = this.prep(o)?.bounds;
       if (!b) continue;
       const a = this.view.toScreen(b.x0, b.y0), z = this.view.toScreen(b.x1, b.y1);
-      boxes.push({ x: a.sx - 5, y: a.sy - 5, w: z.sx - a.sx + 10, h: z.sy - a.sy + 10, clear: !!this.types.get(o.type).controls }); // graphs and simulations stay easy to see
+      boxes.push({ x: a.sx - 5, y: a.sy - 5, w: z.sx - a.sx + 10, h: z.sy - a.sy + 10, clear: this.hasControls(o) }); // graphs and simulations stay easy to see
     }
     if (!boxes.length) return;
     ctx.save();
