@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: more maths tools
+- **Triangle** with corners you drag: angles and sides, medians, heights, and the outer and inner circles.
+- **Compass construction** in steps: perpendicular bisector, bisecting an angle, perpendicular from a point, 60°, parallel line.
+- **Circle theorems**: five theorems, with points you drag round the circle.
+- **Chart of your data**: type the data for a bar, pie, line, dot plot, histogram, box plot or scatter graph, with averages and best fit worked out.
+- **Chance experiment**: coins, dice and a spinner, 1 to 1,000 times, against what is expected.
+
 ### Added: more physics simulations
 - **Collision** of two trolleys: masses, velocities, bounciness, with momentum and energy before and after.
 - **Circular motion**: force to the centre, period, and a "Cut the string" button.
