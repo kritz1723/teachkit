@@ -4,6 +4,8 @@
 import { boxBounds, drawTurned, scaleBox, rotateBox, toLocal, toWorld, inBox } from '../../core/xform.js';
 import { editText, FONT } from '../../core/editor.js';
 
+import { GLASSWARE, fillLiquid, LIQUIDS } from './glassware.js';
+
 const TAU = Math.PI * 2;
 // draw(p, w, h, o): p = path for lines; return { fill: Path2D } for solid bits, dash: Path2D for dashed ones
 const line = (p, ...q) => { p.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) p.lineTo(q[i], q[i + 1]); };
@@ -33,6 +35,8 @@ export const PARTS = {
   prism: { kit: 'physics', label: 'Prism', size: [170, 147], text: '', draw(p, w, h) { line(p, w / 2, 0, w, h, 0, h); p.closePath(); } },
   ray: { kit: 'physics', label: 'Light ray', size: [200, 20], text: '', at: 'top', color: '#f08c00', draw(p, w, h) { line(p, 0, h / 2, w, h / 2); return { fill: head(w * 0.55, h / 2, 0, 14) }; } },
   opaxis: { kit: 'physics', label: 'Principal axis (F, 2F)', size: [480, 24], text: '', draw(p, w, h) { for (const t of [0.1, 0.3, 0.7, 0.9]) line(p, w * t, h / 2 - 5, w * t, h / 2 + 5); return { dash: axis(w, h / 2), texts: [['2F', 0.1], ['F', 0.3], ['F', 0.7], ['2F', 0.9]].map(([t, x]) => [t, w * x, h / 2 + 18]) }; } },
+
+  ...GLASSWARE,
 
   numline: { kit: 'maths', label: 'Number line', size: [560, 24], text: '', params: { from: -5, to: 5, step: 1 },
     draw(p, w, h, o) {
@@ -78,6 +82,7 @@ export const partType = {
     ctx.strokeStyle = ctx.fillStyle = o.color; ctx.lineWidth = o.lw || 2.5; ctx.lineCap = ctx.lineJoin = 'round';
     drawTurned(ctx, o, () => {
       ctx.save(); ctx.translate(o.x, o.y);
+      fillLiquid(ctx, o, c);
       ctx.stroke(c.path);
       if (c.fill) ctx.fill(c.fill);
       if (c.dash) { ctx.lineWidth = Math.max(1.2, (o.lw || 2.5) * 0.7); ctx.setLineDash([7, 6]); ctx.stroke(c.dash); }
@@ -106,6 +111,12 @@ export const partType = {
     const [x, y] = toWorld(o, ...labelAt(o));
     editText(app, { x: x - 10, y: y - LS * 0.65, text: o.label || '', size: LS, color: o.color, onCommit: (t) => { t = t.trim().slice(0, 60); if (app.byId(o.id) && t !== (o.label || '')) app.updateObjects([{ id: o.id, patch: { label: t } }]); } });
   },
+  // glassware: how full, and with what
+  controls(o) {
+    const p = o.params;
+    return p?.level === undefined ? null : { title: PARTS[o.kind].label, rows: [{ type: 'range', k: 'level', label: 'How full', value: Math.round(p.level * 100), min: 0, max: 100, step: 1, unit: '%' }, { type: 'select', k: 'col', label: 'Liquid', value: p.col, options: LIQUIDS }] };
+  },
+  control: (o, k, v) => ({ params: { ...o.params, [k]: k === 'level' ? Math.min(1, Math.max(0, v / 100)) : v } }),
   migrate: (o) => (PARTS[o.kind]?.params ? { ...o, params: { ...PARTS[o.kind].params, ...(o.params || {}) } } : o),
 };
 
@@ -138,9 +149,10 @@ function thumb(kind) {
   const long = kind === 'numline' || kind === 'opaxis', o = { x: (W - w) / 2, y: (H - h) / 2, w, h, kind, color: d.color || '#1d1d1f', lw: 1.6, params: long ? { from: 0, to: 4, step: 1 } : d.params };
   if (long) { o.x = 3; o.w = W - 6; o.h = 12; o.y = (H - 12) / 2; }
   ctx.scale(S, S);
+  if (d.kit === 'chemistry') { ctx.translate(o.x, o.y); ctx.scale(k, k); Object.assign(o, { x: 0, y: 0, w: d.size[0], h: d.size[1], lw: 1.4 / k }); } // drawn full size, then shrunk
   const p = new Path2D(), m = d.draw(p, o.w, o.h, o) || {};
   ctx.translate(o.x, o.y); ctx.strokeStyle = ctx.fillStyle = o.color; ctx.lineWidth = o.lw; ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.stroke(p); if (m.fill) ctx.fill(m.fill); if (m.dash) { ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke(m.dash); }
+  fillLiquid(ctx, o, m); ctx.stroke(p); if (m.fill) ctx.fill(m.fill); if (m.dash) { ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke(m.dash); }
   return `<img src="${cv.toDataURL()}" width="${W}" height="${H}" alt="">`;
 }
 
@@ -150,7 +162,8 @@ export default {
     app.registerType('part', partType);
     app.registerKit({ id: 'physics', label: 'Physics', about: 'Diagram parts and simulations: forces, lenses, projectile, pendulum, waves' });
     app.registerKit({ id: 'maths', label: 'Maths', about: 'Graphs of equations, number line, triangles, angles, solids' });
-    const groups = { physics: 'Physics diagrams', maths: 'Maths diagrams' };
+    app.registerKit({ id: 'chemistry', label: 'Chemistry', about: 'Periodic table, balancing, molar mass, lab equipment, molecules, simulations' });
+    const groups = { chemistry: 'Lab equipment', physics: 'Physics diagrams', maths: 'Maths diagrams' };
     for (const [kind, d] of Object.entries(PARTS)) {
       let pic;
       app.inserts.push({

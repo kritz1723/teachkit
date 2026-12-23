@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: chemistry kit, everyday tools
+- **Periodic table**: all 118 elements with mass, group, state and electron arrangement; highlight a family; put an element's tile on the board.
+- **Balance an equation**: type `C3H8 + O2 -> CO2 + H2O`, charges and states included. It can go on the board unbalanced with the answer under a cover. If it cannot be balanced it says why.
+- **Molar mass**, worked out line by line.
+- **Lab equipment**: 18 pieces, from beaker to delivery tube; choose how full and which liquid.
+- The kit can be switched off in Settings, like Circuits.
+
 ### Added: physics simulations
 - **Insert > Physics simulations**: projectile, lens and mirror rays, pendulum, mass on a spring, waves (one, or two adding together, standing waves). Each sits on the board with play, pause and reset, and sliders when it is selected.
 - Drag the launch arrow, the object in front of a lens, the pendulum or the mass directly, with any tool. Play works while the pen is chosen.

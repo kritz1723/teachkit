@@ -1,5 +1,5 @@
 // Controls for the one thing that is selected (a graph, a simulation, an atom...). A type opts in with
-//   controls(o, app) -> { title, rows: [...] }   rows: { type, k, label, ... }
+//   controls(o, app) -> null or { title, rows: [...] }   rows: { type, k, label, ... }
 //       range  { value, min, max, step, unit }   select { value, options: [[value, label]] }
 //       check  { value }                         text   { value, color?, error?, remove?, placeholder }
 //       pair   { value: [a, b] }  two numbers    acts   { list: [[act, label]] }     html { html }
@@ -33,7 +33,7 @@ export class Inspector {
       b.blur(); this.refresh();
     });
   }
-  get o() { const s = this.app.selectedObjects(); return s.length === 1 && this.app.types.get(s[0].type)?.controls ? s[0] : null; }
+  get o() { const s = this.app.selectedObjects(); return s.length === 1 && this.app.hasControls(s[0]) ? s[0] : null; }
   get type() { return this.app.types.get(this.o?.type); }
 
   refresh() {
