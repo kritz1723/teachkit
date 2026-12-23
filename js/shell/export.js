@@ -47,7 +47,7 @@ export async function boardPdf(app, opts, onStep = () => {}) {
     ctx.translate(dx, top); ctx.scale(s.scale, s.scale); ctx.translate(-r.x0, -r.y0);
     app.withPage(s.page, () => {
       app.drawBackground(ctx, opts.grid ? app.page : { ...app.page, bg: 'plain' }, r, s.scale * px, '#fff');
-      app.drawObjects(ctx, r, false);
+      app.covers?.as(opts.covers === 'open' ? 'open' : 'closed', () => app.drawObjects(ctx, r, false)) ?? app.drawObjects(ctx, r, false);
     });
     ctx.restore();
     if (opts.handout && opts.notes) {
@@ -63,7 +63,7 @@ export async function boardPdf(app, opts, onStep = () => {}) {
 }
 
 export function openPdfDialog(app) {
-  const s = { paper: 'a4', handout: false, all: true, grid: true, name: true, notes: false, ...app.settings.get().pdf }, el = document.createElement('div');
+  const s = { paper: 'a4', handout: false, covers: 'closed', all: true, grid: true, name: true, notes: false, ...app.settings.get().pdf }, el = document.createElement('div');
   el.className = 'fb-back';
   const check = (id, label, small, on) => `<label class="row"><span>${label}${small ? `<small>${small}</small>` : ''}</span><input type="checkbox" id="pdf-${id}"${on ? ' checked' : ''}></label>`;
   const render = () => {
@@ -75,11 +75,13 @@ export function openPdfDialog(app) {
       <label class="row"><span>Paper</span><select id="pdf-paper"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
       ${app.note.pages.length > 1 ? check('all', 'All pages', `${app.note.pages.length} pages; off = only the page you are on`, s.all) : ''}
       ${s.handout ? check('name', 'Line for the student\'s name', '', s.name) + check('notes', 'Ruled lines for notes', 'Under each part of the board', s.notes) : ''}
+      ${app.note.pages.some((p) => p.objects.some((o) => o.type === 'cover')) ? '<label class="row"><span>Covered answers<small>What is under your covers</small></span><select id="pdf-covers"><option value="closed">Stay covered (students)</option><option value="open">Show (answer copy)</option></select></label>' : ''}
       ${check('grid', 'Print the grid or lines', '', s.handout ? s.hgrid : s.grid)}
       </div>
       <p class="fb-status" id="pdf-status" role="status"></p>
       <div class="fb-row"><button class="act" data-kind="close">Cancel</button><button class="act primary" data-kind="go">Save PDF</button></div></div>`;
     el.querySelector('#pdf-paper').value = s.paper;
+    const cv = el.querySelector('#pdf-covers'); if (cv) cv.value = s.covers;
   };
   render();
   document.body.appendChild(el);

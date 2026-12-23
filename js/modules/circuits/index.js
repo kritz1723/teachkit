@@ -334,7 +334,7 @@ export default {
     addCircuitAction({ act: 'read', button: () => ({ act: 'read', label: 'Turn a drawn circuit into parts and wires', icon: READ_ICON, text: 'Read drawing' }), run: openReader });
     app.inserts.push({ kit: 'circuits', id: 'read-circuit', group: 'Circuits', label: 'Read drawing', icon: READ_ICON, run: openReader });
     app.selectionActions.push({ act: 'read-circuit', label: 'Read as a circuit', icon: READ_ICON, when: (o) => app.kitOn('circuits') && drawn(o), run: () => openReader(app) });
-    app.interceptTap = (pt) => app.sim.onTap(pt);
+    app.taps.push((pt) => app.sim.onTap(pt));
     app.bus.on('escape', () => app.sim.stop());
     app.bus.on('view', () => { if (app.sim.active && app._simPage !== app.page) app.sim.stop(); app._simPage = app.page; });
     // resistor drawing style (UK/IEC box or US zigzag), chosen in Settings

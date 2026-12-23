@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: reveal mode
+- **Insert > Cover to reveal**: drag a box over an answer, a step or part of a clip to hide it; or select things and press **Cover this**. Tap a cover with the pen to open it, tap its small tab to close it, or press **Reveal next** (full stop key) to open them in the order they were made. **Cover all again** gets the board ready for the next class.
+- Covers start closed every time a board opens; opening one is not an undo step. You can write on an open cover.
+- **Save as PDF** can keep answers covered (students) or show them (answer copy).
+
 - **Google sign-in and Drive** (ready, but hidden until the site's Google client ID is added; see README): sign in on Home and your boards are saved to your own Drive by themselves and open on your other devices. Each teacher sees only their own boards in a shared browser. A board changed on two devices is never overwritten without asking (keep one, or both); deleting a board moves its Drive copy to the Drive bin. ChalkLab sees only files it made, and the sign-in is never stored.
 
 - **Read a drawn circuit** (circuit tools, Insert, or select a drawing): Claude turns a hand-drawn or photographed circuit into real parts and wires, using your own API key. The result is shown next to the drawing with every part, value and join open to correction; accepting it is one undo step. Parts can also be listed by hand, with no key and no cost.
