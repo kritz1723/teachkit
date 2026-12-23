@@ -102,6 +102,12 @@ output { color: var(--muted); }
 .ins:hover { background: var(--hover); }
 .ins svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Finding boards on Home */
+.find { width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.card-tags em { font-style: normal; font-size: 12px; padding: 1px 7px; border-radius: 999px; background: var(--hover); color: var(--muted); }
+.act.more { margin-top: 12px; padding: 0 16px; }
+
 /* Equation dialog */
 .fb.eq { width: min(600px, 100%); }
 .eq-view { min-height: 92px; display: grid; place-items: center; overflow: auto; padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
