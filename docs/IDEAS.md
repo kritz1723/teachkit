@@ -36,6 +36,12 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Ruler, protractor, compass; hold still for a clean shape; stamps | Step 10 |
 | Physics and maths diagram parts, as subject kits | Step 10 |
 | Read a hand-drawn circuit into parts and wires | R1 to R3. With the teacher's own Claude key, monthly limit, model comparison; or list the parts by hand for free. Accuracy on real drawings not measured yet |
+| Reveal mode: cover an answer, show it when ready | Covers can be left on or off in PDFs |
+| Timer, name picker, teams | Names stay in the browser, never in boards or Drive |
+| Graph plotter with sliders | y = , x = , inequalities and curves such as circles |
+| Physics simulations | Projectile, lenses and mirrors, pendulum, spring, waves |
+| Chemistry kit: everyday tools | Periodic table, balancing, molar mass, 18 pieces of lab equipment |
+| Chemistry kit: structures and simulations | Molecules (flat, not 3D), atoms and ions, solid/liquid/gas, titration |
 
 ## Waiting on owner
 | Idea | Needs |
@@ -53,4 +59,9 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Idea | Notes |
 |---|---|
 | Live session: students watch the board on their own screens | Big; best after Google sign-in |
-| More subject kits (e.g. maths: graph plotter, geometry; chemistry) | Same kit system as Circuits |
+| More subject kits (geography maps, history timelines, languages) | Same kit system as Circuits |
+| Lesson recording; replay of how a board was drawn | |
+| Exit quiz; question bank | |
+| Spotlight on part of the board; stickers | |
+| Lesson templates; lesson summary; class progress | |
+| Claude help with text (questions, simpler wording) | Would use the teacher's own key |

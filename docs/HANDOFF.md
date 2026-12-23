@@ -1,8 +1,9 @@
 # Handoff to Claude Code (ChalkLab, formerly TeachKit)
 
-Date: 2026-12-21
+Date: 2026-12-23
 
 ## Status
+- **Newest (2026-12-23), all built and live**: covers, class tools, graph plotter, physics and chemistry simulations, chemistry kit. How they fit together: ARCHITECTURE, "Objects with controls". Not tried yet with a real pen tablet.
 - **Feedback**: in-app form (`js/shell/feedback.js`) -> relay (`tools/feedback-relay/Code.gs`, Google Apps Script with a fine-grained token, Issues only) -> GitHub issue (labels `feedback` + `idea|problem|new|praise`) -> `.github/workflows/feedback.yml` saves `feedback/<year>/<n>.md` on main (bot commit; Pages deploy ignores `feedback/**`). `RELAY` is empty until the owner deploys the script; meanwhile the form opens a prefilled issue (`.github/ISSUE_TEMPLATE/feedback.yml`).
 - **Classes**: `note.class` (optional string, kept by `normalise`); class names in localStorage `chalklab.classes` (`js/shell/classes.js`); `app.newBoard({cls,title})`, `setBoardClass`, `patchBoard(id, patch)`, `duplicateBoard(id)`, `openNewNote(note)`. Home groups by class (`settings.homeClass`).
 - **Books on the board**: `js/modules/material/booktools.js` (open book, outline with section ends, `clipOf`, `pagesFor`, `lessonNote`), `insert.js` (From a book dialog; `app.topActions` button), `prep.js` (Lesson from marks; `app.prepLesson`). `marks.all()` added.

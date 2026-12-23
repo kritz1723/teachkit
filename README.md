@@ -4,11 +4,25 @@
 
 A teaching app for any subject (it started with physics and maths, hence the circuit kit), built for teaching online by sharing a browser tab in Google Meet, with a stylus.
 
-> **Status:** build steps 1–6 done: pen, highlighter, eraser, shapes, text, sticky notes, connectors, circuit symbols and wires, live circuit simulation with current-direction arrows, laser, select and move, undo/redo, pages, backgrounds, autosave, save/open as a file, PNG export. See [docs/HANDOFF.md](docs/HANDOFF.md).
+> **Status:** in use at https://kritz1723.github.io/teachkit/. What is live and what is left: [docs/IDEAS.md](docs/IDEAS.md).
+
+**What is in the Insert button on the board**
+
+| Group | What it does |
+|---|---|
+| Add, Measure | Equations, pictures, stamps; ruler, protractor, compass |
+| In class | Hide answers and reveal them one by one, timer, name picker, teams |
+| Graph | Plot equations, with sliders for letters such as *a* and *b* |
+| Physics, maths and lab diagrams | Ready-drawn parts; glassware has a liquid level and colour |
+| Physics simulations | Projectile, lenses and mirrors, pendulum, spring, waves |
+| Chemistry | Periodic table, balancing equations, molar mass, drawing molecules |
+| Chemistry simulations | Solid, liquid and gas; titration; atoms and ions |
+
+Circuits, physics, maths and chemistry are kits: switch off what you don't teach in Settings.
 
 **One app, many modules.** Tabs along the top left: **Board** (Module 1) and **Material** (your PDF books: add them or link a PC folder, read, search, contents; they never leave the device). Circuits plug into the Board. See [ARCHITECTURE](docs/ARCHITECTURE.md#chalklab-shell-and-modules).
 
-**Module 1: Board** (in development). Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
+**Module 1: Board.** Infinite canvas, pressure-sensitive pen, highlighter, eraser, undo/redo, pages, autosave, circuit symbols, equations, notes and Google Drive saving (see [build order](docs/ARCHITECTURE.md#build-order)).
 
 ## Feedback
 
