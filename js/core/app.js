@@ -467,18 +467,19 @@ export class App {
   }
 
   // A ready-made board from a module (Board menu, or ?sample=<id> in the address).
-  async openTemplate(id) {
+  // A template's build() gives the objects of one page, or (plan: true) whole pages.
+  async openTemplate(id, { cls = '', title } = {}) {
     const t = this.templates.find((x) => x.id === id);
     if (!t) { this.toast('No sample called "' + id + '".', 5000); return false; }
     await this.saveNow({ thumb: true });
-    const note = newNote();
-    note.title = t.title;
-    note.pages[0].objects = t.build();
+    let note = newNote();
+    note.title = title || t.title; note.class = cls;
+    if (t.plan) { note.pages = t.build().map((p) => ({ ...newPage(p.bg), objects: p.objects })); note.assets = structuredClone(t.assets || {}); if (t.v) note = migrate({ ...note, v: t.v }, this.types); } else note.pages[0].objects = t.build();
     this.setNote(note);
-    this.fitToContent();
+    for (let i = note.pages.length - 1; i >= 0; i--) { this.goToPage(i); this.fitToContent(); }
     if (t.tool && this.tools.has?.(t.tool)) this.setTool(t.tool);
     await this.saveNow();
-    this.toast(`Opened sample "${t.title}". ${t.hint || ''} Your previous board is still saved.`, 7000);
+    this.toast(t.plan ? `New lesson from "${t.title}"${cls ? ` in ${cls}` : ''}. Your previous board is still saved.` : `Opened sample "${t.title}". ${t.hint || ''} Your previous board is still saved.`, 7000);
     return true;
   }
   contentBounds() {
