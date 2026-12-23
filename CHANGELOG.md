@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: graphs of equations
+- **Insert > Graph of an equation**: type `y = x² − 3`, `y = a sin(bx)`, `x = 2` or `x² + y² = 25`; up to six on one graph, each in its own colour. Letters such as a and b become sliders and the curve moves as you drag.
+- Roots and crossing points are marked with their coordinates. A point can be dragged along a curve with any tool.
+- Move and resize it, write over it; making it wider shows more of the graph. Angles in radians or degrees. A slider drag is one undo step.
+- New **controls window** for the selected graph (js/core/inspector.js), also for the coming simulations.
+
 ### Added: timer, name picker, teams
 - **Insert > Timer**: countdown (1, 2, 5, 10 or any number of minutes) or stopwatch in a small window you can drag; sound at the end is off to start with.
 - **Insert > Pick a name**: a list of names for each class; picks at random with no repeats until everyone has had a turn; tap a name to mark someone absent today.
