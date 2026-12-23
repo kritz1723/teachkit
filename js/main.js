@@ -11,6 +11,8 @@ import graphs from './modules/graphs/index.js';
 import sims from './modules/sims/index.js';
 import maths from './modules/maths/index.js';
 import biology from './modules/biology/index.js';
+import humanities from './modules/humanities/index.js';
+import languages from './modules/languages/index.js';
 import chemistry from './modules/chemistry/index.js';
 import circuits from './modules/circuits/index.js';
 import diagrams from './modules/diagrams/index.js';
@@ -33,6 +35,8 @@ const shell = new Shell(app.root, app)
   .use(maths)        // triangles, constructions, circle theorems, charts, chance
   .use(biology)      // labelled cells, heart and plants, Punnett squares
   .use(chemistry)    // periodic table, balancing, molar mass
+  .use(humanities)   // timelines and maps
+  .use(languages)    // sentence diagrams, vocabulary cards
   .use(classroom)    // covers to reveal, timer, name picker, teams (Insert panel)
   .use(lessons)      // question bank, exit quiz, lesson plans
   .use(circuits)     // circuit parts, wires, Simulate

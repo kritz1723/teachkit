@@ -2,7 +2,7 @@
 // saved: a board opens with every simulation at its start.
 //   SIMS[kind] = { kit, label, H, params, rows | controls(p), draw(ctx, p, t, live, rt), still?, end?(p), rate?(p),
 //                  grips?(p, t) -> [[name, x, y]], drag?(p, name, x, y) -> params, step?(rt, p, dt), act?(rt, p, name) -> nothing or params to change,
-//                  tap?(p, x, y, rt) -> handled, next?(p, rt) -> showed one more hidden thing (full stop key) }
+//                  tap?(p, x, y, rt) -> true, or params to change, if handled; ready?() -> promise, next?(p, rt) -> showed one more hidden thing (full stop key) }
 import { scaleBox, inBox } from '../../core/xform.js';
 import { FONT } from '../../core/editor.js';
 import { PHYSICS } from './motion.js';
@@ -38,7 +38,8 @@ export class Sims {
     const o = !this.busy() && this.at(pt), s = o && SIMS[o.kind];
     if (!s) return false;
     const [x, y, k] = this.local(o, pt);
-    if (s.tap?.(paramsOf(o), x, y, this.rt(o))) { this.app.invalidate('objects'); this.app.bus.emit('ui'); return true; }
+    const hit = s.tap?.(paramsOf(o), x, y, this.rt(o));
+    if (hit) { if (typeof hit === 'object') this.app.updateObjects([{ id: o.id, patch: { params: { ...paramsOf(o), ...hit } } }]); this.app.invalidate('objects'); this.app.bus.emit('ui'); return true; }
     if (s.still) return false;
     const r = Math.max(BR + 3, (18 / this.app.view.v.zoom) * k); // at least finger size
     const b = BTN.find(([, bx]) => Math.abs(x - bx) <= Math.min(20, r) && Math.abs(y - btnY(s)) <= r);
@@ -100,6 +101,7 @@ export const simType = {
     ctx.restore();
   },
   hitTest: (o, x, y, r) => inBox(o, x, y, r),
+  ready: (o) => SIMS[o.kind]?.ready?.(),
   zIndex: () => 0, erasable: false,
   translate: (o, dx, dy) => ({ x: o.x + dx, y: o.y + dy }),
   scale: scaleBox,

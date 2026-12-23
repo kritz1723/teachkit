@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: history and geography kit, languages kit
+- **Timeline**: type one event on each line, starting with the date (1066, 44 BC, 1939-45 or 15 August 1947). Events or dates can be hidden until tapped.
+- **Map** of the world, a continent or one country: tap for the name and capital, show all names, colour countries in, print it blank, or play "find the country". Works offline.
+- **Sentence diagram**: tap a word and choose its kind and its part of the sentence. The answers can be hidden until tapped.
+- **Vocabulary cards** to flip and shuffle, for any subject.
+- Both kits can be switched off in Settings.
+
 ### Added: biology kit
 - Labelled **animal cell**, **plant cell**, **heart**, **flower** and **plant**. Tap a label to read what the part does.
 - Labels can be shown, hidden until you tap them, printed as numbers with blank lines, or left out. The full stop key shows the next one.
