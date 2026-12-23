@@ -43,7 +43,7 @@ export class Input {
       } else if (this.touches.size === 1 && !this.active && app.interceptTap?.(this.point(e))) {
         this.touches.delete(e.pointerId);
       } else if (this.touches.size === 1 && !this.active && this.touchMayDraw()) {
-        this.start(e, app.tool);
+        this.start(e, app.grab?.(this.point(e)) || app.tool);
       }
       return;
     }
@@ -61,7 +61,7 @@ export class Input {
       return;
     }
     if (e.button === 0 && app.interceptTap?.(this.point(e))) return;
-    let tool = app.tool;
+    let tool = (e.button === 0 && app.grab?.(this.point(e))) || app.tool;
     if (e.pointerType === 'pen') {
       const barrel = app.settings.get().barrel === 'erase' && (e.buttons & 2);
       if ((e.buttons & 32) || e.button === 5 || barrel) tool = app.tools.get('eraser');

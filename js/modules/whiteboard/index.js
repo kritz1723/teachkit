@@ -10,6 +10,8 @@ import { stickyType, StickyTool, STICKY_COLORS } from './sticky.js';
 import { connectorType, ConnectorTool } from './connector.js';
 import { imageType, installImages } from './image.js';
 import { equationType, openEquation } from './equation.js';
+import { Measure, MEASURES } from './measure.js';
+import { stampType, StampTool, STAMP_ICON } from './stamps.js';
 import { fillType, FillTool, FILL_COLORS } from './fill.js';
 
 export const PEN_COLORS = ['#1d1d1f', '#1f5bd8', '#d62828', '#2a9d3a', '#f08c00', '#7b3fe4'];
@@ -31,6 +33,11 @@ export default {
       { id: 'equation', group: 'Add', label: 'Equation', icon: icons.equation, run: () => openEquation(app) },
       { id: 'image', group: 'Add', label: 'Picture', icon: icons.image, run: pickImage },
     );
+    app.registerType('stamp', stampType);
+    app.inserts.push({ id: 'stamps', group: 'Add', label: 'Stamps', icon: STAMP_ICON, run: () => { app.setTool('stamp'); app.toast('Pick a stamp, then tap the board as often as you like.', 4000); } });
+    const measure = new Measure(app);
+    for (const [id, label, icon] of MEASURES) app.inserts.push({ id, group: 'Measure', label, icon, run: () => measure.toggle(id) });
+    app.extraSettings.push({ key: 'tidy', label: 'Clean up rough lines, circles and boxes', options: [['hold', 'When I hold still at the end'], ['always', 'Always'], ['off', 'Never']] });
     const oneEq = (o) => o.length === 1 && o[0].type === 'equation';
     app.selectionActions.push({ act: 'eq-edit', label: 'Edit equation', icon: icons.edit, when: oneEq, run: (o) => openEquation(app, o[0]) });
     Object.assign(app.style, {
@@ -42,6 +49,7 @@ export default {
       sticky: { color: STICKY_COLORS[0] },
       connector: { color: '#1d1d1f' },
       fill: { color: FILL_COLORS[0] },
+      stamp: { color: PEN_COLORS[3], w: 40, kind: 'tick' },
     });
     app.registerTool(new SelectTool(app, { id: 'select', label: 'Select and move', key: 'v', icon: icons.select, colors: PEN_COLORS }));
     app.registerTool(new StrokeTool(app, { id: 'pen', kind: 'pen', label: 'Pen', key: 'p', icon: icons.pen, colors: PEN_COLORS, widths: [1.5, 3, 6] }));
@@ -56,6 +64,7 @@ export default {
     app.registerTool(new StickyTool(app, { id: 'sticky', label: 'Sticky note', key: 'n', icon: icons.sticky, colors: STICKY_COLORS }));
     app.registerTool(new ConnectorTool(app, { id: 'connector', label: 'Connector (drag between notes or boxes)', key: 'c', icon: icons.connector, colors: PEN_COLORS }));
     app.registerTool(new LaserTool(app, { id: 'laser', label: 'Laser pointer', key: 'k', icon: icons.laser }));
+    app.registerTool(new StampTool(app, { id: 'stamp', label: 'Stamps', icon: STAMP_ICON, colors: PEN_COLORS, widths: [26, 40, 70] }));
     app.setTool('pen');
   },
 };

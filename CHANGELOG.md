@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Ruler, protractor and compass** (Insert > Measure): move, turn, put away. Ink beside a ruler edge runs straight; the compass draws arcs and circles. They are helpers, never saved or printed.
+- **Clean shapes**: hold the pen still at the end of a rough line, circle or box and it becomes a clean one (Settings: when I hold still, always, never).
+- **Stamps**: tick, cross, star, question, numbers that count up, and more.
+- **Diagram parts**, as two subject kits: physics (force arrow, block, slope, spring, pulley, pendulum, lenses, mirrors, prism, rays) and maths (number line, triangles, angle, circle, solids). Stretch, turn, recolour; double tap to label.
+
 - **Save as PDF** (Board menu): the whole board or one page on A4 or Letter; long pages run over several sheets without cutting through writing. **Student handout**: heading with class and date, a name line, white paper, optional ruled lines for notes.
 - **Find a board** on Home by name, class, subject, tag, or words written on it (typed text, notes, equations).
 - **Subject and tags** for each board, in the Board menu.

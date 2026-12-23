@@ -45,6 +45,9 @@ export class App {
     this.topActions = [];       // { act, icon, label, run(app) } extra buttons in the board's top bar, from modules
     this.inserts = [];          // { id, group, label, icon, run(app), kit? } things in the board's Insert panel, from modules
     this.kits = [];             // { id, label, about } subject kits; tools, samples and settings with kit:<id> show only while it is on
+    this.overlays = [];         // fn(ctx) drawn above the board in screen coordinates (e.g. the ruler)
+    this.grab = null;           // (worldPoint) -> a tool that takes this press over (e.g. moving the ruler), or null
+    this.guide = null;          // (worldPoint) -> fn(point) keeping ink on an edge that starts there, or null
     this.interceptTap = null;   // (worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
     this.note = newNote();
@@ -653,6 +656,7 @@ export class App {
     this.layers.clear(L);
     this.layers.screen(L);
     if (this.selection.size) this.drawSelection(ctx);
+    for (const fn of this.overlays) fn(ctx);
     const tool = this.activeTool || this.tool;
     tool?.drawOverlay?.(ctx, this);
     if (!h || !tool?.cursorRadius) return;
