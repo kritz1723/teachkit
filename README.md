@@ -11,14 +11,18 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 | Group | What it does |
 |---|---|
 | Add, Measure | Equations, pictures, stamps; ruler, protractor, compass |
-| In class | Hide answers and reveal them one by one, timer, name picker, teams |
+| In class | Hide answers and reveal them one by one, timer, name picker, teams, question bank, exit quiz |
 | Graph | Plot equations, with sliders for letters such as *a* and *b* |
 | Physics, maths and lab diagrams | Ready-drawn parts; glassware has a liquid level and colour |
-| Physics simulations | Projectile, lenses and mirrors, pendulum, spring, waves |
+| Maths tools | Triangles, compass constructions, circle theorems, charts of your data, chance experiments |
+| Physics simulations | Projectile, lenses and mirrors, pendulum, spring, waves, collisions, circular motion, electric and magnetic fields |
+| Biology | Cells, heart, flower and plant with labels to hide and reveal; Punnett squares |
 | Chemistry | Periodic table, balancing equations, molar mass, drawing molecules |
 | Chemistry simulations | Solid, liquid and gas; titration; atoms and ions |
+| History and geography | Timelines from your dates; maps with capitals, colouring in and a quiz |
+| Languages | Sentence diagrams, vocabulary cards |
 
-Circuits, physics, maths and chemistry are kits: switch off what you don't teach in Settings.
+Each subject is a kit: switch off what you don't teach in Settings.
 
 **One app, many modules.** Tabs along the top left: **Board** (Module 1) and **Material** (your PDF books: add them or link a PC folder, read, search, contents; they never leave the device). Circuits plug into the Board. See [ARCHITECTURE](docs/ARCHITECTURE.md#chalklab-shell-and-modules).
 

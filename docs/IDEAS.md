@@ -42,6 +42,12 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Physics simulations | Projectile, lenses and mirrors, pendulum, spring, waves |
 | Chemistry kit: everyday tools | Periodic table, balancing, molar mass, 18 pieces of lab equipment |
 | Chemistry kit: structures and simulations | Molecules (flat, not 3D), atoms and ions, solid/liquid/gas, titration |
+| Question bank, exit quiz, lesson plans | Six ready-made plans, or save a board as your own. All stay in the browser |
+| More physics | Collisions, circular motion, electric and magnetic fields, charge in a magnetic field |
+| More maths | Triangle, compass constructions, circle theorems, charts of typed data, chance experiments |
+| Biology kit | Cells, heart, flower and plant with labels to hide and reveal; Punnett squares |
+| History and geography kit | Timeline from typed dates; maps with names to hide, colouring in, and a find-the-country quiz |
+| Languages kit | Sentence diagrams and vocabulary cards. The teacher marks the words; nothing is guessed |
 
 ## Waiting on owner
 | Idea | Needs |
@@ -59,9 +65,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Idea | Notes |
 |---|---|
 | Live session: students watch the board on their own screens | Big; best after Google sign-in |
-| More subject kits (geography maps, history timelines, languages) | Same kit system as Circuits |
 | Lesson recording; replay of how a board was drawn | |
-| Exit quiz; question bank | |
 | Spotlight on part of the board; stickers | |
-| Lesson templates; lesson summary; class progress | |
+| Lesson summary; class progress | |
 | Claude help with text (questions, simpler wording) | Would use the teacher's own key |

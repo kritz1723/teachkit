@@ -541,3 +541,4 @@ output { color: var(--muted); }
 .qb-item .card-act { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; cursor: pointer; } .qb-item .card-act:hover { background: var(--hover); }
 .qb-none { margin: 8px 0; padding: 0 10px; } .qb-f { display: grid; gap: 5px; font-size: 14px; color: var(--muted); } .qb-f textarea { color: var(--ink); } .qb-pic { max-width: 100%; max-height: 220px; justify-self: center; border: 1px solid var(--line); border-radius: 8px; }
 @media (max-width: 600px) { .qb-item label { flex-wrap: wrap; gap: 2px 10px; } .qb-item label > span { flex: 1 1 70%; } .qb-item em { margin-left: 30px; max-width: none; flex: 1 0 70%; text-align: left; } }
+#inspect .in-t textarea { grid-column: 1 / -1; flex: 1; width: 100%; min-width: 0; font: inherit; font-size: 16px; line-height: 1.4; padding: 8px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }

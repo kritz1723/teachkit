@@ -53,6 +53,7 @@ export class Inspector {
         case 'select': return `<label class="row"><span>${esc(r.label)}</span><select ${k}>${r.options.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>`;
         case 'check': return `<label class="row"><span>${esc(r.label)}</span><input type="checkbox" ${k}></label>`;
         case 'text': return `<div class="in-t">${r.color ? `<i style="background:${esc(r.color)}"></i>` : ''}<input type="text" ${k} aria-label="${esc(r.label)}" placeholder="${esc(r.placeholder)}" spellcheck="false" autocapitalize="off" autocomplete="off">${r.remove ? `<button class="btn" data-in="${esc(r.remove)}" aria-label="Remove ${esc(r.label)}" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>` : ''}<p class="err" data-err="${esc(r.k)}" role="alert"></p></div>`;
+        case 'area': return `<div class="in-t"><textarea ${k} rows="4" aria-label="${esc(r.label)}" placeholder="${esc(r.label)}" spellcheck="false"></textarea><p class="err" data-err="${esc(r.k)}" role="alert"></p></div>`;
         case 'pair': return `<div class="in-p"><span>${esc(r.label)}</span><input type="text" inputmode="text" ${k} data-p="0" aria-label="${esc(r.label)} from"><span>to</span><input type="text" inputmode="text" ${k} data-p="1" aria-label="${esc(r.label)} to"></div>`;
         case 'acts': return `<div class="in-a">${r.list.map(([a, l]) => `<button class="act" data-in="${esc(a)}">${esc(l)}</button>`).join('')}</div>`;
         default: return `<div class="in-h" data-h="${esc(r.k)}"></div>`;
@@ -65,7 +66,7 @@ export class Inspector {
   update(c) {
     for (const r of c.rows) {
       if (r.type === 'html') { const h = this.el.querySelector(`[data-h="${CSS.escape(r.k)}"]`); if (h && h._was !== r.html) h.innerHTML = h._was = r.html; continue; }
-      if (r.type === 'text') { const q = this.el.querySelector(`[data-err="${CSS.escape(r.k)}"]`); if (q) q.textContent = r.error || ''; }
+      if (r.type === 'text' || r.type === 'area') { const q = this.el.querySelector(`[data-err="${CSS.escape(r.k)}"]`); if (q) q.textContent = r.error || ''; }
       for (const i of this.el.querySelectorAll(`[data-k="${CSS.escape(r.k)}"]`)) {
         if (i === document.activeElement && i.type !== 'checkbox' && i.tagName !== 'SELECT') continue; // never under someone's fingers
         if (i.type === 'checkbox') i.checked = !!r.value;
