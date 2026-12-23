@@ -277,8 +277,9 @@ export class App {
   place(obj) {
     const v = this.view.visible(), o = { id: uuid(), ...obj };
     const b = this.types.get(o.type).prepare({ ...o }, this).bounds;
+    const mid = this.types.get(o.type).controls && innerWidth <= 900 ? 0.33 : 0.5; // small screens: above its controls
     const off = 14 * (this._placed = ((this._placed || 0) + 1) % 6); // several in a row do not hide each other
-    Object.assign(o, this.types.get(o.type).translate(o, Math.round((v.x0 + v.x1) / 2 - (b.x0 + b.x1) / 2) + off, Math.round((v.y0 + v.y1) / 2 - (b.y0 + b.y1) / 2) + off));
+    Object.assign(o, this.types.get(o.type).translate(o, Math.round((v.x0 + v.x1) / 2 - (b.x0 + b.x1) / 2) + off, Math.round(v.y0 + (v.y1 - v.y0) * mid - (b.y0 + b.y1) / 2) + off));
     this.exec({ op: 'add', page: this.page.id, obj: o });
     this.setTool('select'); this.select([o.id]);
     return o;
@@ -684,12 +685,12 @@ export class App {
       const b = this.prep(o)?.bounds;
       if (!b) continue;
       const a = this.view.toScreen(b.x0, b.y0), z = this.view.toScreen(b.x1, b.y1);
-      boxes.push({ x: a.sx - 5, y: a.sy - 5, w: z.sx - a.sx + 10, h: z.sy - a.sy + 10 });
+      boxes.push({ x: a.sx - 5, y: a.sy - 5, w: z.sx - a.sx + 10, h: z.sy - a.sy + 10, clear: !!this.types.get(o.type).controls }); // graphs and simulations stay easy to see
     }
     if (!boxes.length) return;
     ctx.save();
     for (const r of boxes) {
-      ctx.fillStyle = 'rgba(31, 91, 216, .10)'; ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.fillStyle = 'rgba(31, 91, 216, .10)'; if (!r.clear) ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeRect(r.x, r.y, r.w, r.h);
       ctx.lineWidth = 2; ctx.strokeStyle = '#1f5bd8'; ctx.strokeRect(r.x, r.y, r.w, r.h);
       ctx.fillStyle = '#1f5bd8';

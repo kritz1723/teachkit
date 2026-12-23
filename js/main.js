@@ -1,11 +1,13 @@
 // ChalkLab: one app, many modules. Board is Module 1; others plug into it or add a tab.
 import { App } from './core/app.js';
 import { UI } from './core/ui.js';
+import { Inspector } from './core/inspector.js';
 import { Shell } from './shell/shell.js';
 import { Installer } from './shell/install.js';
 import { Feedback } from './shell/feedback.js';
 import { Updater } from './shell/update.js';
 import whiteboard from './modules/whiteboard/index.js';
+import graphs from './modules/graphs/index.js';
 import circuits from './modules/circuits/index.js';
 import diagrams from './modules/diagrams/index.js';
 import classroom from './modules/classroom/index.js';
@@ -21,11 +23,13 @@ const shell = new Shell(app.root, app)
   .use(home)         // Home tab: continue, recent boards, samples, modules (opens first)
   .use(whiteboard)   // board tools: pen, shapes, text, notes, connectors, laser
   .use(diagrams)     // physics and maths diagram parts (Insert panel)
+  .use(graphs)       // graphs of equations, with sliders
   .use(classroom)    // covers to reveal, timer, name picker, teams (Insert panel)
   .use(circuits)     // circuit parts, wires, Simulate
   .use(material)     // Material tab: books (M3), clips into the board (M4)
   .use(drive);       // Google sign-in, boards in the teacher's own Drive (needs a client ID)
 new UI(app);
+app.inspector = new Inspector(app); // controls for the selected graph or simulation
 shell.start();
 app.start();         // restores the last board from local storage
 globalThis.chalklab = globalThis.teachkit = app; // handy for debugging in the console
