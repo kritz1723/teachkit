@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: question bank, exit quiz and lesson plans
+- **Question bank** (Insert > In class): type questions with choices and answers, or select a problem on the board and press **Save as a question**; covers, pictures and circuits stay with it. Topics, three levels, search, and a file to move the bank to another device. Kept in this browser only.
+- **Exit quiz**: tick questions or let ChalkLab pick the ones not used for longest. They go on a new page with each answer under a cover, or one question per page. One undo takes it away.
+- **Lesson plans** on Home: full lesson, worked example, new word, compare, start a new topic, notes page. **Save as a lesson plan** in the Board menu adds your own.
+
 ### Added: chemistry structures and simulations
 - **Draw a molecule**: drag from an atom to add another, drag onto an atom to join, tap a bond for single, double or triple. An atom with too many bonds gets a red ring and a message. Fill in or take away hydrogens with one tap; show it as letters or as balls and sticks; the formula and molar mass are in the panel. 12 ready-made molecules and rings.
 - **Solid, liquid, gas**: particles with a temperature slider.

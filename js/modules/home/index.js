@@ -41,6 +41,7 @@ class HomeView {
     this.app.bus.on('save', (s) => { if (s === 'saved') later(); });
     this.app.bus.on('ui', () => { if (!el.hidden) this.renderInstall(); });
     this.app.bus.on('kits', later);
+    this.app.bus.on('templates', later);
   }
 
   async refresh() {
@@ -64,7 +65,7 @@ class HomeView {
     if (cls && !names.includes(cls)) cls = '';
     this.all = all; this.names = names; this.cls = cls;
     // redraw only when something shown has changed, so a tap never lands on a page being replaced
-    const sig = JSON.stringify([cur.id, cur.title, cur.updated, cur.class, app.thumbsSaved, all.map((n) => [n.id, n.title, n.updated, n.cls, n.subject, n.tags]), names, cls, app.settings.get().openOn, app.settings.get().kitsOff, app.homeCards.map((c, i) => c.html(all, i))]);
+    const sig = JSON.stringify([cur.id, cur.title, cur.updated, cur.class, app.thumbsSaved, all.map((n) => [n.id, n.title, n.updated, n.cls, n.subject, n.tags]), names, cls, app.settings.get().openOn, app.settings.get().kitsOff, app.templates.map((t) => t.id), app.homeCards.map((c, i) => c.html(all, i))]);
     if (sig === this.sig && this.el.firstElementChild) return;
     this.sig = sig;
     const old = this.urls; this.urls = [];
@@ -91,6 +92,7 @@ class HomeView {
     const tabs = this.shell.tabs.filter((t) => t.id !== 'home');
     const kitsOn = app.kits.filter((k) => app.kitOn(k.id)).map((k) => k.label);
     const about = (id) => (MODULE_INFO[id] || '') + (id === 'board' && app.kits.length ? ` Subject kits: ${kitsOn.length ? kitsOn.join(', ') : 'none'} (Settings).` : '');
+    const samples = app.visibleTemplates.filter((t) => !t.plan);
     const openOn = app.settings.get().openOn || 'home';
     this.el.innerHTML = `
       <div class="home-wrap">
@@ -119,7 +121,11 @@ class HomeView {
         ${app.homeCards.map((c, i) => c.html(all, i)).join('')}
         ${boardsSection}
 
-        ${app.visibleTemplates.length ? `<section><h2>Start from a sample</h2><div class="grid small">${app.visibleTemplates.map((t) => `
+        <section><h2>Start from a lesson plan</h2>${cls ? `<p class="tip">The new lesson goes in ${esc(cls)}.</p>` : ''}<div class="grid small">${app.visibleTemplates.filter((t) => t.plan).map((t) => `
+          <div class="card board-card"><button class="card-main" data-home="plan" data-id="${esc(t.id)}"><span class="card-title">${esc(t.title)}</span><span class="card-sub">${esc(t.about)}</span></button>
+          ${t.own ? `<button class="card-del" data-home="plan-del" data-id="${esc(t.own)}" title="Delete this lesson plan" aria-label="Delete the lesson plan ${esc(t.title)}">${icons.trash}</button>` : ''}</div>`).join('')}</div></section>
+
+        ${samples.length ? `<section><h2>Start from a sample</h2><div class="grid small">${samples.map((t) => `
           <button class="card sample" data-home="sample" data-id="${esc(t.id)}">
             <span class="sample-icon">${icons.circuit}</span>
             <span class="card-title">${esc(t.title)}</span>
@@ -206,6 +212,8 @@ class HomeView {
       case 'file': this.fileEl.click(); break;
       case 'open': await app.openBoard(id); this.shell.show('board'); break;
       case 'sample': if (await app.openTemplate(id)) this.shell.show('board'); break;
+      case 'plan': { const cls = this.cls, title = cls && `Lesson ${lessonsOf(this.all, cls).length + 1}`; if (await app.openTemplate(id, { cls, title })) this.shell.show('board'); break; }
+      case 'plan-del': if (confirm('Delete this lesson plan? Lessons already made from it stay.')) await app.lessonPlans.remove(id); break;
       case 'tab': this.shell.show(id); break;
       case 'install': app.installer?.install(); break;
       case 'fb': app.feedback?.open(id); break;

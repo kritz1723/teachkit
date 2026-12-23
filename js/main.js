@@ -13,6 +13,7 @@ import chemistry from './modules/chemistry/index.js';
 import circuits from './modules/circuits/index.js';
 import diagrams from './modules/diagrams/index.js';
 import classroom from './modules/classroom/index.js';
+import lessons from './modules/lessons/index.js';
 import material from './modules/material/index.js';
 import drive from './modules/drive/index.js';
 import home from './modules/home/index.js';
@@ -29,6 +30,7 @@ const shell = new Shell(app.root, app)
   .use(sims)         // simulations: projectile, rays, pendulum, spring, waves
   .use(chemistry)    // periodic table, balancing, molar mass
   .use(classroom)    // covers to reveal, timer, name picker, teams (Insert panel)
+  .use(lessons)      // question bank, exit quiz, lesson plans
   .use(circuits)     // circuit parts, wires, Simulate
   .use(material)     // Material tab: books (M3), clips into the board (M4)
   .use(drive);       // Google sign-in, boards in the teacher's own Drive (needs a client ID)
