@@ -148,8 +148,8 @@ export default {
   id: 'diagrams',
   install(app) {
     app.registerType('part', partType);
-    app.registerKit({ id: 'physics', label: 'Physics diagrams', about: 'Forces, slopes, springs, lenses, mirrors, rays' });
-    app.registerKit({ id: 'maths', label: 'Maths diagrams', about: 'Number line, triangles, angles, solids' });
+    app.registerKit({ id: 'physics', label: 'Physics', about: 'Diagram parts and simulations: forces, lenses, projectile, pendulum, waves' });
+    app.registerKit({ id: 'maths', label: 'Maths', about: 'Graphs of equations, number line, triangles, angles, solids' });
     const groups = { physics: 'Physics diagrams', maths: 'Maths diagrams' };
     for (const [kind, d] of Object.entries(PARTS)) {
       let pic;
