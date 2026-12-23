@@ -100,6 +100,7 @@ output { color: var(--muted); }
 .ins-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
 .ins { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 68px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; font-size: 13px; line-height: 1.2; text-align: center; }
 .ins:hover { background: var(--hover); }
+.ins img { height: 34px; width: 52px; }
 .ins svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Finding boards on Home */
@@ -120,7 +121,7 @@ output { color: var(--muted); }
 /* Toast */
 #toast {
   position: absolute; left: 50%; top: 16px; transform: translate(-50%, -8px); opacity: 0; pointer-events: none;
-  max-width: min(560px, calc(100% - 32px)); padding: 10px 14px; border-radius: 10px;
+  width: max-content; max-width: min(560px, calc(100% - 32px)); padding: 10px 14px; border-radius: 10px;
   background: #1d1d1f; color: #fff; box-shadow: var(--shadow); transition: opacity .2s, transform .2s;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -175,6 +176,7 @@ output { color: var(--muted); }
 }
 /* narrow phones: the tab bar and the board buttons do not fit on one line, so the board buttons go below */
 @media (max-width: 600px) {
+  #toast { top: 108px; }
   #top { top: 60px; }
   #top .btn.txt span { display: none; }
   #top .btn.txt { width: var(--b); padding: 0; justify-content: center; }

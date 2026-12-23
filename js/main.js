@@ -7,6 +7,7 @@ import { Feedback } from './shell/feedback.js';
 import { Updater } from './shell/update.js';
 import whiteboard from './modules/whiteboard/index.js';
 import circuits from './modules/circuits/index.js';
+import diagrams from './modules/diagrams/index.js';
 import material from './modules/material/index.js';
 import home from './modules/home/index.js';
 
@@ -17,6 +18,7 @@ app.updater = new Updater(app);     // Update button when a newer build is live;
 const shell = new Shell(app.root, app)
   .use(home)         // Home tab: continue, recent boards, samples, modules (opens first)
   .use(whiteboard)   // board tools: pen, shapes, text, notes, connectors, laser
+  .use(diagrams)     // physics and maths diagram parts (Insert panel)
   .use(circuits)     // circuit parts, wires, Simulate
   .use(material);    // Material tab: books (M3), clips into the board (M4)
 new UI(app);
