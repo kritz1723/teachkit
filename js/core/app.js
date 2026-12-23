@@ -9,13 +9,15 @@
 //   ports(o, app)              -> [{ name, x, y, kind:'side'|'terminal' }] in world coords
 //   onDeleted(o, ids, app)     -> 'remove' | patch | null   (react to objects it depends on being deleted)
 //   edit(o, app)               open an editor (double tap with the select tool)
+//   scale / rotate / freeScale resize and turn with the select tool's handles (see xform.js)
+//   ready(o, app)              -> promise once its picture can be drawn (exports wait for it)
 //   snap(o)                    -> {x,y} anchor to keep on the grid while moving
 //   zIndex(o)                  0 = under ink, 1 = normal
 //   erasable                   false to protect from the eraser (default true)
 //   migrate(o, fromVersion)
 import { Bus } from './events.js';
 import { Settings } from './settings.js';
-import { newNote, newPage } from './scene.js';
+import { newNote, newPage, uuid } from './scene.js';
 import { History, touchedIds, pageOfCmd, removeCmd } from './history.js';
 import { Viewport } from './viewport.js';
 import { Layers } from './layers.js';
@@ -41,6 +43,7 @@ export class App {
     this.templates = [];        // { id, title, hint?, tool?, build() -> objects } ready-made boards, from modules
     this.extraSettings = [];    // { key, label, options:[[value,label]], onChange, kit? } added to the Settings panel by modules
     this.topActions = [];       // { act, icon, label, run(app) } extra buttons in the board's top bar, from modules
+    this.inserts = [];          // { id, group, label, icon, run(app), kit? } things in the board's Insert panel, from modules
     this.kits = [];             // { id, label, about } subject kits; tools, samples and settings with kit:<id> show only while it is on
     this.interceptTap = null;   // (worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
@@ -88,6 +91,7 @@ export class App {
     this.bus.emit('ui');
   }
   get visibleTools() { return this.toolOrder.filter((id) => this.kitOn(this.tools.get(id).kit)); }
+  get visibleInserts() { return this.inserts.filter((t) => this.kitOn(t.kit)); }
   get visibleTemplates() { return this.templates.filter((t) => this.kitOn(t.kit)); }
 
   setTool(id) {
@@ -236,6 +240,43 @@ export class App {
     }
     this.history.record(cmds.length === 1 ? cmds[0] : { op: 'batch', cmds });
   }
+
+  // Live resize or turn of several objects: fn(original, type) gives each one's patch.
+  beginTransform(ids) { this.xf = new Map([...ids].map((id) => this.byId(id)).filter(Boolean).map((o) => [o.id, { orig: structuredClone(o), keys: new Set() }])); }
+  transformLive(fn) {
+    for (const [id, e] of this.xf || []) {
+      const o = this.byId(id), patch = fn(e.orig, this.types.get(e.orig.type));
+      if (!o || !patch) continue;
+      Object.keys(patch).forEach((k) => e.keys.add(k));
+      Object.assign(o, patch); this.cache.delete(id);
+    }
+    this.invalidate('objects', 'overlay');
+  }
+  endTransform(keep = true) {
+    const cmds = [], pid = this.page.id;
+    for (const [id, e] of this.xf || []) {
+      const o = this.byId(id), keys = [...e.keys];
+      if (!o || !keys.length) continue;
+      const before = pick(e.orig, keys), after = pick(o, keys);
+      if (!keep) { Object.assign(o, before); this.cache.delete(id); } else if (JSON.stringify(before) !== JSON.stringify(after)) cmds.push({ op: 'update', page: pid, id, before, after });
+    }
+    this.xf = null;
+    if (cmds.length) this.history.record(cmds.length === 1 ? cmds[0] : { op: 'batch', cmds });
+    this.invalidate('objects', 'overlay');
+  }
+
+  // Add something in the middle of what is showing, selected and ready to move.
+  place(obj) {
+    const v = this.view.visible(), o = { id: uuid(), ...obj };
+    const b = this.types.get(o.type).prepare({ ...o }, this).bounds;
+    const off = 14 * (this._placed = ((this._placed || 0) + 1) % 6); // several in a row do not hide each other
+    Object.assign(o, this.types.get(o.type).translate(o, Math.round((v.x0 + v.x1) / 2 - (b.x0 + b.x1) / 2) + off, Math.round((v.y0 + v.y1) / 2 - (b.y0 + b.y1) / 2) + off));
+    this.exec({ op: 'add', page: this.page.id, obj: o });
+    this.setTool('select'); this.select([o.id]);
+    return o;
+  }
+  // Resolves when every picture and equation on these pages can be drawn.
+  ready(pages = [this.page]) { return Promise.all(pages.flatMap((p) => p.objects.map((o) => this.types.get(o.type)?.ready?.(o, this)))); }
 
   // Live edit of one object (bending a line, dragging its end): changed in place while dragging,
   // then recorded as one update command.
@@ -477,7 +518,8 @@ export class App {
   }
 
   // Current page as a PNG: everything drawn, plus a margin; no toolbar, selection or laser.
-  exportPNG() {
+  async exportPNG() {
+    await this.ready();
     const pg = this.page;
     const b = this.contentBounds() || this.view.visible();
     const pad = 40, r = { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad };

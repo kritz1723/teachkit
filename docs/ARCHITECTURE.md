@@ -102,7 +102,7 @@ Original steps:
 4. Select/move, shapes, text, laser, clean mode, backgrounds, pages, PNG export.
 5. Ports and attachment, stickies, connectors.
 6. Circuit symbols, wires, junctions, netlist with unit tests. Freeze format v1.
-7. Equations (KaTeX) and image assets.
+7. Equations and image assets. *(done: `equation.js` keeps the LaTeX and size and draws MathJax SVG outlines, chosen over KaTeX because the board is a canvas; `image.js`; pictures cached in `js/core/pictures.js`; resize and turn via type hooks `scale`, `rotate`, `freeScale` and `js/core/xform.js`; `app.inserts` fills the Insert panel; `app.ready(pages)` waits for pictures before an export.)*
 8. Notes library, PDF export, student handout export.
 9. Drive.
 10. Measuring tools, shape snap, stamps, diagram parts.

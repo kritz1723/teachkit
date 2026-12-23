@@ -19,8 +19,9 @@ export class UI {
     this.pager = r.querySelector('#pager');
     this.panel = r.querySelector('#settings');
     this.menu = r.querySelector('#menu');
+    this.ins = r.querySelector('#insert');
     this.toastEl = r.querySelector('#toast');
-    for (const el of [this.rail, this.opts, this.top, this.pager, this.panel, this.menu, r.querySelector('#reveal')]) {
+    for (const el of [this.rail, this.opts, this.top, this.pager, this.panel, this.menu, this.ins, r.querySelector('#reveal')]) {
       el.addEventListener('click', (e) => this.click(e));
     }
     this.buildPager();
@@ -34,7 +35,7 @@ export class UI {
     app.bus.on('kits', () => { this.buildPanel(); this.buildMenu(); });
     app.bus.on('update', () => this.refreshUpdate());
     app.bus.on('toast', ({ msg, ms }) => this.toast(msg, ms));
-    app.bus.on('escape', () => { this.showPanel(false); this.showMenu(false); r.querySelector('#editor').hidden = true; });
+    app.bus.on('escape', () => { this.showPanel(false); this.showMenu(false); this.showInsert(false); r.querySelector('#editor').hidden = true; });
   }
 
   btn(act, icon, label, { on, arg, dis, key, text } = {}) {
@@ -51,6 +52,7 @@ export class UI {
     this.refreshOpts();
     this.top.innerHTML = `
       ${this.btn('menu', icons.board, 'Board: save, open, image, new', { on: !this.menu.hidden })}
+      ${a.visibleInserts.length ? this.btn('insert', icons.insert, 'Insert: equation, picture and more', { on: !this.ins.hidden, text: 'Insert' }) : ''}
       ${a.topActions.map((x) => this.btn('top', x.icon, x.label, { arg: x.act })).join('')}
       ${this.btn('bg', icons.grid, 'Background: ' + BACKGROUNDS[a.page.bg])}
       ${this.btn('clear', icons.trash, 'Clear page')}
@@ -220,8 +222,20 @@ export class UI {
     this.statusEl.textContent = msg;
   }
 
-  showPanel(show) { this.panel.hidden = !show; if (show) this.menu.hidden = true; this.refresh(); }
-  showMenu(show) { this.menu.hidden = !show; if (show) { this.panel.hidden = true; this.refreshRecent(); this.refreshApp(); this.refreshClass(); } this.refresh(); }
+  // Insert panel: everything modules offer in app.inserts, by group.
+  showInsert(show) {
+    this.ins.hidden = !show;
+    if (show) {
+      this.panel.hidden = this.menu.hidden = true;
+      const groups = new Map();
+      for (const x of this.app.visibleInserts) groups.set(x.group, [...(groups.get(x.group) || []), x]);
+      this.ins.innerHTML = '<h2>Insert</h2>' + [...groups].map(([g, list]) => `${g === 'Add' ? '' : `<h3>${esc(g)}</h3>`}<div class="ins-grid">${list.map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.label)}">${x.icon}<span>${esc(x.label)}</span></button>`).join('')}</div>`).join('');
+    }
+    this.refresh();
+  }
+
+  showPanel(show) { this.panel.hidden = !show; if (show) this.menu.hidden = this.ins.hidden = true; this.refresh(); }
+  showMenu(show) { this.menu.hidden = !show; if (show) { this.panel.hidden = this.ins.hidden = true; this.refreshRecent(); this.refreshApp(); this.refreshClass(); } this.refresh(); }
 
   async refreshClass() {
     const cur = this.app.note.class || '', names = classes.list(await this.app.storage.listNotes());
@@ -256,6 +270,8 @@ export class UI {
       case 'color': if (t.onColor) t.onColor(arg); else a.style[a.toolId].color = arg; this.refresh(); break;
       case 'width': if (t.onWidth) t.onWidth(+arg); else a.style[a.toolId].w = +arg; this.refresh(); break;
       case 'action': t.onAction?.(arg); this.refresh(); break;
+      case 'insert': this.showInsert(this.ins.hidden); break;
+      case 'ins': this.showInsert(false); a.inserts.find((x) => x.id === arg)?.run(a); break;
       case 'undo': a.undo(); break;
       case 'redo': a.redo(); break;
       case 'clear': a.clearPage(); break;

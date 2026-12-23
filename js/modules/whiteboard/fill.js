@@ -4,6 +4,7 @@
 //   - anywhere else: the area round the tap is found from what is drawn on screen (pen lines,
 //     shapes, text…), small gaps in hand-drawn lines are bridged, and the area is stored as a
 //     'fill' object: outlines in board units, drawn even-odd so holes (islands) stay empty.
+import { scaleList, rotateList } from '../../core/xform.js';
 import { uuid } from '../../core/scene.js';
 
 export const FILL_COLORS = ['#ffe066', '#74c0fc', '#8ce99a', '#ffa8a8', '#b197fc', '#ffc078', '#dee2e6', '#1d1d1f'];
@@ -163,6 +164,8 @@ export const fillType = {
   lowHit: true,    // lines drawn over a fill are picked first
   eraseLast: true, // the eraser removes a fill only when it touched nothing else
   translate(o, dx, dy) { return { paths: o.paths.map((q) => q.map((v, i) => +(v + (i % 2 ? dy : dx)).toFixed(1))) }; },
+  scale: (o, fx, fy, ax, ay) => ({ paths: o.paths.map((q) => scaleList(q, 2, fx, fy, ax, ay)) }),
+  rotate: (o, ang, cx, cy) => ({ paths: o.paths.map((q) => rotateList(q, 2, ang, cx, cy)) }),
   migrate: (o) => o,
 };
 
