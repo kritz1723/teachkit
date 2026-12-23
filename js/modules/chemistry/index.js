@@ -5,6 +5,10 @@ import { boxBounds, inBox, scaleBox } from '../../core/xform.js';
 import { uuid } from '../../core/scene.js';
 import { ELEMENTS, BY_SYMBOL, FAMILIES, shells, massText } from './elements.js';
 import { balance, toTex, molarMass, pretty } from './formula.js';
+import { installMolecules } from './molecule.js';
+import { CHEM_SIMS } from './sims.js';
+import { addSims, insertSims } from '../sims/index.js';
+import { icons } from '../../core/icons.js';
 import { texToSvg } from '../whiteboard/equation.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -128,5 +132,11 @@ export default {
     app.registerType('element', elementType);
     const add = (id, label, icon, run) => app.inserts.push({ id, group: 'Chemistry', kit: 'chemistry', label, icon, run: () => run(app) });
     add('ptable', 'Periodic table', ICONS.table, () => openTable(app)); add('balance', 'Balance an equation', ICONS.balance, openBalance); add('molar', 'Molar mass', ICONS.mass, openMass);
+    installMolecules(app, icons.eraser);
+    addSims(CHEM_SIMS);
+    insertSims(app, 'Chemistry simulations', CHEM_SIMS, {
+      particles: i('<rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="7" cy="16" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="17" cy="16" r="2"/><circle cx="9.500" cy="11.500" r="2"/><circle cx="16" cy="8" r="2"/>'),
+      titration: i('<path d="M10.500 2v7l1.500 2 1.500-2V2M12 11v2M10 13h4l4 8H6zM8 18h8"/>'), atom: i('<circle cx="12" cy="12" r="2.500"/><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="3.500" r="1.200"/><circle cx="12" cy="20.500" r="1.200"/>'),
+    });
   },
 };

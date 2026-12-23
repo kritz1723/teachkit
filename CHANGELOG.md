@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: chemistry structures and simulations
+- **Draw a molecule**: drag from an atom to add another, drag onto an atom to join, tap a bond for single, double or triple. An atom with too many bonds gets a red ring and a message. Fill in or take away hydrogens with one tap; show it as letters or as balls and sticks; the formula and molar mass are in the panel. 12 ready-made molecules and rings.
+- **Solid, liquid, gas**: particles with a temperature slider.
+- **Titration**: run in the base by the mL or 0.1 mL, or play it; pH curve, three indicators, strong and weak acids and bases.
+- **Atom and ion model** for the first 20 elements.
+### Fixed
+- Panels no longer scroll sideways when a menu has long names.
+### Docs
+- README, ideas list, handoff and architecture brought up to date.
+
 ### Added: chemistry kit, everyday tools
 - **Periodic table**: all 118 elements with mass, group, state and electron arrangement; highlight a family; put an element's tile on the board.
 - **Balance an equation**: type `C3H8 + O2 -> CO2 + H2O`, charges and states included. It can go on the board unbalanced with the answer under a cover. If it cannot be balanced it says why.
