@@ -47,9 +47,9 @@ export class App {
     this.inserts = [];          // { id, group, label, icon, run(app), kit? } things in the board's Insert panel, from modules
     this.kits = [];             // { id, label, about } subject kits; tools, samples and settings with kit:<id> show only while it is on
     this.overlays = [];         // fn(ctx) drawn above the board in screen coordinates (e.g. the ruler)
-    this.grab = null;           // (worldPoint) -> a tool that takes this press over (e.g. moving the ruler), or null
+    this.grabs = [];            // fn(worldPoint) -> a tool that takes this press over (e.g. moving the ruler), or null
     this.guide = null;          // (worldPoint) -> fn(point) keeping ink on an edge that starts there, or null
-    this.interceptTap = null;   // (worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
+    this.taps = [];             // fn(worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
     this.note = newNote();
     this.pageIndex = 0;
@@ -74,6 +74,9 @@ export class App {
     this.bus.on('change', () => this.scheduleSave(600));
     this.bus.on('view', () => this.scheduleSave(2000));
   }
+
+  interceptTap(pt) { return this.taps.some((f) => f(pt)); }
+  grab(pt) { for (const f of this.grabs) { const t = f(pt); if (t) return t; } return null; }
 
   get page() { return this.note.pages[this.pageIndex]; }
 
@@ -128,10 +131,11 @@ export class App {
   // Topmost object under (x, y). Types marked lowHit (wires, connectors) only win when nothing else is there.
   objectAt(x, y, r, mode = 'select', filter) {
     const objs = this.page.objects;
-    for (const low of [false, true]) {
+    const rank = (o, t) => (t.lowHit ? 2 : t.zIndex?.(o) === 2 ? 0 : 1); // covers lie on top of everything
+    for (const pass of [0, 1, 2]) {
       for (let i = objs.length - 1; i >= 0; i--) {
         const o = objs[i], t = this.types.get(o.type);
-        if (!t || !!t.lowHit !== low || this.hidden.has(o.id) || (filter && !filter(o, t))) continue;
+        if (!t || rank(o, t) !== pass || this.hidden.has(o.id) || (filter && !filter(o, t))) continue;
         const c = this.prep(o), b = c?.bounds;
         if (!b || x + r < b.x0 || x - r > b.x1 || y + r < b.y0 || y - r > b.y1) continue;
         if (t.hitTest ? t.hitTest(o, x, y, r, this, mode) : true) return o;
@@ -619,8 +623,10 @@ export class App {
     else if (pg.bg === 'lined') { lines(g * 1.6, '#cfdcec', false); }
   }
 
+  // skipHidden false = for a file or picture: this.printing lets types leave their buttons out
   drawObjects(ctx, vis, skipHidden = true) {
-    for (const pass of [0, 1]) {
+    this.printing = !skipHidden;
+    for (const pass of [0, 1, 2]) {
       for (const o of this.page.objects) {
         if (skipHidden && this.hidden.has(o.id)) continue;
         const t = this.types.get(o.type);
@@ -630,6 +636,7 @@ export class App {
         t.render(ctx, o, c, this);
       }
     }
+    this.printing = false;
   }
 
   renderBg() {

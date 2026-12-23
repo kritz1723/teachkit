@@ -18,7 +18,7 @@ export class Measure {
   constructor(app) {
     this.app = app; this.items = new Map(); this.cursor = 'grab';
     app.overlays.push((ctx) => this.draw(ctx));
-    app.grab = (pt) => this.take(pt);
+    app.grabs.push((pt) => this.take(pt));
     app.guide = (pt) => this.edge(pt);
   }
   toggle(kind) {
