@@ -9,7 +9,7 @@ const CACHE = 'chalklab-' + VERSION;
 // Vendored libraries live in versioned folders (vendor/pdfjs-6.5.438/…) and never change, so they
 // are kept in their own cache across app updates and served from it first.
 const VENDOR = 'chalklab-vendor';
-const VENDOR_PRECACHE = ['vendor/pdfjs-6.5.438/pdf.min.mjs', 'vendor/pdfjs-6.5.438/pdf.worker.min.mjs'];
+const VENDOR_PRECACHE = ['vendor/pdfjs-6.5.438/pdf.min.mjs', 'vendor/pdfjs-6.5.438/pdf.worker.min.mjs', 'vendor/mathjax-3.2.2/tex-svg-full.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

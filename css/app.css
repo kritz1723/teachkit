@@ -96,6 +96,21 @@ output { color: var(--muted); }
 .save[data-state=error], .save[data-state=off] { color: #b42318; }
 .close { width: 100%; height: 40px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
 
+/* Insert panel */
+.ins-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
+.ins { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 68px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; font-size: 13px; line-height: 1.2; text-align: center; }
+.ins:hover { background: var(--hover); }
+.ins svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Equation dialog */
+.fb.eq { width: min(600px, 100%); }
+.eq-view { min-height: 92px; display: grid; place-items: center; overflow: auto; padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.eq-view img { max-width: 100%; }
+.eq-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.eq-parts button { min-width: 38px; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+.eq-parts button:hover { background: var(--hover); }
+.eq textarea { font-family: ui-monospace, Consolas, monospace; }
+
 /* Toast */
 #toast {
   position: absolute; left: 50%; top: 16px; transform: translate(-50%, -8px); opacity: 0; pointer-events: none;
@@ -103,11 +118,11 @@ output { color: var(--muted); }
   background: #1d1d1f; color: #fff; box-shadow: var(--shadow); transition: opacity .2s, transform .2s;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
-@media (min-width: 901px) { #toast { max-width: min(560px, calc(100% - 600px)); } }
+@media (min-width: 901px) { #toast { top: auto; bottom: 72px; } } /* clear of the tabs and tool options */
 
 /* Clean mode (H): nothing but the board */
 #reveal { display: none; }
-.clean #tabs, .clean #rail, .clean #pager, .clean #settings, .clean #menu, .clean #opts, .clean #top, .clean #editor { display: none; }
+.clean #tabs, .clean #rail, .clean #pager, .clean #settings, .clean #menu, .clean #insert, .clean #opts, .clean #top, .clean #editor { display: none; }
 .clean #reveal {
   display: grid; place-items: center; position: absolute; left: 8px; top: 8px; width: 32px; height: 32px;
   border: 0; border-radius: 8px; background: var(--ui); box-shadow: var(--shadow); opacity: .35; cursor: pointer; padding: 0;
@@ -155,6 +170,8 @@ output { color: var(--muted); }
 /* narrow phones: the tab bar and the board buttons do not fit on one line, so the board buttons go below */
 @media (max-width: 600px) {
   #top { top: 60px; }
+  #top .btn.txt span { display: none; }
+  #top .btn.txt { width: var(--b); padding: 0; justify-content: center; }
   .panel { top: 108px; max-height: calc(100% - 180px); }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

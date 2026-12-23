@@ -8,6 +8,8 @@ import { textType, TextTool } from './text.js';
 import { LaserTool } from './laser.js';
 import { stickyType, StickyTool, STICKY_COLORS } from './sticky.js';
 import { connectorType, ConnectorTool } from './connector.js';
+import { imageType, installImages } from './image.js';
+import { equationType, openEquation } from './equation.js';
 import { fillType, FillTool, FILL_COLORS } from './fill.js';
 
 export const PEN_COLORS = ['#1d1d1f', '#1f5bd8', '#d62828', '#2a9d3a', '#f08c00', '#7b3fe4'];
@@ -22,6 +24,15 @@ export default {
     app.registerType('sticky', stickyType);
     app.registerType('connector', connectorType);
     app.registerType('fill', fillType);
+    app.registerType('image', imageType);
+    app.registerType('equation', equationType);
+    const pickImage = installImages(app);
+    app.inserts.push(
+      { id: 'equation', group: 'Add', label: 'Equation', icon: icons.equation, run: () => openEquation(app) },
+      { id: 'image', group: 'Add', label: 'Picture', icon: icons.image, run: pickImage },
+    );
+    const oneEq = (o) => o.length === 1 && o[0].type === 'equation';
+    app.selectionActions.push({ act: 'eq-edit', label: 'Edit equation', icon: icons.edit, when: oneEq, run: (o) => openEquation(app, o[0]) });
     Object.assign(app.style, {
       pen: { color: PEN_COLORS[0], w: 3 },
       highlighter: { color: HL_COLORS[0], w: 22 },

@@ -40,5 +40,8 @@ export const icons = {
   prev: s('<path d="M15 5l-7 7 7 7"/>'),
   next: s('<path d="M9 5l7 7-7 7"/>'),
   plus: s('<path d="M12 5v14M5 12h14"/>'),
+  equation: s('<path d="M4 6h7l-4 6 4 6H4"/><path d="M14 11l6 7M20 11l-6 7"/>'),
+  image: s('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M4 18l5-5 3 3 4-5 5 6"/>'),
+  insert: s('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
   minus: s('<path d="M5 12h14"/>'),
 };

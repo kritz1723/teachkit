@@ -1,6 +1,7 @@
 // Select tool: tap to select (Shift adds), drag a box to select several, drag to move,
 // double tap to edit, Delete to remove, colour swatch to recolour.
 import { icons } from '../../core/icons.js';
+import { dragScale } from '../../core/xform.js';
 import { isLine, midOf, bendThrough } from './shapes.js';
 
 export class SelectTool {
@@ -61,9 +62,51 @@ export class SelectTool {
     }
   }
 
+  // Anything else that can be resized: corner handles (and sides for boxes), and a round handle
+  // above to turn it. Several things resize and turn together. Attached arrows just follow.
+  frame() {
+    const a = this.app;
+    if (this.handles()) return null;
+    const objs = a.selectedObjects().filter((o) => o.type !== 'connector');
+    if (!objs.length) return null;
+    const types = objs.map((o) => a.types.get(o.type));
+    if (!types.every((t) => t?.scale)) return null;
+    const bs = objs.map((o) => a.prep(o).bounds);
+    const b = { x0: Math.min(...bs.map((q) => q.x0)), y0: Math.min(...bs.map((q) => q.y0)), x1: Math.max(...bs.map((q) => q.x1)), y1: Math.max(...bs.map((q) => q.y1)) };
+    const free = objs.length === 1 && !!types[0].freeScale?.(objs[0]), p = 5 / a.view.v.zoom, mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+    const list = [['nw', b.x0 - p, b.y0 - p], ['ne', b.x1 + p, b.y0 - p], ['se', b.x1 + p, b.y1 + p], ['sw', b.x0 - p, b.y1 + p]];
+    if (free) list.push(['n', mx, b.y0 - p], ['e', b.x1 + p, my], ['s', mx, b.y1 + p], ['w', b.x0 - p, my]);
+    if (types.every((t) => t.rotate)) list.push(['turn', mx, b.y0 - 30 / a.view.v.zoom]);
+    return { ids: objs.map((o) => o.id), b, free, list };
+  }
+  frameAt(pt) {
+    const f = this.frame(), r = 11 / this.app.view.v.zoom;
+    const q = f?.list.find((q) => Math.hypot(q[1] - pt.x, q[2] - pt.y) <= r);
+    return q ? { ...f, k: q[0] } : null;
+  }
+  dragFrame(pt) {
+    const { b, k, free } = this.fr;
+    if (k === 'turn') {
+      const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+      let ang = Math.atan2(pt.y - cy, pt.x - cx) + Math.PI / 2;
+      const step = pt.shift ? Math.PI / 12 : Math.PI / 4, near = Math.round(ang / step) * step; // catches on 45° steps; Shift: every 15°
+      if (pt.shift || Math.abs(ang - near) < 0.05) ang = near;
+      this.app.transformLive((o, t) => t.rotate(o, ang, cx, cy));
+      return;
+    }
+    const s = dragScale(b, k, pt.x, pt.y, !free || pt.shift);
+    this.app.transformLive((o, t) => t.scale(o, s.fx, s.fy, s.ax, s.ay));
+  }
+  hoverMove(pt) {
+    const f = this.frameAt(pt), k = f?.k;
+    this.app.setCursor(!k ? null : k === 'turn' ? 'grab' : { n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', nw: 'nwse-resize', se: 'nwse-resize' }[k] || 'nesw-resize');
+  }
+
   begin(pt, info) {
     const a = this.app;
     this.start = pt; this.mode = null; this.rect = null;
+    const f = !info.shift && this.frameAt(pt);
+    if (f) { this.mode = 'frame'; this.fr = f; a.beginTransform(f.ids); return; }
     const h = !info.shift && this.handleAt(pt);
     if (h) { this.mode = 'handle'; this.handle = h; a.beginEdit(h.o.id, ['x1', 'y1', 'x2', 'y2', 'cx', 'cy']); return; }
     const hit = a.objectAt(pt.x, pt.y, 8 / a.view.v.zoom, 'select');
@@ -100,6 +143,7 @@ export class SelectTool {
     if (!q) return;
     let dx = q.x - this.start.x, dy = q.y - this.start.y;
     if (this.mode === 'handle') { this.dragHandle(q); return; }
+    if (this.mode === 'frame') { this.dragFrame(q); return; }
     if (this.mode === 'move') {
       if (this.anchor) {
         const g = a.page.grid || 20;
@@ -122,6 +166,7 @@ export class SelectTool {
 
   end() {
     if (this.mode === 'handle') this.app.endEdit();
+    if (this.mode === 'frame') this.app.endTransform();
     if (this.mode === 'move') this.app.endMove();
     if (this.mode === 'marquee') this.app.bus.emit('ui');
     this.mode = null; this.rect = null;
@@ -130,6 +175,7 @@ export class SelectTool {
 
   cancel() {
     if (this.mode === 'handle') this.app.cancelEdit();
+    if (this.mode === 'frame') this.app.endTransform(false);
     if (this.mode === 'move') { this.app.moveBy(0, 0); this.app.endMove(); }
     this.mode = null; this.rect = null;
     this.app.invalidate('overlay');
@@ -144,6 +190,22 @@ export class SelectTool {
         const s = v.toScreen(q.x, q.y);
         ctx.beginPath(); ctx.arc(s.sx, s.sy, q.k === 'bend' ? 7 : 6, 0, Math.PI * 2);
         ctx.fillStyle = q.k === 'bend' ? '#1f5bd8' : '#fff'; ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    const f = (!this.mode || this.mode === 'frame') && !h && this.frame();
+    if (f) {
+      const v = this.app.view;
+      ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = '#1f5bd8'; ctx.fillStyle = '#fff';
+      for (const [k, x, y] of f.list) {
+        const s = v.toScreen(x, y);
+        ctx.beginPath();
+        if (k === 'turn') {
+          const top = v.toScreen(x, f.b.y0);
+          ctx.moveTo(top.sx, top.sy - 5); ctx.lineTo(s.sx, s.sy); ctx.stroke();
+          ctx.beginPath(); ctx.arc(s.sx, s.sy, 7, 0, Math.PI * 2);
+        } else ctx.rect(s.sx - 5, s.sy - 5, 10, 10);
+        ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }

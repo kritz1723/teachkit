@@ -1,5 +1,6 @@
 // 'stroke' object type: { pts:[x,y,p,...], color, w, kind:'pen'|'hl' }
 import { widthAt, resample, distToSeg, boundsOf } from '../../core/geom.js';
+import { scaleList, rotateList } from '../../core/xform.js';
 
 export const HL_ALPHA = 0.35;
 
@@ -82,5 +83,7 @@ export const strokeType = {
     return false;
   },
   translate(o, dx, dy) { return { pts: o.pts.map((v, i) => (i % 3 === 0 ? v + dx : i % 3 === 1 ? v + dy : v)) }; },
+  scale: (o, fx, fy, ax, ay) => ({ pts: scaleList(o.pts, 3, fx, fy, ax, ay), w: +(o.w * fx).toFixed(2) }), // ink thickens as it grows
+  rotate: (o, ang, cx, cy) => ({ pts: rotateList(o.pts, 3, ang, cx, cy) }),
   migrate: (o) => o,
 };

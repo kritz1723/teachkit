@@ -1,6 +1,7 @@
 // 'sticky' type { x, y, w, h, text, color }: ports n/e/s/w. Tap with the sticky tool to add one.
 import { editText, wrap, FONT } from '../../core/editor.js';
 import { uuid } from '../../core/scene.js';
+import { scaleBox } from '../../core/xform.js';
 
 const PAD = 12, SIZE = 18, LH = 1.3;
 export const STICKY_COLORS = ['#fff3a3', '#ffd6e0', '#cfe8ff', '#d4f5c9', '#ffe0b8'];
@@ -20,6 +21,8 @@ export const stickyType = {
   },
   hitTest(o, x, y, r) { return x >= o.x - r && x <= o.x + o.w + r && y >= o.y - r && y <= o.y + o.h + r; },
   translate: (o, dx, dy) => ({ x: o.x + dx, y: o.y + dy }),
+  scale: scaleBox,
+  freeScale: () => true,
   ports(o) {
     const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
     return [

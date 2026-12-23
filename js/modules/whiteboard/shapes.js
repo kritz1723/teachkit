@@ -1,5 +1,6 @@
 // 'shape' type: line / arrow { x1,y1,x2,y2 } and rect / ellipse { x,y,w,h,rot }. Shift constrains.
 import { distToSeg } from '../../core/geom.js';
+import { turn, toLocal, toWorld, boxBounds, drawTurned, scaleBox, rotateBox } from '../../core/xform.js';
 import { icons } from '../../core/icons.js';
 import { uuid } from '../../core/scene.js';
 
@@ -92,8 +93,8 @@ function build(o) {
 
 function bounds(o) {
   const pad = lw(o) / 2 + (o.kind === 'arrow' ? headLen(lw(o)) : 0) + 1;
-  if (isAxes(o)) { const p2 = pad + headLen(lw(o)) + 22; return { x0: o.x - p2, y0: o.y - p2, x1: o.x + o.w + p2, y1: o.y + o.h + p2 }; }
-  if (isBox(o)) return { x0: o.x - pad, y0: o.y - pad, x1: o.x + o.w + pad, y1: o.y + o.h + pad };
+  if (isAxes(o)) return boxBounds(o, pad + headLen(lw(o)) + 22);
+  if (isBox(o)) return boxBounds(o, pad);
   const pts = polyline(o), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   return { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad };
 }
@@ -125,10 +126,11 @@ export function renderShape(ctx, o, c) {
 
 export const shapeType = {
   prepare(o) { return { ...build(o), bounds: bounds(o) }; },
-  render(ctx, o, c) { renderShape(ctx, o, c); },
+  render(ctx, o, c) { if (isBox(o)) drawTurned(ctx, o, () => renderShape(ctx, o, c)); else renderShape(ctx, o, c); },
   zIndex: (o) => (isBox(o) && typeof o.fill === 'string' ? 0 : 1), // a paint-filled box sits under the ink
   hitTest(o, x, y, r, app, mode) {
     const tol = r + lw(o) / 2 + 2;
+    if (isBox(o)) [x, y] = toLocal(o, x, y);
     if (!isBox(o)) {
       const pts = polyline(o);
       for (let i = 0; i < pts.length - 1; i++) if (distToSeg(x, y, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) <= tol) return true;
@@ -158,13 +160,27 @@ export const shapeType = {
     if (curved(o)) { m.cx = o.cx + dx; m.cy = o.cy + dy; }
     return m;
   },
+  freeScale: (o) => isBox(o) && !o.rot,
+  scale(o, fx, fy, ax, ay) {
+    if (isBox(o)) return scaleBox(o, fx, fy, ax, ay);
+    const X = (x) => ax + (x - ax) * fx, Y = (y) => ay + (y - ay) * fy;
+    const m = { x1: X(o.x1), y1: Y(o.y1), x2: X(o.x2), y2: Y(o.y2) };
+    if (curved(o)) { m.cx = X(o.cx); m.cy = Y(o.cy); }
+    return m;
+  },
+  rotate(o, ang, cx, cy) {
+    if (isBox(o)) return rotateBox(o, ang, cx, cy);
+    const [x1, y1] = turn(o.x1, o.y1, cx, cy, ang), [x2, y2] = turn(o.x2, o.y2, cx, cy, ang), m = { x1, y1, x2, y2 };
+    if (curved(o)) [m.cx, m.cy] = turn(o.cx, o.cy, cx, cy, ang);
+    return m;
+  },
   ports(o) {
     if (!isBox(o) || isAxes(o)) return [];
     const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
     return [
       { name: 'n', x: cx, y: o.y, kind: 'side' }, { name: 'e', x: o.x + o.w, y: cy, kind: 'side' },
       { name: 's', x: cx, y: o.y + o.h, kind: 'side' }, { name: 'w', x: o.x, y: cy, kind: 'side' },
-    ];
+    ].map((p) => { const [x, y] = toWorld(o, p.x, p.y); return { ...p, x, y }; });
   },
   migrate: (o) => o,
 };

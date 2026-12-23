@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
+
+- **Equations** (Insert > Equation): type LaTeX or press buttons (fraction, root, Greek, matrix, chemistry), see it as you type, put it on the board; double tap to edit. MathJax 3.2.2 vendored; works offline.
+- **Pictures** (Insert > Picture, paste, or drop a file on the board): large photos are made smaller, ink draws over them, the eraser leaves them alone.
+- **Resize and turn**: selected things have corner handles, side handles for boxes and sticky notes, and a round handle to turn. Works on several things together, one undo step.
+- Insert button in the top bar; other modules can add to it. Messages now show at the bottom on wide screens, clear of the tabs.
 ### Added
 - **Classes and lessons**: on Home, make classes (e.g. "Grade 10 Physics"); each shows its lessons in order (Lesson 1, 2, 3…) with New lesson, Rename and Delete class. Every board card has a class menu (move it) and a Copy button (e.g. reuse last year's lesson). The Board menu has a Class field. Boards keep an optional `class` field; older boards have none and load as before.
 - **Lesson from book marks**: tick saved marks from any of your books, name the lesson and pick its class; ChalkLab makes the board, one problem or diagram per page (or all on one page), each linking back to its book page. On Home (in a class) and in Material.

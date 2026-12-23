@@ -19,6 +19,7 @@ export const textType = {
     return x >= b.x0 - r && x <= b.x1 + r && y >= b.y0 - r && y <= b.y1 + r;
   },
   translate: (o, dx, dy) => ({ x: o.x + dx, y: o.y + dy }),
+  scale: (o, fx, fy, ax, ay) => ({ x: ax + (o.x - ax) * fx, y: ay + (o.y - ay) * fy, size: +(o.size * fx).toFixed(2) }),
   edit(o, app) {
     editText(app, {
       x: o.x, y: o.y, text: o.text, size: o.size, color: o.color, hideId: o.id,
