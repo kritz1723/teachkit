@@ -5,8 +5,9 @@
 import { scaleBox, inBox } from '../../core/xform.js';
 import { FONT } from '../../core/editor.js';
 import { PHYSICS } from './motion.js';
+import { FIELDS } from './fields.js';
 
-export const SIMS = { ...PHYSICS };
+export const SIMS = { ...PHYSICS, ...FIELDS };
 export const addSims = (more) => Object.assign(SIMS, more);
 const W = 560, paramsOf = (o) => ({ ...SIMS[o.kind]?.params, ...o.params });
 const BTN = [['play', 34], ['reset', 74]], BR = 16, btnY = (s) => s.H - 27;
@@ -133,7 +134,9 @@ export default {
   install(app) {
     app.sims = new Sims(app);
     app.registerType('sim', simType);
-    insertSims(app, 'Physics simulations', PHYSICS, {
+    insertSims(app, 'Physics simulations', { ...PHYSICS, ...FIELDS }, {
+      collision: i('<rect x="2" y="8" width="7" height="7" rx="1"/><rect x="15" y="8" width="7" height="7" rx="1"/><path d="M2 19h20M10.500 6l1.500 2 1.500-2M12 3v2"/>'), circle: i('<circle cx="12" cy="12" r="8.500"/><path d="M12 12l6-6"/><circle cx="18" cy="6" r="2"/>'), efield: i('<circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="12" r="2.500"/><path d="M8.500 12h7M7.500 10c2-5 7-5 9 0M7.500 14c2 5 7 5 9 0"/>'),
+      bfield: i('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4"/>'), bforce: i('<path d="M2 18h6c7 0 10-4 10-12M15 8.500l3-3 3 3M4 5l3 3M7 5L4 8M10 5l3 3M13 5l-3 3"/>'),
       projectile: i('<path d="M3 20h18M4 18C7 6 14 4 19 15"/><circle cx="19.500" cy="16.500" r="1.600"/>'), optics: i('<path d="M12 3c3.500 5 3.500 13 0 18-3.500-5-3.500-13 0-18zM2 8h10l9 8M2 8l19 8"/>'),
       pendulum: i('<path d="M5 3h14M12 3l5.500 13"/><circle cx="18.300" cy="18" r="2.600"/>'), spring: i('<path d="M2 5v14M2 12h2l1.500-4 2 8 2-8 2 8 1.500-4h2"/><rect x="15" y="8" width="7" height="8" rx="1"/>'), waves: i('<path d="M2 12c2.500-9 5-9 7.500 0s5 9 7.500 0c1.300-4.500 2.700-7 5-6"/>'),
     });

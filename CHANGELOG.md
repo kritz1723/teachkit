@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: more physics simulations
+- **Collision** of two trolleys: masses, velocities, bounciness, with momentum and energy before and after.
+- **Circular motion**: force to the centre, period, and a "Cut the string" button.
+- **Electric field** of up to three charges you can drag, with a measuring point.
+- **Magnetic field** of a magnet, one or two wires, or a coil, with a compass to drag.
+- **Charge in a magnetic field**: radius and time for one circle, for a proton, an alpha particle or your own.
+
 ### Added: question bank, exit quiz and lesson plans
 - **Question bank** (Insert > In class): type questions with choices and answers, or select a problem on the board and press **Save as a question**; covers, pictures and circuits stay with it. Topics, three levels, search, and a file to move the bank to another device. Kept in this browser only.
 - **Exit quiz**: tick questions or let ChalkLab pick the ones not used for longest. They go on a new page with each answer under a cover, or one question per page. One undo takes it away.
