@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: physics simulations
+- **Insert > Physics simulations**: projectile, lens and mirror rays, pendulum, mass on a spring, waves (one, or two adding together, standing waves). Each sits on the board with play, pause and reset, and sliders when it is selected.
+- Drag the launch arrow, the object in front of a lens, the pendulum or the mass directly, with any tool. Play works while the pen is chosen.
+- Ideal textbook physics: no air resistance or friction. A large pendulum swing uses the exact period and says how far the formula is off.
+- Time is never saved: simulations start from the beginning when a board opens.
+
 ### Added: graphs of equations
 - **Insert > Graph of an equation**: type `y = x² − 3`, `y = a sin(bx)`, `x = 2` or `x² + y² = 25`; up to six on one graph, each in its own colour. Letters such as a and b become sliders and the curve moves as you drag.
 - Roots and crossing points are marked with their coordinates. A point can be dragged along a curve with any tool.
