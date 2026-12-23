@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Save as PDF** (Board menu): the whole board or one page on A4 or Letter; long pages run over several sheets without cutting through writing. **Student handout**: heading with class and date, a name line, white paper, optional ruled lines for notes.
+- **Find a board** on Home by name, class, subject, tag, or words written on it (typed text, notes, equations).
+- **Subject and tags** for each board, in the Board menu.
+
 - **Equations** (Insert > Equation): type LaTeX or press buttons (fraction, root, Greek, matrix, chemistry), see it as you type, put it on the board; double tap to edit. MathJax 3.2.2 vendored; works offline.
 - **Pictures** (Insert > Picture, paste, or drop a file on the board): large photos are made smaller, ink draws over them, the eraser leaves them alone.
 - **Resize and turn**: selected things have corner handles, side handles for boxes and sticky notes, and a round handle to turn. Works on several things together, one undo step.

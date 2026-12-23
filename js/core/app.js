@@ -493,6 +493,8 @@ export class App {
     v.y = (b.y0 + b.y1) / 2 - (top + ah / 2) / zoom;
     this.invalidate('bg', 'objects', 'overlay'); this.bus.emit('view');
   }
+  // Subject and tags, for finding the board again.
+  setBoardInfo(patch) { Object.assign(this.note, patch); this.note.updated = Date.now(); this.scheduleSave(400); }
   renameBoard(title) {
     this.note.title = title.trim() || 'Untitled board';
     this.note.updated = Date.now();
@@ -588,8 +590,15 @@ export class App {
     if (d.has('overlay')) this.renderOverlay();
   }
 
-  drawBackground(ctx, pg, r, zoom) {
-    ctx.fillStyle = PAPER;
+  // Run fn with page i as the current one (for exports), then put things back. fn must be synchronous.
+  withPage(i, fn) {
+    const was = this.pageIndex;
+    this.pageIndex = i; this._index = null;
+    try { return fn(); } finally { this.pageIndex = was; this._index = null; }
+  }
+
+  drawBackground(ctx, pg, r, zoom, paper = PAPER) {
+    ctx.fillStyle = paper;
     ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
     if (pg.bg === 'plain') return;
     const g = pg.grid || 20;

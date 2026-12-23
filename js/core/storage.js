@@ -1,5 +1,7 @@
 // Local autosave in IndexedDB (works offline). Local storage is the source of truth;
 // Drive sync (step 9) will build on this.
+import { wordsOf } from '../shell/library.js';
+
 const DB = 'teachkit', VERSION = 1; // name kept from the TeachKit days so saved boards stay
 
 function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
@@ -53,6 +55,6 @@ export class Storage {
   async listNotes() {
     if (!this.ok) return [];
     const all = await req(this.tx('notes').getAll());
-    return all.map((n) => ({ id: n.id, title: n.title, updated: n.updated, created: n.created || n.updated, cls: n.class || '', pages: n.pages?.length || 0 })).sort((a, b) => b.updated - a.updated);
+    return all.map((n) => ({ id: n.id, title: n.title, updated: n.updated, created: n.created || n.updated, cls: n.class || '', subject: n.subject || '', tags: Array.isArray(n.tags) ? n.tags : [], words: wordsOf(n), pages: n.pages?.length || 0 })).sort((a, b) => b.updated - a.updated);
   }
 }

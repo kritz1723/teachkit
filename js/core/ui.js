@@ -6,6 +6,8 @@ import { icons } from './icons.js';
 import { BACKGROUNDS } from './app.js';
 import { buildText } from '../build.js';
 import { classes, askNewClass } from '../shell/classes.js';
+import { parseTags } from '../shell/library.js';
+import { openPdfDialog } from '../shell/export.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -175,10 +177,14 @@ export class UI {
       <h2>Board</h2>
       <label class="row col"><span>Name</span><input type="text" id="board-title" maxlength="120" autocomplete="off"></label>
       <label class="row"><span>Class</span><select id="board-class" aria-label="Class of this board"></select></label>
+      <label class="row"><span>Subject</span><input type="text" id="board-subject" list="board-subjects" maxlength="60" autocomplete="off" placeholder="Physics"></label>
+      <datalist id="board-subjects"></datalist>
+      <label class="row"><span>Tags</span><input type="text" id="board-tags" maxlength="200" autocomplete="off" placeholder="revision, chapter 4"></label>
       <p class="tip">Saved automatically in this browser, also offline. Use a file to move a board to another device.</p>
       <div class="acts">
         <button class="act" data-act="export">Save to file</button>
         <button class="act" data-act="import">Open file…</button>
+        <button class="act" data-act="pdf">Save as PDF or handout…</button>
         <button class="act" data-act="png">Save page as image (PNG)</button>
         <button class="act" data-act="new">New board</button>
       </div>
@@ -193,6 +199,9 @@ export class UI {
     this.titleEl.value = this.app.note.title;
     this.titleEl.addEventListener('input', () => this.app.renameBoard(this.titleEl.value));
     this.titleEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.titleEl.blur(); });
+    this.subjEl = this.menu.querySelector('#board-subject'); this.tagsEl = this.menu.querySelector('#board-tags');
+    this.subjEl.addEventListener('change', () => this.app.setBoardInfo({ subject: this.subjEl.value.trim() }));
+    this.tagsEl.addEventListener('change', () => { const tags = parseTags(this.tagsEl.value); this.tagsEl.value = tags.join(', '); this.app.setBoardInfo({ tags }); });
     this.classEl = this.menu.querySelector('#board-class');
     this.classEl.addEventListener('change', () => {
       let c = this.classEl.value;
@@ -238,7 +247,9 @@ export class UI {
   showMenu(show) { this.menu.hidden = !show; if (show) { this.panel.hidden = this.ins.hidden = true; this.refreshRecent(); this.refreshApp(); this.refreshClass(); } this.refresh(); }
 
   async refreshClass() {
-    const cur = this.app.note.class || '', names = classes.list(await this.app.storage.listNotes());
+    this.subjEl.value = this.app.note.subject || ''; this.tagsEl.value = (this.app.note.tags || []).join(', ');
+    const all = await this.app.storage.listNotes(), cur = this.app.note.class || '', names = classes.list(all);
+    this.menu.querySelector('#board-subjects').innerHTML = [...new Set(all.map((n) => n.subject).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join('');
     if (cur && !names.includes(cur)) names.push(cur);
     this.classEl.innerHTML = `<option value="">No class</option>${names.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}<option value="\u0000new">New class…</option>`;
     this.classEl.value = cur;
@@ -270,6 +281,7 @@ export class UI {
       case 'color': if (t.onColor) t.onColor(arg); else a.style[a.toolId].color = arg; this.refresh(); break;
       case 'width': if (t.onWidth) t.onWidth(+arg); else a.style[a.toolId].w = +arg; this.refresh(); break;
       case 'action': t.onAction?.(arg); this.refresh(); break;
+      case 'pdf': this.showMenu(false); openPdfDialog(a); break;
       case 'insert': this.showInsert(this.ins.hidden); break;
       case 'ins': this.showInsert(false); a.inserts.find((x) => x.id === arg)?.run(a); break;
       case 'undo': a.undo(); break;
