@@ -56,4 +56,8 @@ Stylus: pen tablet on a PC. Owner will add more devices later, so input behaviou
 9. Google Drive (GIS token model; owner must create an OAuth client ID — write the setup guide in README).
 10. Measuring tools, shape snap, stamps, diagram parts.
 
-Next: Google sign-in + Drive (once the owner has the OAuth client ID), then R1–R3 (recognition with cost tracking), then step 7 onwards.
+All ten steps and R1–R3 are built (2026-12-23). What is left:
+- **Google Drive**: hidden until the owner makes a client ID (README, "Google Drive") and it goes into `js/modules/drive/config.js`. Then try it with a real account; so far it has only run against a stand-in.
+- **Circuit reading**: try real drawings with the owner's Claude key and use the in-app comparison to choose the default model (now Opus). So far it has only run against a stand-in.
+- **Backlog**: feedback without a GitHub account (relay), Windows installer (M5, optional).
+- **Known limits**: PDF sheets are pictures, so their text cannot be selected; circuit symbols do not resize; Simulate needs the Circuits kit on.

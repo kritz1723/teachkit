@@ -82,7 +82,7 @@ When an object moves, the core moves every attached end.
 - `requestAccessToken()` only from a click. On 401, queue the save and re-ask on the next click. Local autosave is the source of truth.
 - REST v3 via `fetch` multipart uploads. App creates the "Whiteboards" folder and stores its id. Files tagged `appProperties{teachkit:'1', noteId}`.
 - If the remote copy is newer than the last sync, ask before overwriting.
-- Sign-in does not work from `file://`; run a local server (see README). OAuth app stays in Testing mode.
+- Sign-in does not work from `file://`; run a local server (see README).
 
 ## Build order
 Steps 1–6 are done, plus the simulation proof of concept. Approved next (2026-12-20): **M1–M4**, then hand-drawn recognition (R1–R3), then step 7 onwards (M4 covers most of step 7's image assets).
@@ -104,5 +104,5 @@ Original steps:
 6. Circuit symbols, wires, junctions, netlist with unit tests. Freeze format v1.
 7. Equations and image assets. *(done: `equation.js` keeps the LaTeX and size and draws MathJax SVG outlines, chosen over KaTeX because the board is a canvas; `image.js`; pictures cached in `js/core/pictures.js`; resize and turn via type hooks `scale`, `rotate`, `freeScale` and `js/core/xform.js`; `app.inserts` fills the Insert panel; `app.ready(pages)` waits for pictures before an export.)*
 8. Notes library, PDF export, student handout export. *(done: search in `js/shell/library.js`, shown on Home; `js/core/pdfout.js` writes the PDF and plans the sheets, one JPEG per sheet at 200 dpi; `js/shell/export.js` draws them and has the dialog; `app.withPage(i, fn)` draws a page that is not showing.)*
-9. Drive.
+9. Drive. *(code done, hidden until `js/modules/drive/config.js` has a client ID: `api.js` (sign-in and REST calls), `sync.js` (rules, no DOM, tested with fakes), `index.js` (Home card, `app.account`). What both sides looked like last time is kept per teacher in meta `drive:<teacherId>`. `storage.owners` and `storage.profile` decide whose boards are listed. Home sections from modules: `app.homeCards`.)*
 10. Measuring tools, shape snap, stamps, diagram parts. *(done: `whiteboard/measure.js` on the hooks `app.overlays`, `app.grab` (takes over a press) and `app.guide` (keeps ink on an edge); `whiteboard/tidy.js`; `whiteboard/stamps.js`; `modules/diagrams/` type `part`, kits `physics` and `maths`.)*

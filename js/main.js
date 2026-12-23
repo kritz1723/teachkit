@@ -9,6 +9,7 @@ import whiteboard from './modules/whiteboard/index.js';
 import circuits from './modules/circuits/index.js';
 import diagrams from './modules/diagrams/index.js';
 import material from './modules/material/index.js';
+import drive from './modules/drive/index.js';
 import home from './modules/home/index.js';
 
 const app = new App(document.getElementById('app'));
@@ -20,7 +21,8 @@ const shell = new Shell(app.root, app)
   .use(whiteboard)   // board tools: pen, shapes, text, notes, connectors, laser
   .use(diagrams)     // physics and maths diagram parts (Insert panel)
   .use(circuits)     // circuit parts, wires, Simulate
-  .use(material);    // Material tab: books (M3), clips into the board (M4)
+  .use(material)     // Material tab: books (M3), clips into the board (M4)
+  .use(drive);       // Google sign-in, boards in the teacher's own Drive (needs a client ID)
 new UI(app);
 shell.start();
 app.start();         // restores the last board from local storage

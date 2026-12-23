@@ -50,18 +50,31 @@ The site is then at `https://kritz1723.github.io/teachkit/`, which also works on
 ## Pen tablets (Wacom, XP-Pen, Huion) on Windows
 
 Chrome only gets pen pressure when **Windows Ink** is on in the tablet driver (Wacom: Tablet Properties → Mapping → Use Windows Ink).
-Open **Settings** (gear) in TeachKit: the readout shows whether your pen is seen as a pen, with pressure, or as a mouse.
+Open **Settings** (gear) in ChalkLab: the readout shows whether your pen is seen as a pen, with pressure, or as a mouse.
 
 ## Saving
 
 Boards save automatically in your browser (IndexedDB), also offline, and reopen when you come back.
 They are kept per browser and device: to move a board, use **Board → Save to file** and **Open file** on the other device.
-Google Drive saving comes in a later step.
+With Google Drive set up (below), signed-in teachers also get their boards on their other devices.
+
+### Google Drive (one-time setup by the site's owner)
+
+The code is in place but stays hidden until the site has a Google **client ID**. It is free and takes about ten minutes.
+Google renames these pages now and then; the steps stay the same.
+
+1. Open https://console.cloud.google.com, sign in, and make a project (top bar, **New project**), for example "ChalkLab".
+2. **APIs & Services → Library**: find **Google Drive API** and press **Enable**.
+3. **Google Auth Platform** (or "OAuth consent screen") → **Get started**: app name "ChalkLab", your email as support and contact, audience **External**.
+4. **Data access → Add or remove scopes**: tick `.../auth/drive.file` ("only the specific files you use with this app"). Nothing else.
+5. **Audience → Publish app**. This scope is one Google calls non-sensitive. If you leave the app in Testing, only people you add under **Test users** can sign in.
+6. **Clients → Create client**: type **Web application**. Under **Authorised JavaScript origins** add `https://kritz1723.github.io` (no path, no slash at the end), and `http://localhost:8000` for local tests. No redirect address is needed.
+7. Copy the **client ID** (it ends in `.apps.googleusercontent.com`) into `js/modules/drive/config.js`. It is public by design. Never put the **client secret** anywhere in this repo; ChalkLab does not use it.
 
 ## Teaching in Google Meet
 
-1. Open TeachKit in its own Chrome tab.
-2. In Meet, choose **Present → A tab** and pick the TeachKit tab.
+1. Open ChalkLab in its own Chrome tab.
+2. In Meet, choose **Present → A tab** and pick the ChalkLab tab.
 3. Press **H** to hide the toolbar for a clean view.
 
 ## Controls
