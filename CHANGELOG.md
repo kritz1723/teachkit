@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: timer, name picker, teams
+- **Insert > Timer**: countdown (1, 2, 5, 10 or any number of minutes) or stopwatch in a small window you can drag; sound at the end is off to start with.
+- **Insert > Pick a name**: a list of names for each class; picks at random with no repeats until everyone has had a turn; tap a name to mark someone absent today.
+- **Insert > Teams, scores**: splits who is here evenly and keeps score.
+- Names stay in this browser: never in boards, PDFs or Drive. Renaming or deleting a class does the same to its list.
+- The Insert panel has buttons to jump to each group.
+
 ### Added: reveal mode
 - **Insert > Cover to reveal**: drag a box over an answer, a step or part of a clip to hide it; or select things and press **Cover this**. Tap a cover with the pen to open it, tap its small tab to close it, or press **Reveal next** (full stop key) to open them in the order they were made. **Cover all again** gets the board ready for the next class.
 - Covers start closed every time a board opens; opening one is not an undo step. You can write on an open cover.

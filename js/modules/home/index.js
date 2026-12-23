@@ -221,14 +221,14 @@ class HomeView {
         const name = to && classes.rename(from, to);
         if (!name || name === from) break;
         for (const n of lessonsOf(await app.storage.listNotes(), from)) await app.patchBoard(n.id, { class: name });
-        classes.remove(from); classes.add(name); app.settings.set('homeClass', name); this.refresh();
+        classes.remove(from); classes.add(name); app.bus.emit('class-renamed', { from, to: name }); app.settings.set('homeClass', name); this.refresh();
         break;
       }
       case 'cls-del': {
-        const c = app.settings.get().homeClass, ls = lessonsOf(await app.storage.listNotes(), c);
-        if (!confirm(ls.length ? `Delete the class "${c}"? Its ${ls.length} lesson${ls.length > 1 ? 's stay' : ' stays'} under All boards, without a class.` : `Delete the class "${c}"?`)) break;
+        const c = app.settings.get().homeClass, names = app.roster?.get(c).names.length ? ' Its list of names is deleted too.' : '', ls = lessonsOf(await app.storage.listNotes(), c);
+        if (!confirm(ls.length ? `Delete the class "${c}"? Its ${ls.length} lesson${ls.length > 1 ? 's stay' : ' stays'} under All boards, without a class.${names}` : `Delete the class "${c}"?${names}`)) break;
         for (const n of ls) await app.patchBoard(n.id, { class: '' });
-        classes.remove(c); app.settings.set('homeClass', ''); this.refresh();
+        classes.remove(c); app.bus.emit('class-deleted', { name: c }); app.settings.set('homeClass', ''); this.refresh();
         break;
       }
       case 'delete': {

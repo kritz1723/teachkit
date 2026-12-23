@@ -238,7 +238,8 @@ export class UI {
       this.panel.hidden = this.menu.hidden = true;
       const groups = new Map();
       for (const x of this.app.visibleInserts) groups.set(x.group, [...(groups.get(x.group) || []), x]);
-      this.ins.innerHTML = '<h2>Insert</h2>' + [...groups].map(([g, list]) => `${g === 'Add' ? '' : `<h3>${esc(g)}</h3>`}<div class="ins-grid">${list.map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.label)}">${x.icon}<span>${esc(x.label)}</span></button>`).join('')}</div>`).join('');
+      const order = ['Add', 'In class', 'Measure'], at = (g) => (order.indexOf(g) + 1 || 9), sorted = [...groups].sort((p, q) => at(p[0]) - at(q[0]));
+      this.ins.innerHTML = '<h2>Insert</h2>' + (sorted.length > 4 ? `<div class="ins-jump">${sorted.filter(([g]) => g !== 'Add').map(([g]) => `<button data-act="insjump" data-arg="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : '') + sorted.map(([g, list]) => `${g === 'Add' ? '' : `<h3 data-group="${esc(g)}">${esc(g)}</h3>`}<div class="ins-grid">${list.map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.label)}">${x.icon}<span>${esc(x.label)}</span></button>`).join('')}</div>`).join('');
     }
     this.refresh();
   }
@@ -283,6 +284,7 @@ export class UI {
       case 'action': t.onAction?.(arg); this.refresh(); break;
       case 'pdf': this.showMenu(false); openPdfDialog(a); break;
       case 'insert': this.showInsert(this.ins.hidden); break;
+      case 'insjump': { const h = [...this.ins.querySelectorAll('[data-group]')].find((x) => x.dataset.group === arg); this.ins.scrollTop = h.offsetTop - this.ins.querySelector('.ins-jump').offsetHeight - 14; break; }
       case 'ins': this.showInsert(false); a.inserts.find((x) => x.id === arg)?.run(a); break;
       case 'undo': a.undo(); break;
       case 'redo': a.redo(); break;
