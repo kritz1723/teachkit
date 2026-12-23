@@ -64,7 +64,7 @@ class HomeView {
     if (cls && !names.includes(cls)) cls = '';
     this.all = all; this.names = names; this.cls = cls;
     // redraw only when something shown has changed, so a tap never lands on a page being replaced
-    const sig = JSON.stringify([cur.id, cur.title, cur.updated, cur.class, app.thumbsSaved, all.map((n) => [n.id, n.title, n.updated, n.cls, n.subject, n.tags]), names, cls, app.settings.get().openOn, app.settings.get().kitsOff]);
+    const sig = JSON.stringify([cur.id, cur.title, cur.updated, cur.class, app.thumbsSaved, all.map((n) => [n.id, n.title, n.updated, n.cls, n.subject, n.tags]), names, cls, app.settings.get().openOn, app.settings.get().kitsOff, app.homeCards.map((c, i) => c.html(all, i))]);
     if (sig === this.sig && this.el.firstElementChild) return;
     this.sig = sig;
     const old = this.urls; this.urls = [];
@@ -116,6 +116,7 @@ class HomeView {
           </div>
         </section>
 
+        ${app.homeCards.map((c, i) => c.html(all, i)).join('')}
         ${boardsSection}
 
         ${app.visibleTemplates.length ? `<section><h2>Start from a sample</h2><div class="grid small">${app.visibleTemplates.map((t) => `
@@ -140,7 +141,7 @@ class HomeView {
           <label class="row"><span>Open ChalkLab on</span>
             <select id="home-openon"><option value="home"${openOn === 'home' ? ' selected' : ''}>Home</option><option value="board"${openOn === 'board' ? ' selected' : ''}>Last board</option></select>
           </label>
-          <p class="tip">Boards are saved in this browser on this device. Use Board menu > Save to file to move one to another device.</p>
+          <p class="tip">${app.storage.profile ? 'Boards are saved on this device and in your Google Drive.' : 'Boards are saved in this browser on this device.'} Use Board menu > Save to file to move one to another device.</p>
           <p class="tip build">${esc(buildText())} · <a href="#" data-home="update">Check for updates</a></p>
         </section>
       </div>`;
@@ -194,6 +195,8 @@ class HomeView {
   }
 
   async click(e) {
+    const hc = e.target.closest('[data-hc]');
+    if (hc) { this.app.homeCards[+hc.dataset.i].click(hc.dataset.hc); return; }
     const b = e.target.closest('[data-home]');
     if (!b) return;
     const app = this.app, id = b.dataset.id;
@@ -230,7 +233,7 @@ class HomeView {
       }
       case 'delete': {
         const n = (await app.storage.listNotes()).find((x) => x.id === id);
-        if (n && confirm(`Delete "${n.title || 'Untitled board'}" from this device? This cannot be undone.`)) {
+        if (n && confirm(`Delete "${n.title || 'Untitled board'}" from this device? ${app.storage.owners[id] ? 'Its copy in your Google Drive goes to the Drive bin.' : 'This cannot be undone.'}`)) {
           await app.deleteBoard(id); app.toast(`Deleted "${n.title || 'Untitled board'}".`);
         }
         break;

@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Google sign-in and Drive** (ready, but hidden until the site's Google client ID is added; see README): sign in on Home and your boards are saved to your own Drive by themselves and open on your other devices. Each teacher sees only their own boards in a shared browser. A board changed on two devices is never overwritten without asking (keep one, or both); deleting a board moves its Drive copy to the Drive bin. ChalkLab sees only files it made, and the sign-in is never stored.
+
 - **Read a drawn circuit** (circuit tools, Insert, or select a drawing): Claude turns a hand-drawn or photographed circuit into real parts and wires, using your own API key. The result is shown next to the drawing with every part, value and join open to correction; accepting it is one undo step. Parts can also be listed by hand, with no key and no cost.
 - **Cost control for reading**: the price before each reading, this month's total, a monthly limit ($2 to start), and a choice of three models. "Compare all" reads with each; the app then keeps count of how often each model was right first time, judged by what you accepted. The key stays in the browser and is sent only to Claude.
 

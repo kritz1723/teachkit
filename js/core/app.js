@@ -43,6 +43,7 @@ export class App {
     this.templates = [];        // { id, title, hint?, tool?, build() -> objects } ready-made boards, from modules
     this.extraSettings = [];    // { key, label, options:[[value,label]], onChange, kit? } added to the Settings panel by modules
     this.topActions = [];       // { act, icon, label, run(app) } extra buttons in the board's top bar, from modules
+    this.homeCards = [];        // { html(), click(act) } sections on Home, from modules
     this.inserts = [];          // { id, group, label, icon, run(app), kit? } things in the board's Insert panel, from modules
     this.kits = [];             // { id, label, about } subject kits; tools, samples and settings with kit:<id> show only while it is on
     this.overlays = [];         // fn(ctx) drawn above the board in screen coordinates (e.g. the ruler)
@@ -393,6 +394,7 @@ export class App {
   async deleteBoard(id) {
     if (id === this.note.id) return false;
     await this.storage.deleteNote(id);
+    this.bus.emit('board-deleted', id);
     this.bus.emit('boards');
     return true;
   }

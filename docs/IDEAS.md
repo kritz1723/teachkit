@@ -30,12 +30,18 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Classes and lessons on Home | Lesson numbers, copy, move, rename, delete |
 | Lesson from book marks | One problem per page |
 | From a book, on the board: page, section or marks | Book button in the top bar |
+| Equations (LaTeX with buttons and preview) and pictures | Step 7. Paste or drop pictures; resize and turn anything |
+| Save as PDF, student handouts | Step 8 |
+| Find a board by name, subject, tag or words on it | Step 8 |
+| Ruler, protractor, compass; hold still for a clean shape; stamps | Step 10 |
+| Physics and maths diagram parts, as subject kits | Step 10 |
+| Read a hand-drawn circuit into parts and wires | R1 to R3. With the teacher's own Claude key, monthly limit, model comparison; or list the parts by hand for free. Accuracy on real drawings not measured yet |
 
 ## Waiting on owner
 | Idea | Needs |
 |---|---|
-| Google sign-in, boards saved per teacher in their own Google Drive | OAuth client ID (owner creates it in Google Cloud) |
-| Hand-drawn circuit recognition (R1–R3) | API key and approval of a small test spend, with cost tracking |
+| Google sign-in, boards saved per teacher in their own Google Drive | Built and tested against a stand-in. Needs the OAuth client ID (README, "Google Drive") |
+| How well circuit reading works on real drawings | A Claude API key, and a few dollars at most |
 
 ## Backlog
 | Idea | Notes |

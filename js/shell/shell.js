@@ -19,6 +19,7 @@ export class Shell {
     this.bar.addEventListener('click', (e) => {
       if (e.target.closest('[data-install]')) return this.app.installer?.install();
       if (e.target.closest('[data-feedback]')) return this.app.feedback?.open();
+      if (e.target.closest('[data-account]')) return this.app.account?.reconnect();
       if (e.target.closest('[data-update]')) return this.app.updater?.run();
       const b = e.target.closest('[data-tab]'); if (b) this.show(b.dataset.tab);
     });
@@ -60,6 +61,7 @@ export class Shell {
     this.bar.innerHTML = `<span class="brand" title="${APP_NAME}"><img src="icons/favicon-64.png" alt="" width="22" height="22">${APP_NAME}</span>` + this.tabs.map((t) =>
       `<button class="tab${t.id === this.current ? ' on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${t.id === this.current}" title="${t.label}">${t.icon || ''}<span>${t.label}</span></button>`).join('')
       + (this.app.installer?.canPrompt && !this.app.installer.installed ? `<button class="tab install" data-install title="Install ChalkLab as an app on this device">${icons.download}<span>Install</span></button>` : '')
+      + (this.app.account?.needsClick ? `<button class="tab upd drv" data-account title="Google asks you to sign in again before more is saved to your Drive. Everything is safe on this device.">${icons.upload || icons.download}<span>Sign in to Drive</span></button>` : '')
       + (this.app.updater?.latest ? `<button class="tab upd" data-update title="A new version of ChalkLab is ready (build ${this.app.updater.latest.number}). Your boards are saved first.">${icons.download}<span>Update</span></button>` : '')
       + `<button class="tab fbtab" data-feedback title="Feedback: an idea, a problem, or something new you'd like">${icons.feedback}<span>Feedback</span></button>`;
   }
