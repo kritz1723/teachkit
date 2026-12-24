@@ -12,6 +12,9 @@ export function addLink(list, book, { from = 1, to = null, label = '' } = {}) {
 // The book on this device: by id, or the same file added again (another PC, a reinstalled browser).
 export const bookOf = (link, books) => books.find((b) => b.id === link.book) || books.find((b) => b.name === link.name && b.size === link.size) || null;
 
+// A PDF's own title is often junk left by the program that made it: a path or a source file's name.
+export const goodTitle = (t) => !!t && t.length > 3 && !/[\\]|^[a-z]:|^(file|https?):|^\/|^untitled|^microsoft (word|powerpoint)|\.(docx?|pptx?|indd|tex|pmd|p65|qxd|cdr|pdf|dvi)$/i.test(t);
+
 const words = (s) => [...new Set(String(s || '').toLowerCase().match(/\p{L}{4,}/gu) || [])].filter((w) => !['class', 'lesson', 'process', 'with', 'from', 'done'].includes(w));
 // The section whose title fits best: words of the page's heading count more than the board's name.
 export function bestSection(outline, heading, title) {
