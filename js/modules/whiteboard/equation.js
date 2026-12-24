@@ -3,6 +3,7 @@
 // Chemistry works too: \ce{2H2 + O2 -> 2H2O}.
 import { loadPicture } from '../../core/pictures.js';
 import { boxBounds, inBox, drawTurned, scaleBox, rotateBox } from '../../core/xform.js';
+import { darkInk, isDark } from '../../core/ink.js';
 import { FONT } from '../../core/editor.js';
 
 const MATHJAX = 'vendor/mathjax-3.2.2/tex-svg-full.js';
@@ -36,7 +37,8 @@ export async function texToSvg(tex) {
 
 const key = (o) => `tex|${o.color}|${o.tex}`;
 const started = new Map(); // key -> promise of the picture entry
-function picture(app, o) {
+function picture(app, o, dark) {
+  if (dark) o = { ...o, color: darkInk(o.color) };
   const k = key(o), e = loadPicture(app, k);
   if (e) return e;
   if (!started.has(k)) {
@@ -51,7 +53,7 @@ function picture(app, o) {
 export const equationType = {
   prepare: (o) => ({ bounds: boxBounds(o, 2) }),
   render(ctx, o, c, app) {
-    const e = picture(app, o);
+    const e = picture(app, o, ctx.dark);
     drawTurned(ctx, o, () => {
       if (e?.ok) { ctx.drawImage(e.img, o.x, o.y, o.w, o.h); return; }
       ctx.save(); ctx.fillStyle = o.color; ctx.globalAlpha = 0.6; ctx.font = `${Math.max(10, o.size * 0.5)}px ${FONT}`; ctx.textBaseline = 'middle';
@@ -62,7 +64,9 @@ export const equationType = {
   translate: (o, dx, dy) => ({ x: o.x + dx, y: o.y + dy }),
   scale: (o, fx, fy, ax, ay) => ({ ...scaleBox(o, fx, fy, ax, ay), size: +(o.size * fx).toFixed(2) }),
   rotate: rotateBox,
-  ready: async (o, app) => { picture(app, o); await started.get(key(o)); await loadPicture(app, key(o))?.done; },
+  ready: async (o, app) => {
+    for (const dark of [false, ...(app.note.pages.some(isDark) ? [true] : [])]) { const q = dark ? { ...o, color: darkInk(o.color) } : o; picture(app, q); await started.get(key(q)); await loadPicture(app, key(q))?.done; }
+  },
   edit: (o, app) => openEquation(app, o),
 };
 

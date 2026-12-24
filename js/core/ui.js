@@ -4,7 +4,7 @@
 // A tool can describe its options statically (colors, widths, kinds) or via options().
 import { subjects, matches } from './catalog.js';
 import { icons } from './icons.js';
-import { BACKGROUNDS } from './app.js';
+import { PAPERS } from './ink.js';
 import { buildText } from '../build.js';
 import { classes, askNewClass } from '../shell/classes.js';
 import { parseTags } from '../shell/library.js';
@@ -58,7 +58,7 @@ export class UI {
       ${this.btn('menu', icons.board, 'Board: save, open, image, new', { on: !this.menu.hidden })}
       ${a.visibleInserts.length ? this.btn('insert', icons.insert, 'Insert: tools for every subject', { on: !this.ins.hidden, text: 'Insert' }) : ''}
       ${a.topActions.map((x) => this.btn('top', x.icon, x.label, { arg: x.act })).join('')}
-      ${this.btn('bg', icons.grid, 'Background: ' + BACKGROUNDS[a.page.bg])}
+      ${this.btn('bg', icons.grid, `Board colour and lines: ${PAPERS[a.page.paper || '']?.label || 'Whiteboard'}`)}
       ${this.btn('clear', icons.trash, 'Clear page')}
       ${this.btn('settings', icons.gear, 'Settings', { on: !this.panel.hidden })}
       ${this.btn('hide', icons.hide, 'Hide toolbar', { key: 'H' })}`;
@@ -73,7 +73,7 @@ export class UI {
     const parts = [];
     if (o.kinds) parts.push(o.kinds.map((k) => this.btn('kind', k.icon, k.label, { on: (o.kind ?? st.kind) === k.id, arg: k.id })).join(''));
     if (o.colors) parts.push(o.colors.map((c) =>
-      `<button class="sw${(o.color ?? st.color) === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${c}" title="Colour" aria-label="Colour ${c}"></button>`).join(''));
+      `<button class="sw${(o.color ?? st.color) === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${a.toolId === 'sticky' || a.toolId === 'cover' ? c : a.ink(c)}" title="Colour" aria-label="Colour ${c}"></button>`).join(''));
     if (o.widths) parts.push(o.widths.map((w, i) =>
       `<button class="wd${st.w === w ? ' on' : ''}" data-act="width" data-arg="${w}" title="Size ${i + 1}" aria-label="Size ${i + 1}"><i style="--d:${4 + i * 6}px"></i></button>`).join(''));
     if (o.actions?.length) parts.push(o.actions.map((x) => this.btn('action', x.icon || '', x.label, { arg: x.act, text: x.text, on: x.on })).join(''));
@@ -90,7 +90,7 @@ export class UI {
       ${this.btn('redo', icons.redo, 'Redo', { key: 'Ctrl+Y' })}
       <span class="sep"></span>
       ${this.btn('prev', icons.prev, 'Previous page', { key: 'PageUp' })}
-      <span class="pg" aria-live="polite"></span>
+      <button class="pg" data-act="pages" title="All pages"></button>
       ${this.btn('next', icons.next, 'Next page', { key: 'PageDown' })}
       <span class="sep"></span>
       <span class="zm">${this.btn('zoomout', icons.minus, 'Zoom out', { key: 'Ctrl+-' })}</span>
@@ -104,7 +104,7 @@ export class UI {
 
   refreshPager() {
     const a = this.app, n = a.note.pages.length, i = a.pageIndex, last = i === n - 1;
-    this.pgEl.textContent = `${i + 1} / ${n}`;
+    this.pgEl.textContent = `${i + 1} / ${n}`; this.pgEl.setAttribute('aria-label', `Page ${i + 1} of ${n}. Show all pages`);
     this.zvEl.textContent = Math.round(a.view.v.zoom * 100) + '%';
     this.prevEl.disabled = i === 0;
     this.nextEl.innerHTML = last ? icons.plus : icons.next;
@@ -310,7 +310,8 @@ case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject =
       case 'undo': a.undo(); break;
       case 'redo': a.redo(); break;
       case 'clear': a.clearPage(); break;
-      case 'bg': a.cycleBg(); break;
+      case 'bg': a.openPaper(b); break;
+      case 'pages': a.openPages(); break;
       case 'settings': this.showPanel(this.panel.hidden); break;
       case 'menu': this.showMenu(this.menu.hidden); break;
       case 'export': a.exportFile(); break;

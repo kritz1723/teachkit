@@ -24,10 +24,11 @@ import { Layers } from './layers.js';
 import { Input } from './input.js';
 import { clamp, intersects } from './geom.js';
 import { Storage } from './storage.js';
+import { PAPERS, isDark, paperColor, darkInk, adapt } from './ink.js';
 import { migrate, parse, serialise, fileName } from './format.js';
 
 export const BACKGROUNDS = { plain: 'Plain', grid: 'Grid', graph: 'Graph paper', lined: 'Lined' };
-export const PAPER = '#fbfbf8';
+const DARK_LINES = { '#e6e8ec': 'rgba(255,255,255,.07)', '#d3d8df': 'rgba(255,255,255,.15)', '#e3eef3': 'rgba(255,255,255,.04)', '#c5dde8': 'rgba(255,255,255,.09)', '#9fc6d8': 'rgba(255,255,255,.18)', '#cfdcec': 'rgba(255,255,255,.14)' };
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, structuredClone(o[k])]));
 
 export class App {
@@ -131,10 +132,13 @@ export class App {
     return c;
   }
 
+  // 0 = under the ink, 1 = with the ink, 2 = above everything (covers). Bring to front / Send to back set o.z.
+  zOf(o) { const z = this.types.get(o.type)?.zIndex?.(o) ?? 1; return z === 2 ? 2 : o.z ?? z; }
+
   // Topmost object under (x, y). Types marked lowHit (wires, connectors) only win when nothing else is there.
   objectAt(x, y, r, mode = 'select', filter) {
     const objs = this.page.objects;
-    const rank = (o, t) => (t.lowHit ? 2 : t.zIndex?.(o) === 2 ? 0 : 1); // covers lie on top of everything
+    const rank = (o, t) => (t.lowHit ? 2 : this.zOf(o) === 2 ? 0 : 1); // covers lie on top of everything
     for (const pass of [0, 1, 2]) {
       for (let i = objs.length - 1; i >= 0; i--) {
         const o = objs[i], t = this.types.get(o.type);
@@ -227,7 +231,7 @@ export class App {
   // Live move: objects are moved in place while dragging, then one command is recorded.
   beginMove(ids) {
     const orig = new Map();
-    for (const id of ids) { const o = this.byId(id); if (o && this.types.get(o.type)?.translate) orig.set(id, structuredClone(o)); }
+    for (const id of ids) { const o = this.byId(id); if (o && !o.locked && this.types.get(o.type)?.translate) orig.set(id, structuredClone(o)); }
     this.moving = { orig, dx: 0, dy: 0 };
   }
   moveBy(dx, dy) {
@@ -313,21 +317,48 @@ export class App {
     if (o) { Object.assign(o, e.before); this.cache.delete(e.id); this.invalidate('objects', 'overlay'); }
   }
 
-  select(ids) { this.selection = new Set(ids); this.bus.emit('ui'); this.invalidate('overlay'); }
+  // Everything that belongs with these: a group is picked, moved and copied as one.
+  withGroups(ids) {
+    const out = new Set(ids), groups = new Set([...out].map((id) => this.byId(id)?.group).filter(Boolean));
+    if (groups.size) for (const o of this.page.objects) if (groups.has(o.group)) out.add(o.id);
+    return out;
+  }
+  get selectionLocked() { return this.selectedObjects().some((o) => o.locked); }
+  deleteSelection() {
+    const free = this.selectedObjects().filter((o) => !o.locked);
+    if (free.length) this.deleteObjects(free.map((o) => o.id)); else if (this.selection.size) this.toast('This is locked. Unlock it first.');
+  }
+  // These objects ready to live elsewhere: links to things left behind are cut, as if those had been
+  // deleted, and the pictures they use come along.
+  takeObjects(ids) {
+    ids = new Set(ids);
+    const away = new Set(this.page.objects.map((o) => o.id).filter((id) => !ids.has(id))), objs = [], assets = {};
+    for (const o of this.page.objects) {
+      if (!ids.has(o.id)) continue;
+      const r = this.types.get(o.type)?.onDeleted?.(o, away, this);
+      if (r !== 'remove') objs.push({ ...structuredClone(o), ...(r || {}) });
+    }
+    for (const o of objs) if (o.asset && this.note.assets[o.asset]) assets[o.asset] = this.note.assets[o.asset];
+    return { objs, assets };
+  }
+
+  select(ids) { this.selection = this.withGroups(ids); this.bus.emit('ui'); this.invalidate('overlay'); }
   selectedObjects() { return [...this.selection].map((id) => this.byId(id)).filter(Boolean); }
 
   clearPage() {
     const pg = this.page;
     if (!pg.objects.length) return;
-    this.exec(removeCmd(this.note, pg.id, new Set(pg.objects.map((o) => o.id))));
-    this.toast('Page cleared. Press Ctrl+Z to undo.');
+    const free = pg.objects.filter((o) => !o.locked);
+    if (!free.length) { this.toast('Everything left on this page is locked.'); return; }
+    this.exec(removeCmd(this.note, pg.id, new Set(free.map((o) => o.id))));
+    this.toast(`Page cleared${free.length < pg.objects.length ? ' except for what is locked' : ''}. Press Ctrl+Z to undo.`);
   }
 
-  cycleBg() {
-    const keys = Object.keys(BACKGROUNDS), pg = this.page;
-    const bg = keys[(keys.indexOf(pg.bg) + 1) % keys.length];
-    this.exec({ op: 'pageProps', page: pg.id, before: { bg: pg.bg }, after: { bg } });
-    this.toast('Background: ' + BACKGROUNDS[bg]);
+  // patch: { bg?, paper?, notes? } on this page, or on every page, as one undo step
+  setPageProps(patch, all = false) {
+    const cmds = (all ? this.note.pages : [this.page]).map((p) => ({ op: 'pageProps', page: p.id, before: Object.fromEntries(Object.keys(patch).map((k) => [k, p[k]])), after: patch }))
+      .filter((c) => Object.keys(patch).some((k) => (c.before[k] || '') !== (patch[k] || '')));
+    if (cmds.length) { const at = this.pageIndex; this.exec(cmds.length === 1 ? cmds[0] : { op: 'batch', cmds }); this.pageIndex = at; }
   }
 
   // ---- notes: load, autosave, files ----
@@ -409,6 +440,7 @@ export class App {
   async newBoard(opts = {}) {
     await this.saveNow({ thumb: true });
     const n = newNote();
+    this.usePaper(n);
     if (opts.cls) n.class = opts.cls;
     if (opts.title) n.title = opts.title;
     this.setNote(n);
@@ -468,6 +500,9 @@ export class App {
     }
   }
 
+  // The board colour the teacher starts new boards with
+  usePaper(note) { const p = this.settings.get().paper; if (p && PAPERS[p]) for (const pg of note.pages) pg.paper ??= p; }
+
   // A ready-made board from a module (Board menu, or ?sample=<id> in the address).
   // A template's build() gives the objects of one page, or (plan: true) whole pages.
   async openTemplate(id, { cls = '', title } = {}) {
@@ -477,7 +512,7 @@ export class App {
     let note = newNote();
     note.title = title || t.title; note.class = cls;
     if (t.plan) { note.pages = t.build().map((p) => ({ ...newPage(p.bg), objects: p.objects })); note.assets = structuredClone(t.assets || {}); if (t.v) note = migrate({ ...note, v: t.v }, this.types); } else note.pages[0].objects = t.build();
-    this.setNote(note);
+    this.usePaper(note); this.setNote(note);
     for (let i = note.pages.length - 1; i >= 0; i--) { this.goToPage(i); this.fitToContent(); }
     if (t.tool && this.tools.has?.(t.tool)) this.setTool(t.tool);
     await this.saveNow();
@@ -494,14 +529,14 @@ export class App {
     return b;
   }
   // Fit the page's content on screen, clear of the toolbars.
-  fitToContent() {
-    const b = this.contentBounds();
+  fitToContent() { this.fitTo(this.contentBounds()); }
+  fitTo(b, { pad = 30, max = 1.5 } = {}) {
     if (!b) return;
     const { w, h } = this.layers, phone = w <= 900;
     const left = 70, right = 20, top = phone ? 90 : 96, bottom = phone ? 190 : 90;
     const aw = Math.max(100, w - left - right), ah = Math.max(100, h - top - bottom);
-    const pad = 30, bw = b.x1 - b.x0 + 2 * pad, bh = b.y1 - b.y0 + 2 * pad;
-    const zoom = Math.max(0.3, Math.min(1.5, aw / bw, ah / bh)), v = this.page.view;
+    const bw = b.x1 - b.x0 + 2 * pad, bh = b.y1 - b.y0 + 2 * pad;
+    const zoom = Math.max(0.3, Math.min(max, aw / bw, ah / bh)), v = this.page.view;
     v.zoom = zoom;
     v.x = (b.x0 + b.x1) / 2 - (left + aw / 2) / zoom;
     v.y = (b.y0 + b.y1) / 2 - (top + ah / 2) / zoom;
@@ -561,7 +596,7 @@ export class App {
   prevPage() { this.goToPage(this.pageIndex - 1); }
   nextPage() {
     if (this.pageIndex === this.note.pages.length - 1) {
-      this.exec({ op: 'addPage', pageObj: newPage(this.page.bg), index: this.note.pages.length });
+      this.exec({ op: 'addPage', pageObj: newPage(this.page.bg, this.page.paper), index: this.note.pages.length });
     }
     this.goToPage(this.pageIndex + 1);
   }
@@ -619,9 +654,16 @@ export class App {
     try { return fn(); } finally { this.pageIndex = was; this._index = null; }
   }
 
-  drawBackground(ctx, pg, r, zoom, paper = PAPER) {
-    ctx.fillStyle = paper;
+  // Colours as this board shows them (for the swatches, the text editor and the pen's cursor)
+  ink(c) { return isDark(this.page) ? darkInk(c) : c; }
+
+  // With `paper` (white, for printing) a dark board comes out as dark ink on that paper.
+  drawBackground(ctx, pg, r, zoom, paper) {
+    const dark = !paper && isDark(pg);
+    adapt(ctx, false);
+    ctx.fillStyle = paper || paperColor(pg);
     ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+    adapt(ctx, dark); // what is drawn next goes on this board
     if (pg.bg === 'plain') return;
     const g = pg.grid || 20;
     const lines = (step, color, vertical = true) => {
@@ -629,7 +671,7 @@ export class App {
       ctx.beginPath();
       for (let y = Math.floor(r.y0 / step) * step; y <= r.y1; y += step) { ctx.moveTo(r.x0, y); ctx.lineTo(r.x1, y); }
       if (vertical) for (let x = Math.floor(r.x0 / step) * step; x <= r.x1; x += step) { ctx.moveTo(x, r.y0); ctx.lineTo(x, r.y1); }
-      ctx.strokeStyle = color; ctx.lineWidth = 1 / zoom; ctx.stroke();
+      ctx.strokeStyle = dark ? DARK_LINES[color] : color; ctx.lineWidth = 1 / zoom; ctx.stroke();
     };
     if (pg.bg === 'grid') { lines(g, '#e6e8ec'); lines(g * 5, '#d3d8df'); }
     else if (pg.bg === 'graph') { lines(g / 4, '#e3eef3'); lines(g, '#c5dde8'); lines(g * 5, '#9fc6d8'); }
@@ -643,10 +685,13 @@ export class App {
       for (const o of this.page.objects) {
         if (skipHidden && this.hidden.has(o.id)) continue;
         const t = this.types.get(o.type);
-        if (!t || (t.zIndex?.(o) ?? 1) !== pass) continue;
+        if (!t || this.zOf(o) !== pass) continue;
         const c = this.prep(o);
         if (!c || !intersects(c.bounds, vis)) continue;
+        const dark = ctx.dark;
+        if (dark && t.ownPaper) ctx.dark = false; // pictures, notes and simulations bring their own background
         t.render(ctx, o, c, this);
+        if (dark) ctx.dark = true;
       }
     }
     this.printing = false;
@@ -662,6 +707,7 @@ export class App {
     const L = this.layers.objects;
     this.layers.clear(L);
     this.layers.world(L, this.page.view);
+    adapt(L.ctx, isDark(this.page));
     this.drawObjects(L.ctx, this.view.visible());
   }
 
@@ -681,6 +727,7 @@ export class App {
     this.layers.clear(L);
     if (!this.live) return;
     this.layers.world(L, this.page.view);
+    adapt(L.ctx, isDark(this.page));
     this.live(L.ctx);
   }
 
@@ -697,7 +744,7 @@ export class App {
     const r = Math.max(1.5, tool.cursorRadius());
     ctx.beginPath(); ctx.arc(h.sx, h.sy, r, 0, Math.PI * 2);
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
-    ctx.lineWidth = 1.25; ctx.strokeStyle = tool.cursorColor?.() || '#555'; ctx.stroke();
+    ctx.lineWidth = 1.25; ctx.strokeStyle = this.ink(tool.cursorColor?.() || '#555'); ctx.stroke();
   }
 
   // Selected things: each gets a blue tint, a solid outline and corner marks, so it is plain
@@ -766,7 +813,8 @@ export class App {
       if (k === 's') { e.preventDefault(); this.saveNow().then(() => this.toast(this.storage.ok ? 'Saved in this browser.' : 'Saving is blocked in this browser. Use Board > Save to file.')); }
       else if (k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); }
       else if (k === 'y') { e.preventDefault(); this.redo(); }
-      else if (k === 'a') { e.preventDefault(); this.setTool('select'); this.select(this.page.objects.map((o) => o.id)); }
+      else if (k === 'a') { e.preventDefault(); this.setTool('select'); this.select(this.page.objects.filter((o) => !o.locked).map((o) => o.id)); }
+      else if (this.keys.has('ctrl+' + k) && this.keys.get('ctrl+' + k)(e) !== false) e.preventDefault();
       else if (k === '=' || k === '+') { e.preventDefault(); this.zoomBy(1.25); }
       else if (k === '-') { e.preventDefault(); this.zoomBy(0.8); }
       else if (k === '0') { e.preventDefault(); this.zoomReset(); }
@@ -776,7 +824,7 @@ export class App {
     if (k === ' ') { e.preventDefault(); this.input.space = true; if (!this.input.pan) this.setCursor('grab'); return; }
     if (e.key === 'PageDown') { e.preventDefault(); this.nextPage(); return; }
     if (e.key === 'PageUp') { e.preventDefault(); this.prevPage(); return; }
-    if ((k === 'delete' || k === 'backspace') && this.selection.size) { e.preventDefault(); this.deleteObjects(this.selection); return; }
+    if ((k === 'delete' || k === 'backspace') && this.selection.size) { e.preventDefault(); this.deleteSelection(); return; }
     if (k === 'escape') { if (this.selection.size) this.select([]); this.bus.emit('escape'); return; }
     if (k === 'h') { this.toggleClean(); return; }
     if (this.keys.has(k) && this.keys.get(k)(e) !== false) return;

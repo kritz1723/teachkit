@@ -36,6 +36,7 @@ export const stickyType = {
       onCommit: (t) => { if (app.byId(o.id) && t !== o.text) app.updateObjects([{ id: o.id, patch: { text: t } }]); },
     });
   },
+  ownPaper: true,
   zIndex: () => 0, // ink drawn on a sticky stays visible
   erasable: false,
   colors: STICKY_COLORS,

@@ -105,6 +105,7 @@ export const simType = {
   },
   hitTest: (o, x, y, r) => inBox(o, x, y, r),
   ready: (o) => SIMS[o.kind]?.ready?.(),
+  ownPaper: true,
   zIndex: () => 0, erasable: false,
   translate: (o, dx, dy) => ({ x: o.x + dx, y: o.y + dy }),
   scale: scaleBox,

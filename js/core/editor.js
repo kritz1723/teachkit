@@ -9,7 +9,7 @@ export function editText(app, { x, y, text = '', size, color, w, h, bg, pad = 0,
   const place = () => {
     const z = app.view.v.zoom, s = app.view.toScreen(x, y), r = app.layers.rect;
     Object.assign(ta.style, {
-      left: r.left + s.sx + 'px', top: r.top + s.sy + 'px', fontSize: size * z + 'px', color,
+      left: r.left + s.sx + 'px', top: r.top + s.sy + 'px', fontSize: size * z + 'px', color: bg ? color : app.ink(color),
       padding: pad * z + 'px', background: bg || 'transparent',
       width: w ? w * z + 'px' : '', height: h ? h * z + 'px' : '',
     });

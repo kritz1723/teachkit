@@ -122,7 +122,7 @@ export class EraserTool {
   hit(x, y) {
     const app = this.app, r = this.r();
     for (const o of app.page.objects) {
-      if (this.ids.has(o.id)) continue;
+      if (o.locked || this.ids.has(o.id)) continue;
       const c = app.prep(o);
       if (!c) continue;
       const b = c.bounds;

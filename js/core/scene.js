@@ -6,8 +6,10 @@ export function uuid() {
   return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
 }
 
-export function newPage(bg = 'grid') {
-  return { id: uuid(), bg, grid: 20, view: { x: 0, y: 0, zoom: 1 }, objects: [] };
+// Optional page fields: paper ('green' | 'black': a dark board), notes (the teacher's own, never shown to students).
+// Optional object fields: locked (stays put), group (id shared by things that move as one), z (0 | 1: put behind or in front of the ink).
+export function newPage(bg = 'grid', paper = '') {
+  return { id: uuid(), bg, grid: 20, ...(paper ? { paper } : {}), view: { x: 0, y: 0, zoom: 1 }, objects: [] };
 }
 
 export function newNote() {

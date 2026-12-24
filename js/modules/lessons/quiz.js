@@ -3,6 +3,7 @@
 //              answer, objs: [], assets: {}, w, h, thumb, created, used }
 // 'text' questions are typed; 'board' ones keep the board objects they were saved from.
 import { uuid } from '../../core/scene.js';
+import { freshIds } from '../../core/clip.js';
 
 export const LEVELS = ['', 'Easy', 'Medium', 'Hard'];
 export const LETTERS = 'ABCDEFGH';
@@ -27,12 +28,7 @@ export const topicsOf = (list) => [...new Set(list.map((q) => q.topic).filter(Bo
 export function pickQuestions(list, n, rnd = Math.random) {
   return list.map((q) => [q.used || 0, rnd(), q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n).map((x) => [rnd(), x[2]]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 }
-// New ids everywhere, also where one object names another (wires, connectors)
-export function freshIds(objs) {
-  let s = JSON.stringify(objs);
-  for (const o of objs) s = s.replaceAll(JSON.stringify(o.id), JSON.stringify(uuid()));
-  return JSON.parse(s);
-}
+export { freshIds };
 
 // Questions one under another from (0, y). env: { wrap(text, size, width) -> [lines], move(obj, dx, dy) -> patch, cover: colour }
 export function layQuestions(qs, env, { y = 0, first = 1, width = 760, size = 28, answers = true } = {}) {

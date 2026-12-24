@@ -30,7 +30,7 @@ function normalise(n, from, typeHooks) {
     pages: n.pages.map((p) => {
       const base = newPage(p.bg || 'grid');
       return {
-        id: p.id || base.id, bg: p.bg || 'grid', grid: p.grid || 20,
+        id: p.id || base.id, bg: p.bg || 'grid', grid: p.grid || 20, ...(p.paper === 'green' || p.paper === 'black' ? { paper: p.paper } : {}), ...(typeof p.notes === 'string' && p.notes ? { notes: p.notes } : {}),
         view: { x: p.view?.x ?? 0, y: p.view?.y ?? 0, zoom: p.view?.zoom ?? 1 },
         objects: (Array.isArray(p.objects) ? p.objects : []).filter((o) => o && o.type).map((o) => {
           const hook = typeHooks.get(o.type)?.migrate;

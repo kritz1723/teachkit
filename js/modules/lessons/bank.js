@@ -137,16 +137,10 @@ export class Bank {
     const box = (l) => l.reduce((b, o) => { const c = app.prep(o)?.bounds; return c ? { x0: Math.min(b.x0, c.x0), y0: Math.min(b.y0, c.y0), x1: Math.max(b.x1, c.x1), y1: Math.max(b.y1, c.y1) } : b; }, { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
     let b = box(objs);
     for (const o of pgObjs) { const c = o.type === 'cover' && app.prep(o).bounds; if (c && c.x0 >= b.x0 - 12 && c.y0 >= b.y0 - 12 && c.x1 <= b.x1 + 12 && c.y1 <= b.y1 + 12) ids.add(o.id); }
-    const away = new Set(pgObjs.map((o) => o.id).filter((id) => !ids.has(id))), keep = [];
-    for (const o of pgObjs) { // links to things that stay behind are cut, as if those had been deleted
-      if (!ids.has(o.id)) continue;
-      const r = app.types.get(o.type)?.onDeleted?.(o, away, app);
-      if (r !== 'remove') keep.push({ ...structuredClone(o), ...(r || {}) });
-    }
+    const { objs: keep, assets } = app.takeObjects(ids);
     if (!keep.length) { app.toast('Select the whole question first.'); return; }
     b = box(keep); await app.ready();
-    const at = keep.map((o) => ({ ...o, ...this.move(o, -b.x0, -b.y0) })), assets = {}, w = b.x1 - b.x0, h = b.y1 - b.y0, k = Math.min(2, 520 / w, 320 / h);
-    for (const o of keep) if (o.asset && app.note.assets[o.asset]) assets[o.asset] = app.note.assets[o.asset];
+    const at = keep.map((o) => ({ ...o, ...this.move(o, -b.x0, -b.y0) })), w = b.x1 - b.x0, h = b.y1 - b.y0, k = Math.min(2, 520 / w, 320 / h);
     const cv = document.createElement('canvas'), only = new Set(keep.map((o) => o.id)), hid = app.hidden; cv.width = Math.max(1, Math.ceil(w * k)); cv.height = Math.max(1, Math.ceil(h * k));
     const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, -b.x0 * k, -b.y0 * k);
     app.hidden = new Set(pgObjs.filter((o) => !only.has(o.id)).map((o) => o.id));

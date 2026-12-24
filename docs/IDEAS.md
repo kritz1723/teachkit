@@ -54,6 +54,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Thermodynamics for Class 11 (CBSE) | Four simulations and a ready-made 8-page lesson, internal energy to Carnot's engine |
 | Languages kit | Sentence diagrams and vocabulary cards. The teacher marks the words; nothing is guessed |
 | Spotlight, replay of a page, lesson summary | Insert, In class. Replay goes by the order things were added; the summary is made on the device, no AI |
+| Copy and paste, page overview, lock, group, loop select, front and back, line up, green and black boards | On the board; keys in the README |
 
 ## Waiting on owner
 | Idea | Needs |

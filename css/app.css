@@ -583,3 +583,31 @@ output { color: var(--muted); }
 .tool-parts button { border: 1px solid var(--line); background: var(--ui); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
 .tools { scroll-margin-top: 64px; }
 .setup { margin: 6px 2px 0; }
+
+/* Small panel of buttons (Arrange, Board colour) */
+#pop { position: absolute; z-index: 8; width: max-content; max-width: min(340px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow: auto; padding: 12px 14px; background: var(--ui); border-radius: 14px; box-shadow: var(--shadow); }
+#pop h2 { font-size: 15px; margin: 0 0 8px; } #pop h3 { font-size: 13px; margin: 12px 0 6px; color: var(--muted); font-weight: 600; }
+.pop-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .pop-g.two { grid-template-columns: 1fr 1fr; }
+.pop-b { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 10px; border: 0; border-radius: 10px; background: none; font-size: 12.5px; cursor: pointer; }
+.pop-b svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pop-b:hover { background: var(--hover); } .pop-b:disabled { opacity: .35; cursor: default; background: none; }
+.pp-g { display: grid; grid-template-columns: repeat(3, 88px); gap: 8px; } .pp-g.four { grid-template-columns: repeat(4, 64px); }
+.pp { border: 0; background: none; padding: 0; cursor: pointer; font-size: 12.5px; display: grid; gap: 4px; justify-items: center; }
+.pp i { width: 100%; height: 48px; border-radius: 9px; background-color: var(--p); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); --l: rgba(70, 100, 140, .28); }
+.dk .pp i { --l: rgba(255, 255, 255, .22); } .pp-g:first-child .pp i { background-image: none; }
+.pp[aria-pressed=true] i { outline: 2.5px solid var(--accent); outline-offset: 2px; } .pp[aria-pressed=true] { color: var(--accent); font-weight: 600; }
+.pp .bg-grid { background-image: linear-gradient(var(--l) 1px, transparent 1px), linear-gradient(90deg, var(--l) 1px, transparent 1px); background-size: 12px 12px; }
+.pp .bg-graph { background-image: linear-gradient(var(--l) 1px, transparent 1px), linear-gradient(90deg, var(--l) 1px, transparent 1px); background-size: 6px 6px; }
+.pp .bg-lined { background-image: linear-gradient(var(--l) 1px, transparent 1px); background-size: 12px 12px; }
+#pop .row { margin-top: 10px; font-size: 14px; }
+button.pg { border: 0; background: none; border-radius: 8px; height: 32px; cursor: pointer; white-space: nowrap; } button.pg:hover { background: var(--hover); }
+
+/* Page overview */
+.fb.pgs { width: min(1040px, calc(100vw - 32px)); max-width: none; } .pgs header { display: flex; align-items: center; gap: 8px; } .pgs header h2 { flex: 1; margin: 0; } .pgs header .act { display: inline-flex; align-items: center; gap: 6px; width: auto; } .pgs header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pgs-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+.pgs-c { border-radius: 12px; background: var(--ui); position: relative; } .pgs-c.drag { z-index: 2; opacity: .85; pointer-events: none; } .pgs-c.over .pgs-t { outline: 3px dashed var(--accent); outline-offset: 2px; }
+.pgs-t { display: block; width: 100%; aspect-ratio: 300 / 188; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; background: none; touch-action: pan-y; } .pgs-t canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+.pgs-c.on .pgs-t { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.pgs-new { display: grid; place-content: center; justify-items: center; gap: 6px; border-style: dashed; color: var(--accent); } .pgs-new svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pgs-b { display: flex; align-items: center; gap: 2px; padding: 4px 2px 0 6px; } .pgs-b span { flex: 1; } .pgs-b em { font-size: 11.5px; font-style: normal; color: var(--muted); margin-left: 6px; } .pgs-b .card-act { position: static; } .pgs-b .card-act:disabled { opacity: .3; }
+@media (max-width: 520px) { .pgs-g { grid-template-columns: 1fr 1fr; gap: 10px; } .pgs-b [data-p=left], .pgs-b [data-p=right] { display: grid; } .pgs-b { flex-wrap: wrap; } }
