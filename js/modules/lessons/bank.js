@@ -39,7 +39,7 @@ export class Bank {
       <label class="bk-check"><input type="checkbox" data-q="one"${this.one ? ' checked' : ''}> One question per page</label>`
         : '<p class="qb-none">No questions yet. Type one here, or on the board select a problem (from a book, or your own drawing) and choose <b>Save as a question</b>.</p>'}
       <p class="fb-status" role="status"></p>
-      <div class="fb-row wrap"><button class="act" data-b="in">Open bank file</button>${n ? '<button class="act" data-b="out">Save bank to file</button>' : ''}<span class="grow"></span><button class="act" data-b="close">Close</button>${n ? '<button class="act primary" data-b="quiz">Make exit quiz</button>' : '<button class="act primary" data-b="add">New question</button>'}</div>
+      <div class="fb-row wrap"><button class="act" data-b="in">Open bank file</button><button class="act" data-b="ready">Load CBSE Physics</button>${n ? '<button class="act" data-b="out">Save bank to file</button>' : ''}<span class="grow"></span><button class="act" data-b="close">Close</button>${n ? '<button class="act primary" data-b="quiz">Make exit quiz</button>' : '<button class="act primary" data-b="add">New question</button>'}</div>
       <input type="file" accept=".json,application/json" hidden>`);
     const file = el.querySelector('input[type=file]');
     file.addEventListener('change', () => this.bring(file.files[0]));
@@ -71,12 +71,39 @@ export class Bank {
     if (k === 'pick') { const from = filterQuestions(this.list, this), want = this.n || 3; this.picked = pickQuestions(from, want).map((x) => x.id); this.rows(); this.say(from.length < want ? `Only ${from.length} question${from.length === 1 ? '' : 's'} to pick from.` : 'Picked the ones you have not used for longest.'); }
     if (k === 'del' && confirm('Delete this question from the bank? Boards that already use it keep it.')) { await questions.remove(id); await this.open(); }
     if (k === 'in') this.el.querySelector('input[type=file]').click();
+    if (k === 'ready') this.ready();
+    if (k === 'back') this.open();
+    if (k.startsWith('load:')) await this.loadReady(k.slice(5));
     if (k === 'out') this.app.download(new Blob([bankFile(this.list)], { type: 'application/json' }), 'question-bank.chalklab-questions.json');
     if (k === 'quiz') this.quiz(this.picked.map((x) => this.list.find((y) => y.id === x)).filter(Boolean));
   }
   async bring(f) {
     if (!f) return;
-    try { const l = readBank(await f.text()), have = new Set(this.list.map((q) => q.id)), more = l.filter((q) => !have.has(q.id)); await questions.put(...more); await this.open(); this.say(`Added ${more.length} question${more.length === 1 ? '' : 's'}.${l.length > more.length ? ` ${l.length - more.length} were already here.` : ''}`); } catch (e) { this.say(e.message); }
+    try { await this.take(await f.text()); } catch (e) { this.say(e.message); }
+  }
+  // Add the questions in a bank file's text; ones already here are left as they are.
+  async take(text) {
+    const l = readBank(text), have = new Set(this.list.map((q) => q.id)), more = l.filter((q) => !have.has(q.id));
+    await questions.put(...more); await this.open();
+    this.say(`Added ${more.length} question${more.length === 1 ? '' : 's'}.${l.length > more.length ? ` ${l.length - more.length} were already here.` : ''}`);
+  }
+  // The question sets that come with the app.
+  ready() {
+    const el = this.frame(`<h2 id="qb-h">CBSE Physics</h2>
+      <p class="fb-sub">Written for ChalkLab, not taken from NCERT or CBSE papers. Check them before class.</p>
+      <div class="fb-row wrap">${[11, 12].map((c) => `<button class="act" data-b="load:${c}-questions">Class ${c}: multiple choice</button><button class="act" data-b="load:${c}-problems">Class ${c}: problems</button>`).join('')}</div>
+      <p class="fb-status" role="status"></p>
+      <div class="fb-row"><button class="act" data-b="back">Back</button></div>`);
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-b]'); if (b) this.act(b.dataset.b); });
+    el.querySelector('[data-b]').focus();
+  }
+  async loadReady(name) {
+    this.say('Loading\u2026');
+    try {
+      const res = await fetch(new URL(`./banks/cbse-${name}.json`, import.meta.url));
+      if (!res.ok) throw new Error();
+      await this.take(await res.text());
+    } catch { this.say('Could not load these questions. Check your connection and try again.'); }
   }
 
   // add or change one; `seed` is a question being made from the board

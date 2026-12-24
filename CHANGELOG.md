@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: load CBSE Physics questions in one tap
+- Question bank > **Load CBSE Physics**: multiple choice or problems, for Class 11 or 12. Loading twice adds nothing twice.
+
 ### Added: spotlight, replay and lesson summary
 - **Spotlight** (Insert, In class): darkens the board except for one lit area. Write inside it as usual, drag in the dark to move it. Round or wide, bigger or smaller, Esc turns it off. A tap in the dark never opens a cover.
 - **Replay this page** (Insert, In class): the page is drawn again in the order things were added, handwriting stroke by stroke. Pause, slider, 1× to 8×. Works on boards made before this version. Things that were rubbed out are not shown.
