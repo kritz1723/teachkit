@@ -17,7 +17,7 @@ const name = (c, p, from, t, color = INK) => { const d = dist(p, from) || 1; tex
 const tri = (p) => [[p.ax, p.ay], [p.bx, p.by], [p.cx, p.cy]];
 const SHOW = { angles: 'Angles', medians: 'Medians (centroid)', heights: 'Heights (orthocentre)', perps: 'Perpendicular bisectors (outer circle)', halves: 'Angle bisectors (inner circle)' };
 const triangleSim = {
-  kit: 'maths', label: 'Triangle', H: 372, still: true, params: { ax: 150, ay: 260, bx: 430, by: 260, cx: 230, cy: 70, show: 'angles' },
+  kit: 'maths', label: 'Triangle', hint: 'Drag the corners: angles, sides and special lines', H: 372, still: true, params: { ax: 150, ay: 260, bx: 430, by: 260, cx: 230, cy: 70, show: 'angles' },
   rows: [{ type: 'select', k: 'show', label: 'Show', options: Object.entries(SHOW) }, { type: 'acts', k: 'pre', list: [['set:ax=170,ay=270,bx=410,by=270,cx=290,cy=62', 'Equal sides'], ['set:ax=170,ay=270,bx=410,by=270,cx=170,cy=90', 'Right angle']] }, { type: 'html', k: 'tip', html: 'Drag the corners.' }],
   draw(c, p, t, live) {
     const P = tri(p), [A, B, C] = P, f = triangle(A, B, C), G = f.G; c.save(); c.beginPath(); c.rect(0, 0, 560, 314); c.clip();
@@ -44,7 +44,7 @@ const pts3 = (p) => [[p.ax, p.ay], [p.bx, p.by], [p.cx, p.cy]];
 const PLACE = { perp: { ax: 180, ay: 160, bx: 380, by: 160 }, half: { ax: 130, ay: 230, bx: 400, by: 270, cx: 300, cy: 60 }, drop: { ax: 120, ay: 190, bx: 440, by: 170, cx: 270, cy: 66 }, sixty: { ax: 190, ay: 250, bx: 390, by: 250 }, para: { ax: 150, ay: 236, bx: 330, by: 250, cx: 200, cy: 110 } };
 const buildOf = (p) => BUILDS[p.what][2](pts3(p));
 const constructSim = {
-  kit: 'maths', label: 'Compass construction', H: 372, params: { what: 'perp', ax: 180, ay: 160, bx: 380, by: 160, cx: 270, cy: 60 },
+  kit: 'maths', label: 'Compass construction', hint: 'Bisectors and more, drawn one step at a time', H: 372, params: { what: 'perp', ax: 180, ay: 160, bx: 380, by: 160, cx: 270, cy: 60 },
   rows: [{ type: 'select', k: 'what', label: 'Draw', options: Object.entries(BUILDS).map(([k, v]) => [k, v[0]]) }, { type: 'acts', k: 'st', list: [['do:-1', 'Back'], ['do:1', 'Next step']] }, { type: 'html', k: 'tip', html: 'Drag the named points: the construction still works.' }],
   fix: (p, k) => (k === 'what' ? PLACE[p.what] : null), end: (p) => buildOf(p).steps.length, rate: () => 0.55,
   act(r, p, a) { r.on = false; r.t = clamp((+a > 0 ? Math.floor(r.t + 1e-6) : Math.ceil(r.t - 1e-6)) + +a, 0, buildOf(p).steps.length); },
@@ -73,7 +73,7 @@ const THM = { centre: ['Angle at the centre', 3], semi: ['Angle in a semicircle'
 const START = { centre: { a: 210, b: 330, c: 80 }, semi: { a: 180, c: 70 }, same: { a: 210, b: 330, c: 50, d: 120 }, cyclic: { a: 206, b: 320, c: 30, d: 110 }, tangent: { px: 460, py: 130 } };
 const seen = (a, b, c) => { const s = turnTo(a, b); return (turnTo(a, c) < s ? 360 - s : s) / 2; }; // the angle a-c-b, for c on the circle
 const circleSim = {
-  kit: 'maths', label: 'Circle theorems', H: 372, still: true, params: { what: 'centre', a: 210, b: 330, c: 80, d: 120, px: 460, py: 130 },
+  kit: 'maths', label: 'Circle theorems', hint: 'Drag points on the circle and watch the angles', H: 372, still: true, params: { what: 'centre', a: 210, b: 330, c: 80, d: 120, px: 460, py: 130 },
   rows: [{ type: 'select', k: 'what', label: 'Theorem', options: Object.entries(THM).map(([k, v]) => [k, v[0]]) }, { type: 'html', k: 'tip', html: 'Drag the points round the circle.' }],
   fix: (p, k) => (k === 'what' ? START[p.what] : null),
   draw(c, p, t, live) {
@@ -111,7 +111,7 @@ const SAMPLE = { named: 'Football 12, Tennis 5, Swimming 8, Running 7', values: 
 const typeOf = (p, d) => (TYPES[d.kind].some((q) => q[0] === p.type) ? p.type : TYPES[d.kind][0][0]);
 const axis = (lo, hi, count) => { const s = niceStep(hi - lo || 1, count), a = Math.floor(lo / s + 1e-9) * s, b = Math.ceil(hi / s - 1e-9) * s; return { s, a, b: b > a ? b : a + s }; };
 const statSim = {
-  kit: 'maths', label: 'Chart of your data', H: 400, still: true, params: { title: 'Favourite sports', data: SAMPLE.named, type: 'bar', fit: true, xl: '', yl: '' },
+  kit: 'maths', label: 'Chart of your data', hint: 'Type your numbers and get a chart with the averages', H: 400, still: true, params: { title: 'Favourite sports', data: SAMPLE.named, type: 'bar', fit: true, xl: '', yl: '' },
   controls(p) {
     const d = readData(p.data);
     return [{ type: 'text', k: 'title', label: 'Title', placeholder: 'Title' }, { type: 'text', k: 'data', label: 'Data', placeholder: 'Football 12, Tennis 5', error: d.error }, ...(d.error ? [] : [{ type: 'select', k: 'type', label: 'Chart', value: typeOf(p, d), options: TYPES[d.kind] }]), ...(d.kind === 'pairs' ? [{ type: 'check', k: 'fit', label: 'Line of best fit' }] : []),
@@ -159,7 +159,7 @@ const SPIN = ['#257de0', '#f47230', '#00b894', '#f2a600'];
 const add = (r, p, k) => { const l = CHANCE[p.what][1](p); r.c ||= l.map(() => 0); for (let i = 0; i < k; i++) r.c[r.last = roll(l)]++; r.n = (r.n || 0) + k; r.key = keyOf(p); };
 const keyOf = (p) => `${p.what},${p.a},${p.b},${p.c},${p.d}`;
 const chanceSim = {
-  kit: 'maths', label: 'Chance experiment', H: 372, params: { what: 'die', a: 1, b: 1, c: 1, d: 1 },
+  kit: 'maths', label: 'Chance experiment', hint: 'Coins, dice and a spinner, tried hundreds of times', H: 372, params: { what: 'die', a: 1, b: 1, c: 1, d: 1 },
   controls: (p) => [{ type: 'acts', k: 'go', list: [['do:1', '1'], ['do:10', '10'], ['do:100', '100'], ['do:1000', '1000']] }, { type: 'select', k: 'what', label: 'With', options: Object.entries(CHANCE).map(([k, v]) => [k, v[0]]) }, ...(p.what === 'spin' ? [['a', 'Blue parts'], ['b', 'Orange parts'], ['c', 'Green parts'], ['d', 'Yellow parts']].map(([k, l]) => range(k, l, 0, 8, 1)) : []), { type: 'html', k: 'tip', html: 'Try 10, then 1000. The more you do, the closer the bars get to the dashes.' }],
   act: (r, p, a) => { if (r.key !== keyOf(p)) { r.c = null; r.n = 0; } add(r, p, +a); },
   step(r, p, dt) { if (r.key !== keyOf(p)) { r.c = null; r.n = 0; } r.w = (r.w || 0) + dt * 5; while (r.w >= 1) { r.w--; add(r, p, 1); } },

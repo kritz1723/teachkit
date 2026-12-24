@@ -130,8 +130,8 @@ export default {
   id: 'chemistry',
   install(app) {
     app.registerType('element', elementType);
-    const add = (id, label, icon, run) => app.inserts.push({ id, group: 'Chemistry', kit: 'chemistry', label, icon, run: () => run(app) });
-    add('ptable', 'Periodic table', ICONS.table, () => openTable(app)); add('balance', 'Balance an equation', ICONS.balance, openBalance); add('molar', 'Molar mass', ICONS.mass, openMass);
+    const add = (id, label, icon, run, hint) => app.inserts.push({ id, group: 'Chemistry', kit: 'chemistry', label, hint, icon, run: () => run(app) });
+    add('ptable', 'Periodic table', ICONS.table, () => openTable(app), 'All 118 elements: tap one for its facts, or put it on the board'); add('balance', 'Balance an equation', ICONS.balance, openBalance, 'Type an equation and get it balanced'); add('molar', 'Molar mass', ICONS.mass, openMass, 'Type a formula and see the working');
     installMolecules(app, icons.eraser);
     addSims(CHEM_SIMS);
     insertSims(app, 'Chemistry simulations', CHEM_SIMS, {

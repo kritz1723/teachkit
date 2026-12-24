@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed: the tools are easier to find
+- **Home** has "Tools for your lesson": every tool by subject, with a line saying what it does. Tap one and it opens on your board.
+- **Insert** has a search box and one button per subject. On a phone the button now shows its name.
+
 ### Added: history and geography kit, languages kit
 - **Timeline**: type one event on each line, starting with the date (1066, 44 BC, 1939-45 or 15 August 1947). Events or dates can be hidden until tapped.
 - **Map** of the world, a continent or one country: tap for the name and capital, show all names, colour countries in, print it blank, or play "find the country". Works offline.

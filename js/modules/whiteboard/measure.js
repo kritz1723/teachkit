@@ -174,7 +174,7 @@ const NOTHING = { begin() {}, add() {}, end() {}, cancel() {} };
 
 const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const MEASURES = [
-  ['ruler', 'Ruler', ic('<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>')],
-  ['protractor', 'Protractor', ic('<path d="M2 17a10 10 0 0 1 20 0z"/><path d="M12 17v-3M12 7v2M5 10l1.5 1.5M19 10l-1.5 1.5"/>')],
-  ['compass', 'Compass', ic('<circle cx="12" cy="4" r="1.8"/><path d="M11 5.6L5 21M13 5.6L19 21M7.6 14.5c3 1.6 5.800 1.6 8.8 0"/>')],
+  ['ruler', 'Ruler', ic('<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>'), 'Draw straight lines along it'],
+  ['protractor', 'Protractor', ic('<path d="M2 17a10 10 0 0 1 20 0z"/><path d="M12 17v-3M12 7v2M5 10l1.5 1.5M19 10l-1.5 1.5"/>'), 'Measure and draw angles'],
+  ['compass', 'Compass', ic('<circle cx="12" cy="4" r="1.8"/><path d="M11 5.6L5 21M13 5.6L19 21M7.6 14.5c3 1.6 5.800 1.6 8.8 0"/>'), 'Draw circles and arcs'],
 ];

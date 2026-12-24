@@ -35,7 +35,7 @@ export function moveParticles(p, s, steps = 10, dt = 0.006) {
   for (const q of p) { q.vx *= Math.min(c, 1.5); q.vy *= Math.min(c, 1.5); }
 }
 const particlesSim = {
-  kit: 'chemistry', label: 'Solid, liquid, gas', H: 372, params: { heat: 20 },
+  kit: 'chemistry', label: 'Solid, liquid, gas', hint: 'Heat the particles and watch the state change', H: 372, params: { heat: 20 },
   rows: [range('heat', 'Temperature', 0, 100, 1, ''), { type: 'acts', k: 'p3', list: [['set:heat=20', 'Solid'], ['set:heat=50', 'Liquid'], ['set:heat=85', 'Gas']] }, { type: 'html', k: 'tip', html: 'A picture of how particles behave. The temperature has no units and the sizes are not to scale.' }],
   step(r, p) { r.p ||= startParticles(p.heat); r.h = p.heat; moveParticles(r.p, p.heat); },
   draw(c, p, t, live, r) {
@@ -52,7 +52,7 @@ const particlesSim = {
 // ---- titration: time is the volume run in, in mL ----
 const CX = 258, CY = 22, CW = 286, CH = 256, MAX = 50;
 const titrationSim = {
-  kit: 'chemistry', label: 'Titration', H: 372, params: { pair: 'ss', ca: 0.1, va: 25, cb: 0.1, ind: 'phph', all: false },
+  kit: 'chemistry', label: 'Titration', hint: 'Add drops from the burette and follow the pH curve', H: 372, params: { pair: 'ss', ca: 0.1, va: 25, cb: 0.1, ind: 'phph', all: false },
   rows: [{ type: 'acts', k: 'more', list: [['do:1', '+ 1 mL'], ['do:0.1', '+ 0.1 mL'], ['do:-1', '− 1 mL']] }, { type: 'select', k: 'pair', label: 'Type', options: Object.entries(PAIRS).map(([k, v]) => [k, v[0]]) }, { type: 'select', k: 'ind', label: 'Indicator', options: Object.entries(INDICATORS).map(([k, v]) => [k, v[0]]) },
     range('ca', 'Acid in the flask', 0.02, 0.5, 0.01, 'mol/L'), range('va', 'Volume of acid', 5, 50, 1, 'mL'), range('cb', 'Base in the burette', 0.02, 0.5, 0.01, 'mol/L'), { type: 'check', k: 'all', label: 'Show the whole curve and end point' }],
   end: () => MAX, rate: () => 2, act: (r, p, a) => { r.t = Math.min(MAX, Math.max(0, Math.round((r.t + +a) * 10) / 10)); },
@@ -81,7 +81,7 @@ const titrationSim = {
 
 // ---- atoms and ions ----
 const atomSim = {
-  kit: 'chemistry', label: 'Atom and ion model', H: 372, params: { z: '11', q: 0 },
+  kit: 'chemistry', label: 'Atom and ion model', hint: 'Electrons in shells for an atom or its ion', H: 372, params: { z: '11', q: 0 },
   controls(p) {
     const e = ELEMENTS[p.z - 1], ion = commonIon(e), sg = (v) => `${Math.abs(v)}${v > 0 ? '+' : '−'}`;
     return [{ type: 'select', k: 'z', label: 'Element', options: ELEMENTS.slice(0, 20).map((x) => [String(x.z), `${x.z}  ${x.name}`]) }, range('q', 'Charge', Math.max(-3, e.z - 18), Math.min(3, e.z), 1, ''),

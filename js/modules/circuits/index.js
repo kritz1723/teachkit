@@ -332,7 +332,8 @@ export default {
     const READ = '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h3l1-3 2 6 1-3h3"/>', drawn = (o) => o.some((x) => ['stroke', 'image', 'clip'].includes(x.type));
     const READ_ICON = icons.check.replace(/>.*<\/svg>/s, '>' + READ + '</svg>');
     addCircuitAction({ act: 'read', button: () => ({ act: 'read', label: 'Turn a drawn circuit into parts and wires', icon: READ_ICON, text: 'Read drawing' }), run: openReader });
-    app.inserts.push({ kit: 'circuits', id: 'read-circuit', group: 'Circuits', label: 'Read drawing', icon: READ_ICON, run: openReader });
+    app.inserts.push({ kit: 'circuits', id: 'draw-circuit', group: 'Circuits', label: 'Circuit parts', hint: 'Place cells, bulbs and switches, join them with wires, press Simulate', icon: icons.circuit, run: () => app.setTool('circuit') });
+    app.inserts.push({ kit: 'circuits', id: 'read-circuit', group: 'Circuits', label: 'Read drawing', hint: 'Turn a circuit you drew by hand into real parts', icon: READ_ICON, run: openReader });
     app.selectionActions.push({ act: 'read-circuit', label: 'Read as a circuit', icon: READ_ICON, when: (o) => app.kitOn('circuits') && drawn(o), run: () => openReader(app) });
     app.taps.push((pt) => app.sim.onTap(pt));
     app.bus.on('escape', () => app.sim.stop());

@@ -17,7 +17,7 @@ function rows(p) { // word places: the largest size at which the sentence fits
 const secrets = (p, R) => (p.quiz ? [...R.words.map((_, i) => (tagOf(p.tags, R.words, i) ? 'w' + i : null)).filter(Boolean), ...groups(R.words, p.parts).map((g) => 'p' + g.from)] : []);
 const T = (l) => Object.fromEntries(l.map(([w, t], i) => [i, [w, t]]));
 const sentence = {
-  kit, label: 'Sentence diagram', H: 372, still: true,
+  kit, label: 'Sentence diagram', hint: 'Mark each word as noun, verb, subject and so on', H: 372, still: true,
   params: { text: 'The young girl reads a book in the park.', quiz: false, tags: T([['The', 'det'], ['young', 'adj'], ['girl', 'noun'], ['reads', 'verb'], ['a', 'det'], ['book', 'noun'], ['in', 'prep'], ['the', 'det'], ['park.', 'noun']]), parts: T([['The', 'subj'], ['young', 'subj'], ['girl', 'subj'], ['reads', 'verb'], ['a', 'obj'], ['book', 'obj'], ['in', 'advl'], ['the', 'advl'], ['park.', 'advl']]) },
   controls(p, rt) {
     const words = splitWords(p.text), w = words[rt?.sel];
@@ -48,7 +48,7 @@ function spot(R, p, key) { const i = +key.slice(1), q = R.l[i]; if (key[0] === '
 // ---- vocabulary cards ----
 function cardsOf(p, rt) { const { cards, error } = readCards(p.data), n = cards.length, cols = n <= 4 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : 5, rws = Math.max(1, Math.ceil(n / cols)), g = 10, w = (548 - g * (cols + 1)) / cols, h = Math.min(100, (314 - g * (rws + 1)) / rws), order = rt?.order?.length === n ? rt.order : cards.map((_, i) => i), y0 = (318 - rws * (h + g) + g) / 2; return { cards, error, order, box: order.map((_, k) => [6 + g + (k % cols) * (w + g), y0 + Math.floor(k / cols) * (h + g), w, h]) }; }
 const vocab = {
-  kit, label: 'Vocabulary cards', H: 372, still: true, params: { title: 'Greetings', data: 'hello = hola\ngoodbye = adiós\nplease = por favor\nthank you = gracias\ngood morning = buenos días\ngood night = buenas noches', side: 'first' },
+  kit, label: 'Vocabulary cards', hint: 'Type word pairs, then flip and shuffle the cards', H: 372, still: true, params: { title: 'Greetings', data: 'hello = hola\ngoodbye = adiós\nplease = por favor\nthank you = gracias\ngood morning = buenos días\ngood night = buenas noches', side: 'first' },
   controls: (p) => [{ type: 'text', k: 'title', label: 'Title', placeholder: 'Title' }, { type: 'area', k: 'data', label: 'Cards, one on each line', error: readCards(p.data).error }, { type: 'select', k: 'side', label: 'Show', options: [['first', 'First word, tap to flip'], ['second', 'Second word, tap to flip'], ['both', 'Both words']] }, ...(p.side === 'both' ? [] : [{ type: 'acts', k: 'rv', list: [['do:next', 'Flip next'], ['do:hide', 'Flip all back']] }]), { type: 'acts', k: 'mix', list: [['do:mix', 'Shuffle']] }, { type: 'html', k: 'tip', html: 'Works for any subject: a word and its meaning, a date and an event, a symbol and its name.' }],
   tap(p, x, y, rt) { if (p.side === 'both') return false; const v = cardsOf(p, rt), k = v.box.findIndex((b) => inside(b, x, y)); if (k < 0) return false; flip(rt, v.order[k]); return true; },
   next: (p, rt) => p.side !== 'both' && openNext(rt, cardsOf(p, rt).order),
