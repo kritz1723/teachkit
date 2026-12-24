@@ -11,6 +11,9 @@ import { cartPath, track, loopPath, rollA, spinOf, orbitOf, orbitPath, gAt } fro
 import { wireAt, pipeFlow, stokes, rise, heatAt, heatTotal, coolT, planck } from '../js/modules/physics/matter11.js';
 import { speeds, maxwell, shm, modeOf, pulseAt } from '../js/modules/physics/waves11.js';
 import { coulombNet, dipoleAt, gaussE, potAt, capOf, driftOf, viAt, cellOf, bridge } from '../js/modules/physics/electro12.js';
+import { loopB, wiresF, motorT, meterOf, lineUp, magPhi, magEmf, railOf, lcrOf, transOf } from '../js/modules/physics/magnet12.js';
+import { snell, critical, prismOf, minDev, scopeOf, BANDS } from '../js/modules/physics/light12.js';
+import { fringe, slitI, photo, alphaOf, bohrE, bohrL, NUC, carriers, diodeI, rectOf } from '../js/modules/physics/modern12.js';
 physics.install({ inserts: [], templates: [], bookLinks: [] });
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
 
@@ -71,3 +74,25 @@ test('dipole, Gauss, potential, capacitor', () => {
   const p = { A: 200, d: 2, K: 1, V: 12, on: false }, a = capOf(p), b = capOf({ ...p, K: 4 }); near(b.Q, a.Q); near(b.V, 3); near(b.U, a.U / 4); near(capOf({ ...p, on: true, K: 4 }).U, a.U * 4);
 });
 test('current: drift, cell, bridge', () => { near(driftOf({ I: 1.5, d: 1, rho: 1.7, L: 2 }).vd, 1.4e-4, 2e-2); assert.ok(viAt('diode', -1) === 0 && viAt('ohm', 4, 5) === 0.8); const e = { E: 12, r: 2 }; assert.ok(cellOf({ ...e, R: 2 }).P > cellOf({ ...e, R: 1.9 }).P && cellOf({ ...e, R: 2 }).P > cellOf({ ...e, R: 2.1 }).P); near(bridge({ P: 10, Q: 20, R: 15, S: 30 }).Ig, 0); const w = bridge({ P: 10, Q: 20, R: 15, S: 40 }); near(w.I1, w.VB / 20 + w.Ig); near(w.I2 + w.Ig, w.VD / 40); });
+test('magnetism: loop, wires, meters, motor', () => {
+  near(loopB({ N: 100, I: 0.4, R: 8 }, 0), 3.1416e-4, 1e-3); near(wiresF({ i1: 8, i2: 5, d: 4 }), 2e-4, 1e-3); assert.ok(wiresF({ i1: 8, i2: -5, d: 4 }) < 0);
+  near(meterOf({ kind: 'v', G: 12, Ig: 3, Vv: 18 }).part, 5988, 1e-6); near(meterOf({ kind: 'a', G: 15, Ig: 4, Ia: 6 }).part, 0.010007, 1e-3); near(motorT({ N: 20, I: 12, A: 100, B: 0.8 }, Math.PI / 6), 0.96, 1e-6);
+  assert.ok(lineUp({ kind: 'para', B: 1, T: 100 }) > lineUp({ kind: 'para', B: 1, T: 300 }) && lineUp({ kind: 'dia', B: 2, T: 300 }) === 0);
+});
+test('induction: EMF is the slope of the flux; work becomes heat', () => { for (const x of [-1.5, -0.4, 0.8]) near(magEmf(x, 1), -(magPhi(x + 1e-5) - magPhi(x - 1e-5)) / 2e-5, 1e-4); const p = { B: 0.5, l: 40, v: 4, R: 0.5 }, q = railOf(p); near(q.F * p.v, q.I ** 2 * p.R, 1e-9); });
+test('AC: NCERT LCR example, resonance, transformer', () => {
+  const p = { kind: 'lcr', V: 200, R: 3, L: 25.48, C: 796, f: 50 }, q = lcrOf(p); near(q.Z, 5, 5e-3); near(q.phi * 180 / Math.PI, 53.1, 1e-2); const r = lcrOf(p, q.f0); near(r.Z, 3, 1e-6); near(lcrOf({ ...p, kind: 'c' }).phi, -Math.PI / 2);
+  const t = transOf({ V: 2300, Np: 4000, Ns: 400, RL: 10, eff: 100 }); near(t.Vs, 230); near(t.Ip * 2300, t.Po);
+});
+test('light: Snell, critical angle, prism, telescope, bands join up', () => { near(snell(1, 1.5, 30), 19.47, 1e-3); assert.equal(snell(1.33, 1, 60), null); near(critical(2.42, 1), 24.4, 1e-2); near(minDev(60, 1.532).d, 40, 1e-2); const m = minDev(60, 1.5); near(prismOf(60, 1.5, m.i).d, m.d, 1e-6); assert.ok(prismOf(60, 1.5, m.i + 5).d > m.d); near(scopeOf({ kind: 'tel', fo: 144, fe: 6 }).m, 24); for (let i = 1; i < BANDS.length; i++) assert.equal(BANDS[i][1], BANDS[i - 1][2]); });
+test('waves of light: fringes, one slit', () => { const p = { kind: 'two', lam: 600, d: 0.5, D: 1 }; near(fringe(p), 1.2); near(slitI(p, 1.2), 1); near(slitI(p, 0.6), 0, 1e-9); near(slitI({ ...p, kind: 'one' }, 1.2), 0, 1e-9); });
+test('photoelectric, alpha, Bohr, nuclei', () => {
+  const q = photo({ metal: 'na', lam: 350, I: 60 }), dim = photo({ metal: 'na', lam: 350, I: 30 }); near(q.V0, 0.792, 1e-2); assert.equal(q.V0, dim.V0); near(q.sat, 2 * dim.sat); assert.equal(q.i(-q.V0), 0); assert.equal(photo({ metal: 'zn', lam: 500, I: 100 }).sat, 0);
+  near(alphaOf({ Z: 79, E: 7.7, b: 0 }).d, 29.5, 1e-2); assert.equal(alphaOf({ Z: 79, E: 5.5, b: 0 }).th, 180); near(bohrE(1), -13.6, 1e-3); near(bohrL(3, 2), 656, 2e-3); near(bohrL(2, 1), 121.5, 2e-3);
+  assert.equal(NUC.reduce((a, b) => (b[3] > a[3] ? b : a))[0], '⁵⁶Fe'); for (const x of NUC) assert.ok(x[1] < x[2]);
+});
+test('semiconductors: hotter means more carriers; a diode blocks one way', () => { near(carriers({ kind: 'si', T: 300 }), 1.5e16, 1e-3); assert.ok(carriers({ kind: 'si', T: 400 }) > 100 * carriers({ kind: 'si', T: 300 })); const d = { kind: 'si', Vbr: 6 }; near(diodeI(d, 0.7), 10, 1e-3); assert.ok(Math.abs(diodeI(d, -4)) < 0.01 && diodeI(d, -7) < -10); assert.equal(rectOf({ kind: 'half', V0: 10 }, -1), 0); near(rectOf({ kind: 'full', V0: 10 }, -Math.PI / 2), 9.3); });
+test('lesson equations use only commands that are known to typeset', () => {
+  const ok = new Set('Delta Phi alpha approx beta cdot chi cos delta eta frac gamma ge hat int lambda ldots le left lim ln mu nu oint omega overline phi pi pm propto qquad quad rho right sigma sin sqrt sum tan tau text tfrac theta times to varepsilon vec'.split(' ')); // checked by eye; an unknown one shows in red on the board
+  for (const t of Object.keys(EQ)) for (const [, m] of t.matchAll(/\\([A-Za-z]+)/g)) assert.ok(ok.has(m), `\\${m} in ${t}`);
+});
