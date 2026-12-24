@@ -18,7 +18,7 @@ Date: 2026-12-24
 - **M4 done**: clip a diagram or problem from a book onto the board (Material reader > Clip), name and save marks, open the book from a clip at the exact box. Clip pictures live in the board's `assets`, so boards and saved files carry them.
 - **M3 done**: Material library and reader (`js/modules/material/`). Books import into the browser (IndexedDB `chalklab-books`) or are read in place from a linked PC folder (Chrome/Edge). pdf.js 6.5.438 vendored in `vendor/`. Books are private: `.gitignore` blocks `*.pdf`; test PDFs are generated in the scratchpad, never committed.
 - Simulation arrows: one direction only (fixed key; electron flow is a setting); overlapping wires show net current (`flowSegments`).
-- Google sign-in with boards saved to each user's Drive: plan approved in principle; owner will create the OAuth client ID first.
+- Google sign-in with boards saved to each user's Drive: done; the client ID is in place.
 - **M1.5 done**: Home tab (opens first; setting to open on last board), board previews, owner's logo in `icons/` (originals in `icons/source/`, not deployed).
 - **M2 done**: installable from the website (manifest, icons in `icons/`, `sw.js` offline network-first, Install button). Chrome reports no installability errors.
 - **Renamed to ChalkLab; M1 done** (shell with Board and Material tabs, module registry, links). Owner approved (2026-12-20): name ChalkLab, install-from-website first, books from a PC folder *and* imported, order M1–M4 then recognition R1–R3. Owner will use their own Claude API key and wants cost monitoring (per-conversion cost, monthly totals, budget) before deciding long term.
@@ -61,7 +61,7 @@ Stylus: pen tablet on a PC. Owner will add more devices later, so input behaviou
 10. Measuring tools, shape snap, stamps, diagram parts.
 
 All ten steps and R1–R3 are built (2026-12-23). What is left:
-- **Google Drive**: hidden until the owner makes a client ID (README, "Google Drive") and it goes into `js/modules/drive/config.js`. Then try it with a real account; so far it has only run against a stand-in.
+- **Google Drive**: on since 2026-12-24 (client ID in `js/modules/drive/config.js`). Google accepts it from the live site; saving has only run against a stand-in, so the owner still has to try it with a real account. `localhost` is not on the owner's list of origins.
 - **Circuit reading**: try real drawings with the owner's Claude key and use the in-app comparison to choose the default model (now Opus). So far it has only run against a stand-in.
 - **Feedback without a GitHub account**: the owner puts the relay script online (`tools/feedback-relay/README.md`) and its URL goes into `RELAY` in `js/shell/feedback.js`.
 - **Windows installer (M5)** is done: ARCHITECTURE, "M5".

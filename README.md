@@ -78,9 +78,9 @@ Open **Settings** (gear) in ChalkLab: the readout shows whether your pen is seen
 
 Boards save automatically in your browser (IndexedDB), also offline, and reopen when you come back.
 They are kept per browser and device: to move a board, use **Board → Save to file** and **Open file** on the other device.
-With Google Drive set up (below), signed-in teachers also get their boards on their other devices.
+Teachers who sign in with Google (on Home, optional) also get their boards on their other devices.
 
-### Google Drive (one-time setup by the site's owner)
+### Google Drive (one-time setup by the site's owner, done for the live site)
 
 The code is in place but stays hidden until the site has a Google **client ID**. It is free and takes about ten minutes.
 Google renames these pages now and then; the steps stay the same.

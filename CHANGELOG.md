@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: Google sign-in is on
+- Home now offers **Sign in with Google**. A signed-in teacher's boards are saved to a "Whiteboards" folder in their own Google Drive and open on their other devices. ChalkLab sees only files it made. Signing in is optional.
+
 ### Added: load CBSE Physics questions in one tap
 - Question bank > **Load CBSE Physics**: multiple choice or problems, for Class 11 or 12. Loading twice adds nothing twice.
 
