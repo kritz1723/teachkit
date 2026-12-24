@@ -43,7 +43,7 @@ export const show = (title, tip, kind, params, notes, ...asks) => () => {
   return page(title, tip, [{ id: uuid(), type: 'sim', kind, x: 0, y: 100, w: 560, h: H, params }, ...f.out, ...rows(asks, y)]);
 };
 // one derivation or numerical, larger, on a page of its own
-export const boards = (title, tip, kind, s) => page(title, tip, [{ id: uuid(), type: 'sim', kind, x: 0, y: 96, w: 840, h: Math.round((840 * s.H) / 560), params: { ...s.params } }]);
+export const boards = (title, tip, kind, s) => page(title, tip, [{ id: uuid(), type: 'sim', kind, x: 0, y: 96, w: 840, h: Math.round((840 * s.H) / 560), params: { ...s.params, ...s.fresh?.() } }]);
 // two columns of notes, then questions
 export const read = (title, tip, left, right, ...asks) => () => { const a = flow(left, 0, 104, 450), b = flow(right, 500, 104, 450); return page(title, tip, [...a.out, ...b.out, ...rows(asks, Math.max(a.y, b.y) + 12)]); };
 // a problem with one covered step after another

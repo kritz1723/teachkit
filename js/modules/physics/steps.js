@@ -35,7 +35,7 @@ function forward(p, r, all) {
   return true;
 }
 const set = (r, n) => { r.n = n; r.wait = false; r.hid = {}; };
-function button(c, [, label, x, w], y, main, off) {
+export function button(c, [, label, x, w], y, main, off) {
   c.beginPath(); c.roundRect(x, y, w, 28, 8); c.fillStyle = off ? '#f1f3f6' : main ? BLUE : '#e4ecfb'; c.fill();
   text(c, label, x + w / 2, y + 14.5, { size: 13, bold: true, align: 'center', color: off ? '#9aa1ab' : main ? '#fff' : BLUE });
 }
@@ -53,7 +53,7 @@ function drawSteps(c, steps, r, p, live, x, y0, w) {
   if (!n && live && !r.wait) text(c, 'Press Next step to begin.', x, y0 + 20, { size: 14, color: SOFT });
 }
 const eyeAt = (steps, r, x, y0, w, px, py) => steps.findIndex((_, i) => i < (r.n || 0) && Math.abs(px - (x + w - 8)) < EYE && Math.abs(py - (y0 + i * ROW + EQY)) < EYE);
-const press = (list, y, px, py) => (py >= y - 3 && py <= y + 31 ? list.find((b) => px >= b[2] && px <= b[2] + b[3])?.[0] : null);
+export const press = (list, y, px, py) => (py >= y - 3 && py <= y + 31 ? list.find((b) => px >= b[2] && px <= b[2] + b[3])?.[0] : null);
 function act(k, p, r, all) {
   if (k === 'next') forward(p, r, all); else if (k === 'back') { if (r.wait) r.wait = false; else set(r, Math.max(0, (r.n || 0) - 1)); } else if (k === 'all') set(r, all); else if (k === 'none') set(r, 0);
   return true;

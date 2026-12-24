@@ -20,6 +20,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 | Heat and engines | Internal energy, work done by a gas, isothermal and adiabatic, Carnot's engine |
 | Biology | Cells, heart, flower and plant with labels to hide and reveal; Punnett squares |
 | Chemistry | Periodic table, balancing equations, molar mass, drawing molecules |
+| Physics practicals | 10 CBSE experiments with readings, a table, a graph and the result with its error |
 | Physics derivations | 42 board-exam derivations, one line at a time beside a diagram, with the reason for each step |
 | Physics numericals | 32 problems with new numbers each time, and the full working |
 | Chemistry simulations | Solid, liquid and gas; titration; atoms and ions |
