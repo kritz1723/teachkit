@@ -3,7 +3,7 @@
 import { icons } from '../../core/icons.js';
 import { books, folders, folderSupported, canRead, bookFile } from './store.js';
 import { addFiles, titleOf, ACCEPT } from './add.js';
-import { goodTitle } from './lessonlinks.js';
+import { goodTitle, officialOf } from './lessonlinks.js';
 import { openPdf, renderPage, closePdf } from './pdf.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -33,6 +33,8 @@ export class Library {
     this.list = list;
     // books added before junk titles were noticed: back to the file's name
     for (const b of list) if (/\\/.test(b.title)) { b.title = titleOf(b.name); await books.patch(b.id, { title: b.title }); }
+    // chapters of known books added before their names were recognised
+    for (const b of list) if (b.title === titleOf(b.name)) { const o = officialOf(this.app.bookLinks, b.name); if (o) { b.title = o.name; await books.patch(b.id, { title: b.title }); } }
     for (const u of this.urls) URL.revokeObjectURL(u);
     this.urls = [];
     const est = await navigator.storage?.estimate?.().catch(() => null);
@@ -59,7 +61,7 @@ export class Library {
         <header class="lib-head">
           <div><h1>Material</h1><p>Your books and worksheets. They stay on this device and are never uploaded.</p></div>
           <div class="lib-actions">
-            <button class="act primary" data-lib="import">${icons.plus}<span>Add PDFs or photos</span></button>
+            <button class="act primary" data-lib="import">${icons.plus}<span>Add PDFs, a zip or photos</span></button>
             <button class="act" data-lib="prep" title="Make a lesson board from marks you saved in your books">${icons.board}<span>Lesson from marks</span></button>
             ${folderSupported() ? `<button class="act" data-lib="folder" title="Use a folder of PDFs on this PC without copying them">${icons.folder}<span>Link a PC folder</span></button>` : ''}
           </div>
@@ -75,7 +77,7 @@ export class Library {
         : `<div class="empty">
             <div class="empty-icon">${icons.book}</div>
             <h2>Add your first book</h2>
-            <p>Add PDFs, or photos of notes and worksheets${folderSupported() ? ', or link a folder of PDFs on this PC (read in place, nothing copied)' : ''}. Read and search them here, and put a page, a section or one problem on the board.</p>
+            <p>Add PDFs (or a zip of them), or photos of notes and worksheets${folderSupported() ? ', or link a folder of PDFs on this PC (read in place, nothing copied)' : ''}. Read and search them here, and put a page, a section or one problem on the board.</p>
             <p class="tip">You can also drop files here. For Word or PowerPoint, save as PDF first. Books stay on this device.</p>
           </div>`}
       </div>`;
@@ -121,7 +123,7 @@ export class Library {
   async importFiles(files) {
     if (!files.length) return;
     this.app.toast('Adding…');
-    this.app.toast((await addFiles(files)).message, 6000);
+    this.app.toast((await addFiles(files, this.app.bookLinks)).message, 6000);
     this.render();
   }
 
@@ -154,7 +156,7 @@ export class Library {
     for (const { path, h } of found) {
       if (byPath.has(path)) { byPath.delete(path); continue; }
       const file = await h.getFile().catch(() => null);
-      await books.addLinked({ id: crypto.randomUUID(), title: titleOf(h.name), name: h.name, size: file?.size || 0, pages: 0, added: Date.now(), opened: 0, lastPage: 1, source: 'folder', folder: f.id, path }, h);
+      await books.addLinked({ id: crypto.randomUUID(), title: officialOf(this.app.bookLinks, h.name)?.name || titleOf(h.name), name: h.name, size: file?.size || 0, pages: 0, added: Date.now(), opened: 0, lastPage: 1, source: 'folder', folder: f.id, path }, h);
       added++;
     }
     if (ask) for (const b of byPath.values()) { await books.remove(b.id); removed++; }

@@ -9,7 +9,7 @@ import { scaleBox } from '../../core/xform.js';
 export { assetId };
 
 const CAPTION = 18; // world units under the picture for "Book · p. 12"
-export const caption = (o) => [o.title, o.src?.page ? `p. ${o.src.page}` : ''].filter(Boolean).join(' · ');
+export const caption = (o) => { const p = o.src?.page ? `p. ${o.src.page}` : ''; return [o.title, p && !(o.title || '').endsWith(p) ? p : ''].filter(Boolean).join(' · '); };
 
 export const clipType = {
   zIndex: () => 0,
