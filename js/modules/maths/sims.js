@@ -111,7 +111,7 @@ const SAMPLE = { named: 'Football 12, Tennis 5, Swimming 8, Running 7', values: 
 const typeOf = (p, d) => (TYPES[d.kind].some((q) => q[0] === p.type) ? p.type : TYPES[d.kind][0][0]);
 const axis = (lo, hi, count) => { const s = niceStep(hi - lo || 1, count), a = Math.floor(lo / s + 1e-9) * s, b = Math.ceil(hi / s - 1e-9) * s; return { s, a, b: b > a ? b : a + s }; };
 const statSim = {
-  kit: 'maths', label: 'Chart of your data', hint: 'Type your numbers and get a chart with the averages', H: 400, still: true, params: { title: 'Favourite sports', data: SAMPLE.named, type: 'bar', fit: true, xl: '', yl: '' },
+  kit: 'maths', label: 'Chart of your data', hint: 'Type your data and pick a chart; number lists show mean and median', H: 400, still: true, params: { title: 'Favourite sports', data: SAMPLE.named, type: 'bar', fit: true, xl: '', yl: '' },
   controls(p) {
     const d = readData(p.data);
     return [{ type: 'text', k: 'title', label: 'Title', placeholder: 'Title' }, { type: 'text', k: 'data', label: 'Data', placeholder: 'Football 12, Tennis 5', error: d.error }, ...(d.error ? [] : [{ type: 'select', k: 'type', label: 'Chart', value: typeOf(p, d), options: TYPES[d.kind] }]), ...(d.kind === 'pairs' ? [{ type: 'check', k: 'fit', label: 'Line of best fit' }] : []),
