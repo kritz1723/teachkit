@@ -4,6 +4,10 @@ import { installClassTools } from './class.js';
 import { Spotlight, SPOT_ICON } from './spotlight.js';
 import { Replay, REPLAY_ICON } from './replay.js';
 import { openSummary, SUM_ICON } from './lessonsum.js';
+import { StudentView, VIEW_ICON } from './studentview.js';
+import { Notes, NOTES_ICON } from './notes.js';
+import { openStudentCopy, COPY_ICON } from './studentcopy.js';
+import { MAGIC_ICON } from '../whiteboard/laser.js';
 
 export default {
   id: 'classroom',
@@ -16,7 +20,12 @@ export default {
     app.selectionActions.push({ act: 'cover', label: 'Cover this', icon: COVER_ICON, when: (o) => o.some((q) => q.type !== 'cover'), run: coverSelection });
     installClassTools(app);
     app.spotlight = new Spotlight(app); app.replay = new Replay(app); app.lessonSummary = () => openSummary(app);
+    app.studentView = new StudentView(app); app.notes = new Notes(app); app.studentCopy = () => openStudentCopy(app);
     app.inserts.push(
+      { id: 'studentview', group: 'In class', label: 'Student view', hint: 'A clean window to share: board only', icon: VIEW_ICON, run: () => app.studentView.toggle() },
+      { id: 'notes', group: 'In class', label: 'Teacher notes', hint: 'Private notes for this page', icon: NOTES_ICON, run: () => app.notes.toggle() },
+      { id: 'magic', group: 'In class', label: 'Magic ink', hint: 'Writing that fades away by itself', icon: MAGIC_ICON, run: () => { app.style.laser.kind = 'magic'; app.setTool('laser'); } },
+      { id: 'studentcopy', group: 'In class', label: 'Copy for students', hint: 'One file to send, opens on any phone', icon: COPY_ICON, run: () => app.studentCopy() },
       { id: 'spotlight', group: 'In class', label: 'Spotlight', hint: 'Darken all but one part of the board', icon: SPOT_ICON, run: () => app.spotlight.toggle() },
       { id: 'replay', group: 'In class', label: 'Replay this page', hint: 'Watch it being drawn again, step by step', icon: REPLAY_ICON, run: () => app.replay.start() },
       { id: 'summary', group: 'In class', label: 'Lesson summary', hint: 'What we covered, key points and homework', icon: SUM_ICON, run: () => app.lessonSummary() });

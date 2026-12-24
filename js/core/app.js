@@ -51,6 +51,7 @@ export class App {
     this.overlays = [];         // fn(ctx) drawn above the board in screen coordinates (e.g. the ruler)
     this.grabs = [];            // fn(worldPoint) -> a tool that takes this press over (e.g. moving the ruler), or null
     this.shades = [];           // fn(worldPoint) -> true where taps must not reach what is on the board (e.g. outside the spotlight)
+    this.mirror = null;         // fn(dirty) called after each drawing, to show the board somewhere else as well
     this.guide = null;          // (worldPoint) -> fn(point) keeping ink on an edge that starts there, or null
     this.taps = []; this.reveals = [];             // fn(worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
@@ -645,6 +646,7 @@ export class App {
     this.area = null;
     if (d.has('live')) this.renderLive();
     if (d.has('overlay')) this.renderOverlay();
+    this.mirror?.(d); // the students' window, when it is open
   }
 
   // Run fn with page i as the current one (for exports), then put things back. fn must be synchronous.

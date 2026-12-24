@@ -611,3 +611,17 @@ button.pg { border: 0; background: none; border-radius: 8px; height: 32px; curso
 .pgs-new { display: grid; place-content: center; justify-items: center; gap: 6px; border-style: dashed; color: var(--accent); } .pgs-new svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .pgs-b { display: flex; align-items: center; gap: 2px; padding: 4px 2px 0 6px; } .pgs-b span { flex: 1; } .pgs-b em { font-size: 11.5px; font-style: normal; color: var(--muted); margin-left: 6px; } .pgs-b .card-act { position: static; } .pgs-b .card-act:disabled { opacity: .3; }
 @media (max-width: 520px) { .pgs-g { grid-template-columns: 1fr 1fr; gap: 10px; } .pgs-b [data-p=left], .pgs-b [data-p=right] { display: grid; } .pgs-b { flex-wrap: wrap; } }
+
+/* Favourite pens, tool wheel, student view */
+.fav { width: 32px; height: var(--b); padding: 0; border: 0; border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; }
+.fav:hover { background: var(--hover); } .fav.on { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.fav i { width: var(--d); height: var(--d); border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(0, 0, 0, .2); } .fav.hl i { border-radius: 3px; }
+#wheel { position: fixed; z-index: 9; width: 0; height: 0; touch-action: none; }
+#wheel .wh-d { position: absolute; left: -104px; top: -104px; width: 208px; height: 208px; border-radius: 50%; background: var(--ui); box-shadow: var(--shadow); }
+#wheel > .btn { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; }
+#wheel .wh-f { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; } #wheel .fav { width: 40px; height: 40px; border-radius: 50%; background: var(--ui); box-shadow: var(--shadow); }
+#wheel .hot { background: var(--accent); color: #fff; } #wheel .fav.hot { background: var(--ui); box-shadow: 0 0 0 3px var(--accent); }
+#wheel output { position: absolute; left: -40px; top: -9px; width: 80px; text-align: center; font-size: 12px; font-weight: 600; line-height: 18px; pointer-events: none; }
+#studbar { left: 12px; right: auto; top: auto; bottom: 12px; padding: 4px 6px 4px 12px; gap: 6px; font-size: 13px; } #studbar[hidden], .in-view #studbar { display: none; }
+.sv-dot { width: 9px; height: 9px; border-radius: 50%; background: #2a9d3a; } .float.wide { width: 330px; } .float textarea { width: 100%; box-sizing: border-box; }
+@media (max-width: 1100px) { #studbar { bottom: 64px; } }

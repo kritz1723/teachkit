@@ -43,5 +43,7 @@ export const icons = {
   equation: s('<path d="M4 6h7l-4 6 4 6H4"/><path d="M14 11l6 7M20 11l-6 7"/>'),
   image: s('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M4 18l5-5 3 3 4-5 5 6"/>'),
   insert: s('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+  zoomarea: s('<path d="M4 8V4h4M16 4h4v4M20 14v2M4 16v4h4"/><circle cx="13" cy="13" r="4.5"/><path d="M16.500 16.500L21 21"/>'),
+  zoomback: s('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
   minus: s('<path d="M5 12h14"/>'),
 };

@@ -55,6 +55,8 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Languages kit | Sentence diagrams and vocabulary cards. The teacher marks the words; nothing is guessed |
 | Spotlight, replay of a page, lesson summary | Insert, In class. Replay goes by the order things were added; the summary is made on the device, no AI |
 | Copy and paste, page overview, lock, group, loop select, front and back, line up, green and black boards | On the board; keys in the README |
+| Favourite pens, tool wheel, magic ink, zoom to an area | Pen options, right button or Q, laser tool, magnifier by the zoom |
+| Student view, teacher notes, copy for students | Insert, In class |
 
 ## Waiting on owner
 | Idea | Needs |
