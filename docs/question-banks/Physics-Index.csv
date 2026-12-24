@@ -1,0 +1,29 @@
+Class,Chapter,Title,Textbook file,Textbook pages,Summary (PDF page),Exercises (PDF page),Exemplar file,MCQ one answer,MCQ more than one,Very short answer,Short answer,Long answer
+11,1,Units and Measurements,keph101.pdf,12,10,10,keep302.pdf,1,3,4,5,6
+11,2,Motion in a Straight Line,keph102.pdf,14,9,12,keep303.pdf,1,3,4,5,6
+11,3,Motion in a Plane,keph103.pdf,22,17,20,keep304.pdf,1,3,4,5,7
+11,4,Laws of Motion,keph104.pdf,22,18,20,keep305.pdf,1,3,5,6,7
+11,5,"Work, Energy and Power",keph105.pdf,21,16,18,keep306.pdf,1,7,8,9,11
+11,6,System of Particles and Rotational Motion,keph106.pdf,35,32,34,keep307.pdf,1,3,4,5,6
+11,7,Gravitation,keph107.pdf,17,,15,keep308.pdf,1,3,5,6,7
+11,8,Mechanical Properties of Solids,keph201.pdf,13,10,11,keep309.pdf,1,4,5,5,6
+11,9,Mechanical Properties of Fluids,keph202.pdf,22,18,20,keep310.pdf,1,2,3,4,4
+11,10,Thermal Properties of Matter,keph203.pdf,24,20,22,keep311.pdf,1,3,4,5,6
+11,11,Thermodynamics,keph204.pdf,18,14,17,keep312.pdf,1,3,5,5,6
+11,12,Kinetic Theory,keph205.pdf,15,13,14,keep313.pdf,1,3,5,5,6
+11,13,Oscillations,keph206.pdf,19,14,,keep314.pdf,1,4,6,7,7
+11,14,Waves,keph207.pdf,22,18,20,keep315.pdf,1,4,5,6,7
+12,1,Electric Charges and Fields,leph101.pdf,44,37,42,leep101.pdf,1,4,5,,7
+12,2,Electrostatic Potential and Capacitance,leph102.pdf,36,32,35,leep102.pdf,1,3,4,5,5
+12,3,Current Electricity,leph103.pdf,26,22,25,leep103.pdf,1,3,4,5,6
+12,4,Moving Charges and Magnetism,leph104.pdf,29,26,28,leep104.pdf,1,2,4,4,5
+12,5,Magnetism and Matter,leph105.pdf,18,14,17,leep105.pdf,1,2,3,4,4
+12,6,Electromagnetic Induction,leph106.pdf,23,20,21,leep106.pdf,,2,3,4,5
+12,7,Alternating Current,leph107.pdf,24,20,24,leep107.pdf,,3,4,5,6
+12,8,Electromagnetic Waves,leph108.pdf,14,12,13,leep108.pdf,1,3,4,5,6
+12,9,Ray Optics and Optical Instruments,leph201.pdf,34,26,29,leep109.pdf,1,4,5,6,7
+12,10,Wave Optics,leph202.pdf,19,18,19,leep110.pdf,1,3,3,4,4
+12,11,Dual Nature of Radiation and Matter,leph203.pdf,16,13,15,leep111.pdf,1,3,4,5,6
+12,12,Atoms,leph204.pdf,16,14,16,leep112.pdf,1,3,4,4,5
+12,13,Nuclei,leph205.pdf,17,13,16,leep113.pdf,1,3,4,4,5
+12,14,Semiconductor Electronics,leph206.pdf,21,18,19,leep114.pdf,1,3,5,,7

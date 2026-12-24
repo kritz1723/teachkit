@@ -10,6 +10,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **Lesson summary** (Insert, or the Board menu): what we covered, key points, formulas, homework and next time, collected from the board's own text. Handwritten pages go in as pictures. Tick what you want, then put it on the board, save a PDF or copy it as text. Made on the device, without AI.
 - "Fit to screen" leaves a little more room under the colour bar; messages show above the bars.
 
+### Added: CBSE Physics question banks
+- `docs/question-banks/`: 112 multiple-choice questions and 84 numerical problems for Class 11 and 12, to open from the Question bank, and an index of where NCERT exercises start.
+
 ### Changed: NCERT chapters go on the board, not to a link
 - Book button, "This lesson": the chapter that fits the board shows as **page pictures**. Tap one or more and press "Put on the board" (one goes on this page, several become new board pages, one undo), or clip part of a page. Textbook and Exemplar.
 - A chapter not on the device yet: "Get this chapter" loads it straight from NCERT if its site allows; if not, download it once and add the file. After that it opens from the device, offline too.
