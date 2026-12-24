@@ -627,3 +627,7 @@ button.pg { border: 0; background: none; border-radius: 8px; height: 32px; curso
 @media (max-width: 1400px) { #studbar { bottom: 64px; } }
 .hw-l { display: grid; gap: 8px; } .hw-r { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; } .hw-r input { min-width: 0; width: 100%; box-sizing: border-box; }
 .hw-r.un input { border-color: #f08c00; background: #fff8ec; } .hw-v { grid-column: 1 / -1; font-size: 13px; color: #b3261e; } .hw-v:empty { display: none; } .hw-v img { display: block; max-width: 100%; object-fit: contain; object-position: left; }
+.ins-tick { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 14px; }
+.ins-tick input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+#replaybar [data-rp=next] { display: none; } #replaybar.drawing [data-rp=next] { display: inline-flex; gap: 6px; white-space: nowrap; } #replaybar.drawing input { width: 130px; }
+@media (max-width: 900px) { #replaybar.drawing { flex-wrap: wrap; justify-content: center; top: auto; bottom: 112px; } #replaybar.drawing input { width: 90px; } }

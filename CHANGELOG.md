@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: draw it step by step
+- Any diagram, graph, circuit, picture or simulation can draw itself on the board line by line, with its labels, to show how it is made. A simulation starts running once it is drawn.
+- Select it and press "Draw it step by step", or tick "Draw it line by line as it goes on the board" in Insert. Insert, In class has the same for the whole page.
+- Next step draws one part and waits. You can write beside the drawing while it waits.
+
 ### Added: virtual practicals
 - Ten CBSE experiments. Class 11: vernier callipers, screw gauge, pendulum, spring, resonance tube. Class 12: Ohm's law, metre bridge, lens, prism, diode curves.
 - Set the apparatus, take a reading, and the table and graph fill in. Result gives the answer with its error and how far it is from the real value.
