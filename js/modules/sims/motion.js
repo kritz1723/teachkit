@@ -106,7 +106,7 @@ const pendulumSim = {
 // ---- spring ----
 const SX = 270, SK = 480; // px to the metre
 const springSim = {
-  kit: 'physics', label: 'Mass on a spring', hint: 'Bounce a mass and watch its graph and energy', H: 372, params: { m: 1, k: 20, A: 0.15 },
+  kit: 'physics', label: 'Mass on a spring', hint: 'Bounce a mass and watch its graph, pull and period', H: 372, params: { m: 1, k: 20, A: 0.15 },
   rows: [range('m', 'Mass', 0.1, 5, 0.1, 'kg'), range('k', 'Spring stiffness', 5, 100, 1, 'N/m'), range('A', 'Pulled out by', 0.02, 0.25, 0.01, 'm'), { type: 'html', k: 'tip', html: 'Try pulling it out further: the period stays the same.' }],
   draw(c, p, t, live) {
     const q = spring(p, t), T = springT(p), s = 34 + 9 * Math.cbrt(p.m), x = SX + q * SK, y = 112;
