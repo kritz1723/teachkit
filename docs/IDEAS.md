@@ -58,7 +58,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 ## Waiting on owner
 | Idea | Needs |
 |---|---|
-| Google sign-in, boards saved per teacher in their own Google Drive | Built and tested against a stand-in. Needs the OAuth client ID (README, "Google Drive") |
+| Google sign-in, boards saved per teacher in their own Google Drive | Switched on. Needs a first try with a real account |
 | How well circuit reading works on real drawings | A Claude API key, and a few dollars at most |
 
 ## Backlog
