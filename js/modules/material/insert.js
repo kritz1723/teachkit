@@ -2,13 +2,13 @@
 // contents, or saved marks, and put them on the board without leaving it.
 //   - a page: on the current board page (or "Clip part of it" opens the reader at that page)
 //   - a section: its pages as new board pages after this one, one book page each
-//   - this lesson: books, sections and pages kept with the board (note.material), and adding new files
+//   - this lesson: the official chapter's pages as pictures (tap to put them on the board), and books, sections and pages kept with the board (note.material), and adding new files
 //   - marks: one mark goes on this page; several become new board pages
 import { books, marks } from './store.js';
 import { openBook, closePdf, outlineOf, clipOf, pagesFor } from './booktools.js';
 import { renderPage } from './pdf.js';
 import { addFiles, ACCEPT } from './add.js';
-import { addLink, bookOf, pagesOf, bestSection, headingOf } from './lessonlinks.js';
+import { addLink, bookOf, pagesOf, bestSection, headingOf, officialOf } from './lessonlinks.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const MAX_PAGES = 30; // a section longer than this is cut, so a whole book never lands on a board
@@ -17,9 +17,8 @@ export class InsertDialog {
   constructor(mat) { this.mat = mat; this.app = mat.app; this.el = null; this.tab = 'page'; }
 
   async open() {
-    this.close(); this.chapter = undefined;
-    const list = this.books = await books.list().catch(() => []);
-    if (this.app.note.material?.length || !list.length) this.tab = 'lesson'; else if (this.tab === 'lesson') this.tab = 'page';
+    this.close(); this.chapter = null; this.chapter = null; this.gridOf = null; this.blocked = false;    const list = this.books = await books.list().catch(() => []);
+    if (this.app.note.material?.length || !list.length || this.fitsChapter()) this.tab = 'lesson'; else if (this.tab === 'lesson') this.tab = 'page';
     const el = this.el = document.createElement('div');
     el.className = 'fb-back';
     el.innerHTML = `<div class="fb bk" role="dialog" aria-modal="true" aria-labelledby="bk-h">
@@ -43,12 +42,15 @@ export class InsertDialog {
       if (e.target.id === 'bk-book') this.pick(e.target.value);
       if (e.target.id === 'bk-file') { const fs = [...e.target.files]; e.target.value = ''; this.add(fs); }
       if (e.target.id === 'bk-page') this.preview();
-      if (e.target.dataset.official) { this.chapter = +e.target.value; this.show('lesson'); }
+      if (e.target.dataset.official) { this.chapter = +e.target.value; this.status(''); this.show('lesson'); }
     });
     el.addEventListener('input', (e) => { if (e.target.id === 'bk-page') { clearTimeout(this.pt); this.pt = setTimeout(() => this.preview(), 350); } });
     this.fillBooks();
     if (this.tab === 'lesson') this.show('lesson'); else await this.pick(el.querySelector('#bk-book').value);
   }
+
+  // is this board about a chapter of a book we know?
+  fitsChapter() { const t = this.app.note.title.toLowerCase(); return !!this.links?.items.some((c) => t.startsWith(c.title.toLowerCase())); }
 
   fillBooks(want = this.app.settings.get().lastBook) {
     const sel = this.el.querySelector('#bk-book');
@@ -60,24 +62,90 @@ export class InsertDialog {
   // ---- this lesson: what the teacher keeps with the open board ----
   showLesson(body) {
     const list = this.app.note.material || [];
-    body.innerHTML = `${list.length ? `<div class="bk-list">${list.map((l) => {
+    if (this.gridOf) { body.innerHTML = `<div class="bk-acts"><button class="act" data-bk="grid-back">‹ Back</button><strong>${esc(this.gridOf.title)}</strong></div><div class="bk-pages" id="bk-pages"></div>`; this.showPages(body.querySelector('#bk-pages'), this.gridOf.id); return; }
+    const book = this.official(), first = this.fits; // the chapter comes first only when this board is about one
+    body.innerHTML = `${first && book ? book + '<strong>Also for this lesson</strong>' : ''}${list.length ? `<div class="bk-list">${list.map((l) => {
       const there = !!bookOf(l, this.books), id = esc(l.id);
       return `<div class="bk-item bk-link"><span title="${esc(l.label || l.title)}">${esc(l.label || l.title)}<small>${l.label ? esc(l.title) + ', ' : ''}${pagesOf(l)}${there ? '' : ' · not on this device: add the file again'}</small></span>
         ${there ? `<button class="act" data-bk="l-open" data-id="${id}">Read</button><button class="act" data-bk="l-put" data-id="${id}">${l.to == null ? 'Choose pages' : 'Put on board'}</button>` : ''}
         <button class="act" data-bk="l-del" data-id="${id}" title="Take off this list (the book stays in Material)" aria-label="Take ${esc(l.label || l.title)} off this list">✕</button></div>`;
-    }).join('')}</div>` : '<p class="fb-sub">Keep the chapter, worksheet or notes for this lesson here, one tap away while you teach.</p>'}
-      <div class="bk-acts"><button class="act primary" data-bk="add">Add PDFs or photos…</button>${this.books.length ? '<button class="act" data-bk="tab" data-id="section">Choose from my books</button>' : ''}</div>
-      <p class="fb-sub">Files stay on this device. The board keeps only the name and page numbers.</p>${this.official()}`;
+    }).join('')}</div>` : '<p class="fb-sub">Keep a worksheet, notes or part of another book here, one tap away while you teach.</p>'}
+      <div class="bk-acts"><button class="act primary" data-bk="add">Add PDFs, a zip or photos…</button>${this.books.length ? '<button class="act" data-bk="tab" data-id="section">Choose from my books</button>' : ''}</div>
+      <p class="fb-sub">Files stay on this device. The board keeps only the name and page numbers.</p>${first ? '' : book}`;
+    if (book) this.showChapter();
   }
 
-  // Official books other modules know of: the chapter that fits this board is chosen, links open in a new tab.
+  // Official books other modules know of. The chapter that fits this board is chosen; its pages show as
+  // pictures to put on the board. A chapter not on this device yet is fetched when the book's
+  // website allows it, else downloaded and added once by hand.
+  get links() { return this.app.bookLinks.find((b) => this.app.kitOn(b.kit)); }
+  have(i, part) { return this.books.find((b) => { const o = officialOf([this.links], b.name); return o && o.i === i && o.part === part; }); }
+
   official() {
-    return this.app.bookLinks.filter((b) => this.app.kitOn(b.kit)).map((b, k) => {
-      const t = this.app.note.title.toLowerCase(), cls = +(t.match(/class (\d+)/) || [])[1], fits = b.items.filter((c) => t.startsWith(c.title.toLowerCase()));
-      this.chapter ??= fits.length ? b.items.indexOf(fits.find((c) => c.cls === cls) || fits[0]) : Math.max(0, bestSection(b.items, headingOf(this.app.page), t));
-      const c = b.items[this.chapter] || b.items[0];
-      return `<div class="bk-ncert"><strong>${esc(b.title)}</strong><select data-official="${k}" aria-label="Chapter">${b.items.map((x, i) => `<option value="${i}"${x === c ? ' selected' : ''}>Class ${x.cls}, ${x.ch}. ${esc(x.title)}</option>`).join('')}</select>${c.links.map(([l, u]) => `<a class="act" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}<p class="fb-sub">Opens the official PDF in a new tab. To write on its pages here, download it and add it above.</p></div>`;
-    }).join('');
+    const b = this.links;
+    if (!b) return '';
+    const t = this.app.note.title.toLowerCase(), cls = +(t.match(/class (\d+)/) || [])[1], fits = b.items.filter((c) => t.startsWith(c.title.toLowerCase()));
+    if (this.chapter == null) { this.chapter = fits.length ? b.items.indexOf(fits.find((c) => c.cls === cls) || fits[0]) : bestSection(b.items, headingOf(this.app.page), t);
+    this.fits = this.chapter >= 0; this.chapter = Math.max(0, this.chapter); }
+    const c = b.items[this.chapter]; if (!c.links.some(([l]) => l === this.part)) this.part = c.links[0][0];
+    return `<div class="bk-ncert"><strong>${esc(b.title)}</strong><select data-official="0" aria-label="Chapter">${b.items.map((x, i) => `<option value="${i}"${x === c ? ' selected' : ''}>Class ${x.cls}, ${x.ch}. ${esc(x.title)}</option>`).join('')}</select>
+      <div class="bk-seg bk-part">${c.links.map(([l]) => `<button data-bk="part" data-id="${esc(l)}" class="${l === this.part ? 'on' : ''}" aria-pressed="${l === this.part}">${esc(l)}</button>`).join('')}</div>
+      <div class="bk-pages" id="bk-pages"></div></div>`;
+  }
+
+  // under the chapter: its pages, or how to get it (Get is tried first; once refused, the steps by hand show)
+  async showChapter() {
+    const box = this.el?.querySelector('#bk-pages'), b = this.links;
+    if (!box) return;
+    const at = this.have(this.chapter, this.part), c = b.items[this.chapter], url = c.links.find(([l]) => l === this.part)[1];
+    if (at) { await this.showPages(box, at.id); return; }
+    this.gt = (this.gt || 0) + 1;
+    box.innerHTML = this.blocked ? `<ol class="bk-steps">
+        <li>Download <a href="${esc(url)}" target="_blank" rel="noopener">this chapter</a>${b.wholeOf ? `, or all of Class ${c.cls}: ${b.wholeOf(c.cls).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}` : ''}.</li>
+        <li><button class="act primary" data-bk="add">Add the file…</button> A zip can go in as it is.</li></ol>
+        <p class="fb-sub">ChalkLab could not load the chapter straight from the book’s website, so it needs the file once. After that its pages open here, even offline.</p>`
+      : `<p class="fb-sub">This chapter is not on this device yet.</p><div class="bk-acts"><button class="act primary" data-bk="get">Get this chapter</button><button class="act" data-bk="add">I have the file…</button></div>`;
+  }
+
+  async getChapter() {
+    if (this.busy) return;
+    const url = this.links.items[this.chapter].links.find(([l]) => l === this.part)[1];
+    this.busy = true; this.status('Getting the chapter…');
+    let blob = null;
+    try { const r = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(60000) }); if (r.ok) blob = await r.blob(); } catch { /* the site refuses, or there is no connection */ }
+    this.busy = false;
+    if (!this.el) return;
+    if (blob && (await blob.slice(0, 5).text()) === '%PDF-') { await this.add([new File([blob], url.split('/').pop(), { type: 'application/pdf' })]); return; }
+    this.blocked = navigator.onLine; this.status(navigator.onLine ? '' : 'There is no internet connection.'); this.showChapter();
+  }
+
+  // Every page of a book as a small picture; tap the ones to put on the board.
+  async showPages(box, id) {
+    const turn = this.gt = (this.gt || 0) + 1, live = () => this.el && this.gt === turn && box.isConnected;
+    this.picked = new Set(); box.innerHTML = '<p class="fb-sub">Opening the pages…</p>';
+    if (this.book?.id !== id || !this.doc) {
+      let o; try { o = await openBook(id); } catch (e) { if (live()) box.innerHTML = `<p class="fb-sub">${esc(e.message)}</p>`; return; }
+      if (!live()) { closePdf(o.doc); return; }
+      if (this.doc) closePdf(this.doc);
+      this.book = o.book; this.doc = o.doc; this.outline = null; this.sel = null;
+      const s = this.el.querySelector('#bk-book'); if (s) s.value = id;
+    }
+    const doc = this.doc, wait = [];
+    box.innerHTML = `<div class="bk-grid">${Array.from({ length: doc.numPages }, (_, i) => `<button data-bk="pg" data-id="${i + 1}" aria-pressed="false" aria-label="Page ${i + 1}"><span></span><em>${i + 1}</em></button>`).join('')}</div><div class="bk-acts" id="bk-pick-acts"></div>`;
+    this.pickActs();
+    let busy = false;
+    const draw = async () => { // one at a time, only pages scrolled into view
+      if (busy) return; busy = true;
+      while (wait.length && live() && this.doc === doc) { const b = wait.shift(); try { b.firstChild.replaceChildren(await renderPage(await doc.getPage(+b.dataset.id), 130)); } catch { if (live()) b.firstChild.textContent = 'No picture'; } }
+      busy = false;
+    };
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); wait.push(e.target); } if (!live()) io.disconnect(); else draw(); }, { root: box.firstChild, rootMargin: '150px' });
+    for (const b of box.querySelectorAll('[data-bk=pg]')) io.observe(b);
+  }
+
+  pickActs() {
+    const l = [...this.picked].sort((a, b) => a - b), box = this.el.querySelector('#bk-pick-acts');
+    box.innerHTML = l.length ? `<button class="act primary" data-bk="put-pick">${l.length === 1 ? `Put page ${l[0]} on the board` : `Put ${l.length} pages on the board`}</button>${l.length === 1 ? `<button class="act" data-bk="clip-pick">Clip part of page ${l[0]}…</button>` : ''}<button class="act" data-bk="pick-none">Clear</button>` : '<span class="fb-sub">Tap the pages you want on the board.</span>';
   }
 
   keep(book, opts) {
@@ -87,9 +155,12 @@ export class InsertDialog {
   async add(files) {
     if (!files.length || this.busy) return;
     this.busy = true; this.status('Adding…');
-    const r = await addFiles(files).catch((e) => ({ list: [], message: e.message }));
+    const r = await addFiles(files, this.app.bookLinks).catch((e) => ({ list: [], message: e.message }));
     this.busy = false;
-    for (const b of r.list) this.keep(b);
+    // chapters of a known book are found by the list above; anything else is kept with this lesson
+    const known = r.list.map((b) => this.links && officialOf([this.links], b.name)).filter(Boolean);
+    for (const b of r.list) if (!(this.links && officialOf([this.links], b.name))) this.keep(b);
+    if (known.length && !known.some((o) => o.i === this.chapter)) { this.chapter = known[0].i; this.part = known[0].part; }
     if (!this.el) return;
     this.books = await books.list();
     if (!this.el) return;
@@ -218,15 +289,35 @@ export class InsertDialog {
     const book = this.book, doc = this.doc;
     switch (b.dataset.bk) {
       case 'close': this.close(); break;
-      case 'tab': if (b.dataset.id === 'lesson' || this.doc) { this.status(''); this.show(b.dataset.id); } else { this.tab = b.dataset.id; await this.pick(this.el.querySelector('#bk-book').value); } break;
+      case 'tab': this.gridOf = null; if (b.dataset.id === 'lesson' || this.doc) { this.status(''); this.show(b.dataset.id); } else { this.tab = b.dataset.id; await this.pick(this.el.querySelector('#bk-book').value); } break;
       case 'add': this.el.querySelector('#bk-file').click(); break;
+      case 'part': this.part = b.dataset.id; this.status(''); this.show('lesson'); break;
+      case 'get': await this.getChapter(); break;
+      case 'grid-back': this.gridOf = null; this.show('lesson'); break;
+      case 'pg': {
+        const n = +b.dataset.id, on = !this.picked.has(n);
+        if (on && this.picked.size >= MAX_PAGES) { this.status(`Up to ${MAX_PAGES} pages at a time.`); break; }
+        if (on) this.picked.add(n); else this.picked.delete(n);
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); this.pickActs(); break;
+      }
+      case 'pick-none': this.picked.clear(); for (const x of this.el.querySelectorAll('.bk-grid .on')) { x.classList.remove('on'); x.setAttribute('aria-pressed', false); } this.pickActs(); break;
+      case 'clip-pick': { const n = [...this.picked][0], id = book.id; this.close(); this.mat.shell.open({ module: 'material', book: id, page: n, clip: true }); break; }
+      case 'put-pick': {
+        const l = [...this.picked].sort((x, y) => x - y);
+        await this.run(async () => {
+          const clips = [];
+          for (const [i, n] of l.entries()) { if (l.length > 1) this.status(`Preparing page ${i + 1} of ${l.length}…`); clips.push({ ...(await clipOf(doc, book, n, null)), whole: true }); }
+          if (clips.length === 1) await this.mat.toBoard({ asset: clips[0].asset, title: clips[0].obj.title, src: clips[0].obj.src }); else await this.addPages(clips);
+        });
+        break;
+      }
       case 'keep-page': { const n = this.pageNo; this.keep(book, { from: n, to: n }); this.show('lesson'); this.status('Kept with this lesson.'); break; }
       case 'keep-sec': { const s = this.sel; this.keep(book, { from: s.page, to: s.end, label: s.title }); this.show('lesson'); this.status('Kept with this lesson.'); break; }
       case 'l-del': this.app.setBoardInfo({ material: this.app.note.material.filter((l) => l.id !== b.dataset.id) }); this.show('lesson'); this.status(''); break;
       case 'l-open': { const l = this.link(b.dataset.id); this.close(); this.mat.shell.open({ module: 'material', book: l.at.id, page: l.from }); break; }
       case 'l-put': {
         const l = this.link(b.dataset.id);
-        if (l.to == null) { this.tab = 'page'; this.el.querySelector('#bk-book').value = l.at.id; await this.pick(l.at.id); break; }
+        if (l.to == null) { this.gridOf = { id: l.at.id, title: l.at.title || l.title }; this.show('lesson'); break; }
         await this.run(async () => {
           const o = await openBook(l.at.id), clips = [], last = Math.min(l.to, l.from + MAX_PAGES - 1, o.doc.numPages);
           try {

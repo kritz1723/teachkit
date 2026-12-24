@@ -28,3 +28,9 @@ export function bestSection(outline, heading, title) {
 }
 // The page's heading: its biggest text.
 export const headingOf = (page) => (page.objects || []).filter((o) => o.type === 'text' && o.text).reduce((a, o) => (!a || (o.size || 0) > (a.size || 0) ? o : a), null)?.text.split('\n')[0] || '';
+
+// Which chapter of an official book (app.bookLinks) a file is, going by its name; null when it is something else.
+export function officialOf(links, name) {
+  for (const b of links) { const m = b.fileOf?.(name), i = m ? b.items.findIndex((c) => c.cls === m.cls && c.ch === m.ch) : -1; if (i >= 0) { const c = b.items[i]; return { kit: b.kit, i, part: m.part, name: `${c.title} (${b.short || b.title}, Class ${c.cls}${m.part === c.links[0][0] ? '' : ', ' + m.part})` }; } }
+  return null;
+}

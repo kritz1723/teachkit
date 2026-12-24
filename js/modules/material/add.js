@@ -2,10 +2,12 @@
 // a book) become one PDF, a page each, so they read, clip and mark like any book. Stays on the device.
 import { makePdf } from '../../core/pdfout.js';
 import { books } from './store.js';
+import { isZip, unzip } from './zip.js';
+import { officialOf } from './lessonlinks.js';
 
 const isPdf = (f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
 const isPic = (f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name);
-export const ACCEPT = 'application/pdf,.pdf,image/*';
+export const ACCEPT = 'application/pdf,.pdf,.zip,application/zip,image/*';
 export const titleOf = (name) => name.replace(/\.(pdf|jpe?g|png|webp|gif|bmp|heic|heif)$/i, '').replace(/[_]+/g, ' ').trim() || 'Untitled book';
 
 async function picturesPdf(pics, title) {
@@ -24,10 +26,13 @@ async function picturesPdf(pics, title) {
 }
 
 // Returns { list: the books these files are now (new or already there), added, message }.
-export async function addFiles(files) {
+// links: app.bookLinks, so a chapter of a known book gets its real name instead of "keph204".
+export async function addFiles(given, links = []) {
+  const files = []; let zipProblem = '';
+  for (const f of given) { if (!isZip(f)) files.push(f); else try { files.push(...await unzip(f)); } catch (e) { zipProblem = e.message; } }
   const pdfs = files.filter(isPdf), pics = files.filter((f) => !isPdf(f) && isPic(f)), other = files.length - pdfs.length - pics.length;
   const have = await books.list(), list = [];
-  let added = 0, problem = '';
+  let added = 0, problem = zipProblem;
   const put = async (name, title, blob, size) => {
     const old = have.find((b) => b.name === name && b.size === size);
     if (old) { list.push(old); return; }
@@ -35,7 +40,7 @@ export async function addFiles(files) {
     await books.addImported(book, blob); have.push(book); list.push(book); added++;
   };
   try {
-    for (const f of pdfs) await put(f.name, titleOf(f.name), f, f.size);
+    for (const f of pdfs) await put(f.name, officialOf(links, f.name)?.name || titleOf(f.name), f, f.size);
     if (pics.length) {
       const title = pics.length > 1 ? `${titleOf(pics[0].name)} and ${pics.length - 1} more` : titleOf(pics[0].name), size = pics.reduce((t, f) => t + f.size, 0), name = title + '.pdf';
       // the size kept is that of the photos, so adding the same ones again is noticed
@@ -44,7 +49,7 @@ export async function addFiles(files) {
     }
   } catch (e) { problem = e.name === 'QuotaExceededError' ? 'This device is out of space for books.' : e.message; }
   if (added) navigator.storage?.persist?.().catch(() => {});
-  if (!problem && other) problem = 'Only PDFs and pictures can be added. For Word or PowerPoint, save the file as PDF first.';
+  if (!problem && other) problem = 'Only PDFs, zip files of PDFs and pictures can be added. For Word or PowerPoint, save the file as PDF first.';
   const same = list.length - added;
   return { list, added, message: [added ? `Added ${added} item${added > 1 ? 's' : ''}.` : '', same ? `${same} already in the library.` : '', problem].filter(Boolean).join(' ') };
 }

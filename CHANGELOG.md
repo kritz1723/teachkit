@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed: NCERT chapters go on the board, not to a link
+- Book button, "This lesson": the chapter that fits the board shows as **page pictures**. Tap one or more and press "Put on the board" (one goes on this page, several become new board pages, one undo), or clip part of a page. Textbook and Exemplar.
+- A chapter not on the device yet: "Get this chapter" loads it straight from NCERT if its site allows; if not, download it once and add the file. After that it opens from the device, offline too.
+- **Zip files** can be added as they are (the whole NCERT book comes as two), here and in Material.
+- NCERT files are recognised by name and listed by chapter ("Thermodynamics (NCERT, Class 11)") instead of "keph204". Books already in the library are renamed too, unless the PDF had its own title.
+- "Choose pages" for any kept book shows its pages as pictures as well.
+- Fixed: a whole page on the board had its page number twice in the caption.
+
 ### Added: all of Class 12 Physics
 - Ready-made lessons for the other eleven Class 12 chapters: Moving Charges and Magnetism, Magnetism and Matter, Electromagnetic Induction, Alternating Current, Electromagnetic Waves, Ray Optics, Wave Optics, Dual Nature, Atoms, Nuclei and Semiconductor Electronics. All 28 chapters of Class 11 and 12 now have a lesson.
 - 24 new simulations. Magnets, induction and AC: field of a loop, parallel wires, motor, galvanometer to meter, magnetic materials, magnet and coil, rod on rails, AC generator, LCR and resonance, transformer. Light: electromagnetic wave, spectrum, refraction and optical fibre, prism, microscope and telescope, Huygens wavefronts, slits and fringes. Atoms and solids: photoelectric effect, alpha scattering, Bohr atom and spectrum, binding energy with fission and fusion, energy bands and doping, p-n junction, rectifier.

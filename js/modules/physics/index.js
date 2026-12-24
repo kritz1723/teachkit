@@ -15,7 +15,7 @@ import { LESSONS_11C } from './lessons11c.js';
 import { LESSONS_12A } from './lessons12a.js';
 import { LESSONS_12B } from './lessons12b.js';
 import { LESSONS_12C } from './lessons12c.js';
-import { CHAPTERS } from './chapters.js';
+import { CHAPTERS, fileOf, wholeOf } from './chapters.js';
 const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, all = (list, icon) => Object.fromEntries(Object.keys(list).map((k) => [k, icon]));
 const GROUPS = [
   ['Measuring, motion and forces', MOTION11, i('<path d="M3 20h18M5 20V9l14 11M12 5h7M16 2l3 3-3 3"/>')],
@@ -33,6 +33,6 @@ export default {
   install(app) {
     for (const [group, list, icon] of GROUPS) { for (const k in list) if (SIMS[k]) throw new Error('two simulations named ' + k); addSims(list); insertSims(app, group, list, all(list, icon)); }
     app.templates.push(...LESSONS);
-    app.bookLinks.push({ kit: 'physics', title: 'NCERT Physics', items: CHAPTERS });
+    app.bookLinks.push({ kit: 'physics', title: 'NCERT Physics', short: 'NCERT', items: CHAPTERS, fileOf, wholeOf });
   },
 };
