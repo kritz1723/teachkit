@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: CBSE Physics links
+- `docs/CBSE-PHYSICS.md`: chapter-wise links to official Class 11 and 12 NCERT and CBSE material.
+
 ### Added: material for each lesson
 - Book button > **This lesson**: keep chapters, sections, pages and worksheets with a board, then read them or put their pages on the board in one tap.
 - Add files right there, without going to the Material tab. **Photos and pictures** can now be added as well as PDFs; photos chosen together become one document.
