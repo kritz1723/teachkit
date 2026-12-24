@@ -19,7 +19,7 @@ export function flow(list, x, y, w) {
   const out = [];
   for (const l of list) {
     if (l.startsWith('$ ')) { const o = eq(l.slice(2), x, y + 2, w, 29); out.push(o); y += o.h + 16; continue; }
-    const [size, color, t] = l.startsWith('# ') ? [23, BLUE, l.slice(2)] : l.startsWith('- ') ? [17, SOFT, l.slice(2)] : [20, INK, l], ls = wrap(t, w, size);
+    const [size, color, t] = l.startsWith('# ') ? [23, BLUE, l.slice(2)] : l.startsWith('- ') ? [17, SOFT, l.slice(2).replaceAll('\n- ', '\n')] : [20, INK, l], ls = wrap(t, w, size);
     out.push(text(ls.join('\n'), x, y, size, color)); y += ls.length * size * LH + (l.startsWith('# ') ? 8 : 12);
   }
   return { out, y };

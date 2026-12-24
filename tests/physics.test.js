@@ -9,6 +9,8 @@ import { CHAPTERS } from '../js/modules/physics/chapters.js';
 import { vernierRead, screwRead, line1, slope, bend } from '../js/modules/physics/motion11.js';
 import { cartPath, track, loopPath, rollA, spinOf, orbitOf, orbitPath, gAt } from '../js/modules/physics/energy11.js';
 import { wireAt, pipeFlow, stokes, rise, heatAt, heatTotal, coolT, planck } from '../js/modules/physics/matter11.js';
+import { speeds, maxwell, shm, modeOf, pulseAt } from '../js/modules/physics/waves11.js';
+import { coulombNet, dipoleAt, gaussE, potAt, capOf, driftOf, viAt, cellOf, bridge } from '../js/modules/physics/electro12.js';
 physics.install({ inserts: [], templates: [], bookLinks: [] });
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
 
@@ -61,3 +63,11 @@ test('heat: stages, cooling and Wien', () => {
   const p = { m: 0.1, P: 500 }; near(heatAt(p, 42 * 0.1 / 0.5 + 10).T, 0); near(heatAt(p, heatTotal(p)).T, 120); near(coolT({ T0: 90, Ts: 25, k: 0.06 }, 0), 90);
   for (const T of [2000, 5800]) { let b = 0, m = 0; for (let l = 100; l < 3000; l += 1) if (planck(l, T) > m) { m = planck(l, T); b = l; } near(b * T, 2.898e6, 2e-3); }
 });
+test('gas: speeds, and the curve holds all the molecules', () => { near(speeds(300, 32).rms, 483.6, 1e-3); let a = 0, e = 0; for (let v = 1; v < 4000; v++) { a += maxwell(v, 300, 28); e += v * v * maxwell(v, 300, 28); } near(a, 1, 1e-3); near(Math.sqrt(e), speeds(300, 28).rms, 1e-3); });
+test('SHM and standing waves', () => { const p = { A: 5, T: 4, phi: 30 }; for (const t of [0, 1.3]) { const q = shm(p, t); near(q.acc, -(q.w ** 2) * q.x); near(q.v ** 2, q.w ** 2 * (25 - q.x ** 2)); } near(modeOf({ kind: 'closed', n: 2, L: 0.5, v: 340 }).f, 510); near(modeOf({ kind: 'open', n: 2, L: 0.5, v: 340 }).f, 680); for (const t of [1, 4, 5]) near(pulseAt({ mode: 'fixed', v: 2 }, 10, t), 0); });
+test('Coulomb: Newton’s third law, and the zero point 40 cm from 4 µC', () => { const p = { q1: 4, q2: 1, q3: 2, d: 0.6, x3: 0.4, med: 'air' }, r = coulombNet(p); near(r.net[2], 0, 1e-9); near(r.net[0] + r.net[1] + r.net[2], 0, 1e-9); near(coulombNet({ ...p, q3: 0 }).net[1], 0.09989, 1e-3); });
+test('dipole, Gauss, potential, capacitor', () => {
+  near(dipoleAt({ p: 4, E: 5 }, 90).tau, 20); near(dipoleAt({ p: 4, E: 5 }, 0).U, -20); assert.equal(gaussE('shell', 0.5), 0); near(gaussE('solid', 1), gaussE('shell', 1)); near(potAt({ qa: 5, qb: -5 }, 0, 0.3), 0);
+  const p = { A: 200, d: 2, K: 1, V: 12, on: false }, a = capOf(p), b = capOf({ ...p, K: 4 }); near(b.Q, a.Q); near(b.V, 3); near(b.U, a.U / 4); near(capOf({ ...p, on: true, K: 4 }).U, a.U * 4);
+});
+test('current: drift, cell, bridge', () => { near(driftOf({ I: 1.5, d: 1, rho: 1.7, L: 2 }).vd, 1.4e-4, 2e-2); assert.ok(viAt('diode', -1) === 0 && viAt('ohm', 4, 5) === 0.8); const e = { E: 12, r: 2 }; assert.ok(cellOf({ ...e, R: 2 }).P > cellOf({ ...e, R: 1.9 }).P && cellOf({ ...e, R: 2 }).P > cellOf({ ...e, R: 2.1 }).P); near(bridge({ P: 10, Q: 20, R: 15, S: 30 }).Ig, 0); const w = bridge({ P: 10, Q: 20, R: 15, S: 40 }); near(w.I1, w.VB / 20 + w.Ig); near(w.I2 + w.Ig, w.VD / 40); });

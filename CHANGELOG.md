@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: rest of Class 11 Physics, and Class 12 chapters 1 to 3
+- Ready-made lessons for **Kinetic Theory, Oscillations and Waves** (all 14 Class 11 chapters are now there), and for Class 12 **Electric Charges and Fields, Electrostatic Potential and Capacitance, Current Electricity**.
+- 14 new simulations. Gases, oscillations and waves: gas in a box, reference circle, standing waves, beats (with sound), pulses on a rope. Charge and current: Coulomb's law, dipole in a field, Gauss's law, potential map, capacitor, drift of electrons, V–I curves, cell and internal resistance, Wheatstone bridge.
+
 ### Added: Class 11 Physics, chapters 5 to 10
 - Ready-made lessons for **Work, Energy and Power; System of Particles and Rotational Motion; Gravitation; Mechanical Properties of Solids; Mechanical Properties of Fluids; Thermal Properties of Matter**.
 - 16 new simulations. Energy, rotation and gravity: energy on a track, vertical circle, rolling race, balance a beam, spinning with arms in and out, orbits, g above and below the ground. Solids, fluids and heat: stretch a wire, pressure in a liquid, hydraulic lift, flow in a pipe, falling in thick oil, capillary rise, ice to steam, cooling, light from a hot body.
