@@ -127,6 +127,7 @@ Google renames these pages now and then; the steps stay the same.
 | Magic ink (fades by itself) | laser tool, second button | |
 | Zoom to an area, and back | magnifier next to the zoom | Z, Esc |
 | Student view, teacher notes, copy for students | Insert, In class | |
+| Handwriting to neat text (needs your Claude key) | Select tool, then Turn into neat text | |
 | Delete selection | | Delete |
 | Select all | | Ctrl+A |
 | Pan | two fingers, hold Space and drag, middle mouse, or scroll wheel | Space |

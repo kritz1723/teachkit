@@ -57,6 +57,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Copy and paste, page overview, lock, group, loop select, front and back, line up, green and black boards | On the board; keys in the README |
 | Favourite pens, tool wheel, magic ink, zoom to an area | Pen options, right button or Q, laser tool, magnifier by the zoom |
 | Student view, teacher notes, copy for students | Insert, In class |
+| Handwriting to neat text and equations | Select the writing, wavy-line button; uses your own Claude key |
 
 ## Waiting on owner
 | Idea | Needs |

@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: handwriting to neat text
+- Select your writing (or a photo of it) and turn it into typed text and proper equations. You check and correct each line first; one undo brings the writing back. Uses your own Claude key, with the same monthly limit as Read drawing; most readings cost a cent or a few.
+
 ### Added: pens and tools for live classes
 - **Favourite pens**: up to four, one tap or keys 1 to 4. The star keeps the pen you are using.
 - **Tool wheel** at the pointer: right mouse button, Q, or the pen's side button (Settings).

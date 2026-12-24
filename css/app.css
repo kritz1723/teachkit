@@ -142,7 +142,7 @@ output { color: var(--muted); }
 .cr-note { margin: 0; font-size: 14px; padding: 8px 12px; background: var(--paper); border-radius: 8px; }
 .cr-rows { display: grid; gap: 6px; }
 .cr-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 34px 34px; gap: 6px; align-items: end; }
-.cr-row select, .cr-row input[type=text] { width: 100%; min-width: 0; height: 38px; font: inherit; font-size: 15px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.cr-row select, .cr-row input[type=text], .hw-r select, .hw-r input { width: 100%; min-width: 0; height: 38px; font: inherit; font-size: 15px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .cr-row small { display: block; font-size: 12px; color: var(--muted); }
 .cr-closed { display: flex; align-items: center; gap: 6px; height: 38px; font-size: 14px; }
 .cr-x { height: 38px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-size: 15px; }
@@ -480,7 +480,7 @@ output { color: var(--muted); }
 /* Reveal mode */
 #coverbar { left: 50%; right: auto; bottom: 12px; transform: translateX(-50%); }
 #coverbar[hidden], .clean #coverbar .pg, .in-view #coverbar { display: none; }
-@media (max-width: 1100px) { #coverbar { left: 70px; transform: none; } }
+@media (max-width: 1400px) { #coverbar { left: 70px; transform: none; } }
 @media (max-width: 900px) { #coverbar { bottom: auto; top: 116px; left: auto; right: 8px; } }
 
 /* Spotlight and replay bars sit just above Reveal; lesson summary dialog */
@@ -624,4 +624,6 @@ button.pg { border: 0; background: none; border-radius: 8px; height: 32px; curso
 #wheel output { position: absolute; left: -40px; top: -9px; width: 80px; text-align: center; font-size: 12px; font-weight: 600; line-height: 18px; pointer-events: none; }
 #studbar { left: 12px; right: auto; top: auto; bottom: 12px; padding: 4px 6px 4px 12px; gap: 6px; font-size: 13px; } #studbar[hidden], .in-view #studbar { display: none; }
 .sv-dot { width: 9px; height: 9px; border-radius: 50%; background: #2a9d3a; } .float.wide { width: 330px; } .float textarea { width: 100%; box-sizing: border-box; }
-@media (max-width: 1100px) { #studbar { bottom: 64px; } }
+@media (max-width: 1400px) { #studbar { bottom: 64px; } }
+.hw-l { display: grid; gap: 8px; } .hw-r { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; } .hw-r input { min-width: 0; width: 100%; box-sizing: border-box; }
+.hw-r.un input { border-color: #f08c00; background: #fff8ec; } .hw-v { grid-column: 1 / -1; font-size: 13px; color: #b3261e; } .hw-v:empty { display: none; } .hw-v img { display: block; max-width: 100%; object-fit: contain; object-position: left; }

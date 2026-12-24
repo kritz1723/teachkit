@@ -1,17 +1,9 @@
-// Reading a drawn circuit with Claude, using the teacher's own API key. No DOM here: the request,
-// the reply, what it cost and the running totals. Called straight from the browser; the only things
-// sent are the picture and the fixed instructions below. The key stays in this browser.
+// Reading a drawn circuit with Claude: what is asked, and the reply as parts and nets. No DOM here.
+// The key, the call itself, its cost and the running totals are in core/claude.js.
 import { DEFS } from './symbols.js';
 import { KINDS, cleanGraph } from './graph.js';
-
-// US dollars per million tokens (platform.claude.com pricing, checked December 2026).
-export const MODELS = [
-  { id: 'claude-opus-5-6', name: 'Opus', about: 'Most careful', in: 4, out: 20 },
-  { id: 'claude-sonnet-5-6', name: 'Sonnet', about: 'Quicker, half the price', in: 2, out: 10 },
-  { id: 'claude-haiku-5-5', name: 'Haiku', about: 'Fastest and cheapest', in: 0.1, out: 0.5 },
-];
-export const modelOf = (id) => MODELS.find((m) => m.id === id) || MODELS[0];
-const URL_ = 'https://api.anthropic.com/v1/messages';
+import { askClaude } from '../../core/claude.js';
+export { MODELS, modelOf, fitSize, imageTokens, costOf, estimate, money, loadLedger, saveLedger, charge, judge, spent, monthOf } from '../../core/claude.js';
 
 const SYSTEM = `You read hand-drawn or printed circuit diagrams for a teacher and report what is drawn as data.
 
@@ -36,14 +28,6 @@ export const SCHEMA = obj({
   problems: str,
 });
 
-// The largest size no model shrinks, so positions in the reply match the picture we sent.
-export function fitSize(w, h, edge = 1540, tokens = 1500) {
-  let s = Math.min(2, edge / Math.max(w, h));
-  while (imageTokens(w * s, h * s) > tokens) s *= 0.98;
-  return s;
-}
-export const imageTokens = (w, h) => Math.ceil(w / 28) * Math.ceil(h / 28);
-
 export function requestBody(model, image, w, h) { // image: base64 PNG
   return {
     model, max_tokens: 16000, system: SYSTEM,
@@ -55,64 +39,10 @@ export function requestBody(model, image, w, h) { // image: base64 PNG
   };
 }
 
-export const costOf = (model, usage) => {
-  const m = modelOf(model);
-  return (((usage?.input_tokens || 0) + (usage?.cache_creation_input_tokens || 0) + (usage?.cache_read_input_tokens || 0)) * m.in + (usage?.output_tokens || 0) * m.out) / 1e6;
-};
-// Before reading: this teacher's own average once there is one, else a typical reply.
-export function estimate(model, w, h, ledger) {
-  const s = ledger?.models?.[model];
-  return s?.n ? s.usd / s.n : costOf(model, { input_tokens: imageTokens(w, h) + 1500, output_tokens: 2500 });
-}
-export const money = (v) => (v > 0 && v < 0.01 ? `${+(v * 100).toPrecision(1)}¢` : `$${v.toFixed(2)}`);
-
-function explain(status, body) {
-  const msg = String(body?.error?.message || '');
-  if (/credit balance|billing/i.test(msg)) return 'Your Claude account has no credit left. Add some in the Claude Console, then try again.';
-  if (status === 401) return 'Claude did not accept this API key. Check it and paste it again.';
-  if (status === 403) return 'This API key is not allowed to do this. Check its permissions in the Claude Console.';
-  if (status === 404) return 'This model is not available to your account. Try another one.';
-  if (status === 429) return 'Too many readings at once, or your account\'s limit is reached. Wait a minute and try again.';
-  if (status >= 500) return 'Claude is busy at the moment. Try again in a minute.';
-  return `Claude could not read this (${status}). ${msg.slice(0, 160)}`.trim();
-}
-
 // -> { graph, problems, warnings, cost }. An error after a paid reply carries its cost in `error.cost`.
-export async function readCircuit({ key, model, image, w, h, signal, fetch: f = globalThis.fetch }) {
-  let res, body;
-  try {
-    res = await f(URL_, {
-      method: 'POST', signal,
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify(requestBody(model, image, w, h)),
-    });
-    body = await res.json().catch(() => null);
-  } catch (e) {
-    if (e.name === 'AbortError') throw e;
-    throw new Error('Could not reach Claude. Check the internet connection and try again.');
-  }
-  if (!res.ok) throw new Error(explain(res.status, body));
-  const cost = costOf(model, body?.usage), fail = (m) => { throw Object.assign(new Error(m), { cost }); };
-  if (body?.stop_reason === 'refusal') fail('Claude declined to read this picture.');
-  if (body?.stop_reason === 'max_tokens') fail('This drawing was too long to read in one go. Select a smaller part of it.');
-  let out;
-  try { out = JSON.parse(body.content.filter((c) => c.type === 'text').map((c) => c.text).join('')); } catch { fail('The answer could not be used. Try again, or try another model.'); }
+export async function readCircuit({ key, model, image, w, h, signal, fetch: f }) {
+  const { out, cost } = await askClaude({ key, body: requestBody(model, image, w, h), signal, fetch: f });
   const g = cleanGraph(out);
-  if (!g.parts.length) fail(out.problems || 'No circuit parts were found in this drawing.');
+  if (!g.parts.length) throw Object.assign(new Error(out.problems || 'No circuit parts were found in this drawing.'), { cost });
   return { graph: { parts: g.parts, nets: g.nets }, problems: String(out.problems || ''), cost };
 }
-
-// ---------- running totals (localStorage) ----------
-const KEY = 'chalklab.ai.v1'; // { key, model, budget, months: { '2026-12': { n, usd } }, models: { id: { n, usd, judged, right } } }
-export function loadLedger(store = globalThis.localStorage) {
-  let v = {};
-  try { v = JSON.parse(store.getItem(KEY) || '{}') || {}; } catch { /* storage unavailable */ }
-  return { key: '', model: MODELS[0].id, budget: 2, months: {}, models: {}, ...v };
-}
-export function saveLedger(l, store = globalThis.localStorage) { try { store.setItem(KEY, JSON.stringify(l)); return true; } catch { return false; } }
-export const monthOf = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-export const spent = (l, m = monthOf()) => l.months[m]?.usd || 0;
-export function charge(l, model, usd, m = monthOf()) {
-  for (const t of [(l.months[m] ??= { n: 0, usd: 0 }), (l.models[model] ??= { n: 0, usd: 0, judged: 0, right: 0 })]) { t.n++; t.usd += usd; }
-}
-export function judge(l, model, right) { const t = (l.models[model] ??= { n: 0, usd: 0, judged: 0, right: 0 }); t.judged++; if (right) t.right++; }
