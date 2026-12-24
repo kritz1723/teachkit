@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed: book names
+- A PDF whose built-in title is a file path or source file name (as in NCERT chapters) now shows its own file name in Material. Books already added are corrected.
+
 ### Added: CBSE Physics links
 - `docs/CBSE-PHYSICS.md`: chapter-wise links to official Class 11 and 12 NCERT and CBSE material.
 

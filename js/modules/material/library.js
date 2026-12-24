@@ -3,6 +3,7 @@
 import { icons } from '../../core/icons.js';
 import { books, folders, folderSupported, canRead, bookFile } from './store.js';
 import { addFiles, titleOf, ACCEPT } from './add.js';
+import { goodTitle } from './lessonlinks.js';
 import { openPdf, renderPage, closePdf } from './pdf.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -30,6 +31,8 @@ export class Library {
   async render() {
     const [list, fl] = await Promise.all([books.list(), folders.list()]);
     this.list = list;
+    // books added before junk titles were noticed: back to the file's name
+    for (const b of list) if (/\\/.test(b.title)) { b.title = titleOf(b.name); await books.patch(b.id, { title: b.title }); }
     for (const u of this.urls) URL.revokeObjectURL(u);
     this.urls = [];
     const est = await navigator.storage?.estimate?.().catch(() => null);
@@ -176,7 +179,7 @@ export class Library {
           const meta = await doc.getMetadata().catch(() => null);
           const t = meta?.info?.Title?.trim();
           await books.saveCover(b.id, blob);
-          await books.patch(b.id, { pages: doc.numPages, ...(t && t.length > 3 && !/^untitled|\.(docx?|indd|tex)$/i.test(t) && b.title === titleOf(b.name) ? { title: t } : {}) });
+          await books.patch(b.id, { pages: doc.numPages, ...(goodTitle(t) && b.title === titleOf(b.name) ? { title: t } : {}) });
           this.updateCard(b.id, blob, doc.numPages);
         } catch { /* folder not readable yet, or a broken file: try again next time */ }
         finally { closePdf(doc); }
