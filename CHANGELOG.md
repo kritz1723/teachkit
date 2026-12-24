@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: material for each lesson
+- Book button > **This lesson**: keep chapters, sections, pages and worksheets with a board, then read them or put their pages on the board in one tap.
+- Add files right there, without going to the Material tab. **Photos and pictures** can now be added as well as PDFs; photos chosen together become one document.
+- Section opens at the part of the book that fits the page you are teaching.
+
 ### Added: thermodynamics for Class 11
 - Four simulations under Insert > Heat and engines: **internal energy**, **work done by a gas**, **isothermal and adiabatic**, and **Carnot's engine** with its four stages, forwards or backwards.
 - **Ready-made lessons** on Home, starting with "Thermodynamics, Class 11": 8 pages with simulations, equations and covered answers.

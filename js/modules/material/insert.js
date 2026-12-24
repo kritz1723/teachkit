@@ -2,10 +2,13 @@
 // contents, or saved marks, and put them on the board without leaving it.
 //   - a page: on the current board page (or "Clip part of it" opens the reader at that page)
 //   - a section: its pages as new board pages after this one, one book page each
+//   - this lesson: books, sections and pages kept with the board (note.material), and adding new files
 //   - marks: one mark goes on this page; several become new board pages
 import { books, marks } from './store.js';
 import { openBook, closePdf, outlineOf, clipOf, pagesFor } from './booktools.js';
 import { renderPage } from './pdf.js';
+import { addFiles, ACCEPT } from './add.js';
+import { addLink, bookOf, pagesOf, bestSection, headingOf } from './lessonlinks.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const MAX_PAGES = 30; // a section longer than this is cut, so a whole book never lands on a board
@@ -15,20 +18,21 @@ export class InsertDialog {
 
   async open() {
     this.close();
-    const list = await books.list().catch(() => []);
+    const list = this.books = await books.list().catch(() => []);
+    if (this.app.note.material?.length || !list.length) this.tab = 'lesson'; else if (this.tab === 'lesson') this.tab = 'page';
     const el = this.el = document.createElement('div');
     el.className = 'fb-back';
     el.innerHTML = `<div class="fb bk" role="dialog" aria-modal="true" aria-labelledby="bk-h">
       <h2 id="bk-h">From a book</h2>
-      ${list.length ? `
-        <label class="row"><span>Book</span><select id="bk-book">${list.map((b) => `<option value="${esc(b.id)}">${esc(b.title || b.name)}</option>`).join('')}</select></label>
-        <div class="bk-seg" role="tablist">
-          <button data-bk="tab" data-id="page" role="tab">Page</button>
-          <button data-bk="tab" data-id="section" role="tab">Section</button>
-          <button data-bk="tab" data-id="marks" role="tab">Marks</button>
-        </div>
-        <div class="bk-body" id="bk-body"></div>`
-        : '<p class="fb-sub">No books yet. Add your PDF books in the Material tab first; they stay on this device.</p><div class="bk-acts"><button class="act primary" data-bk="material">Open Material</button></div>'}
+      <div class="bk-seg" role="tablist">
+        <button data-bk="tab" data-id="lesson" role="tab">This lesson</button>
+        <button data-bk="tab" data-id="page" role="tab">Page</button>
+        <button data-bk="tab" data-id="section" role="tab">Section</button>
+        <button data-bk="tab" data-id="marks" role="tab">Marks</button>
+      </div>
+      <label class="row" id="bk-pick"><span>Book</span><select id="bk-book"></select></label>
+      <div class="bk-body" id="bk-body"></div>
+      <input type="file" id="bk-file" accept="${ACCEPT}" multiple hidden>
       <p class="fb-status" id="bk-status" role="status"></p>
       <div class="fb-row"><button class="act" data-bk="close">Close</button></div>
     </div>`;
@@ -37,13 +41,48 @@ export class InsertDialog {
     el.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.close(); });
     el.addEventListener('change', (e) => {
       if (e.target.id === 'bk-book') this.pick(e.target.value);
+      if (e.target.id === 'bk-file') { const fs = [...e.target.files]; e.target.value = ''; this.add(fs); }
       if (e.target.id === 'bk-page') this.preview();
     });
     el.addEventListener('input', (e) => { if (e.target.id === 'bk-page') { clearTimeout(this.pt); this.pt = setTimeout(() => this.preview(), 350); } });
-    if (!list.length) return;
-    const last = this.app.settings.get().lastBook, sel = el.querySelector('#bk-book');
-    if (list.some((b) => b.id === last)) sel.value = last;
-    await this.pick(sel.value);
+    this.fillBooks();
+    if (this.tab === 'lesson') this.show('lesson'); else await this.pick(el.querySelector('#bk-book').value);
+  }
+
+  fillBooks(want = this.app.settings.get().lastBook) {
+    const sel = this.el.querySelector('#bk-book');
+    sel.innerHTML = this.books.map((b) => `<option value="${esc(b.id)}">${esc(b.title || b.name)}</option>`).join('');
+    if (this.books.some((b) => b.id === want)) sel.value = want;
+    for (const b of this.el.querySelectorAll('[data-bk=tab]:not([data-id=lesson])')) b.disabled = !this.books.length;
+  }
+
+  // ---- this lesson: what the teacher keeps with the open board ----
+  showLesson(body) {
+    const list = this.app.note.material || [];
+    body.innerHTML = `${list.length ? `<div class="bk-list">${list.map((l) => {
+      const there = !!bookOf(l, this.books), id = esc(l.id);
+      return `<div class="bk-item bk-link"><span title="${esc(l.label || l.title)}">${esc(l.label || l.title)}<small>${l.label ? esc(l.title) + ', ' : ''}${pagesOf(l)}${there ? '' : ' · not on this device: add the file again'}</small></span>
+        ${there ? `<button class="act" data-bk="l-open" data-id="${id}">Read</button><button class="act" data-bk="l-put" data-id="${id}">${l.to == null ? 'Choose pages' : 'Put on board'}</button>` : ''}
+        <button class="act" data-bk="l-del" data-id="${id}" title="Take off this list (the book stays in Material)" aria-label="Take ${esc(l.label || l.title)} off this list">✕</button></div>`;
+    }).join('')}</div>` : '<p class="fb-sub">Keep the chapter, worksheet or notes for this lesson here, one tap away while you teach.</p>'}
+      <div class="bk-acts"><button class="act primary" data-bk="add">Add PDFs or photos…</button>${this.books.length ? '<button class="act" data-bk="tab" data-id="section">Choose from my books</button>' : ''}</div>
+      <p class="fb-sub">Files stay on this device. The board keeps only the name and page numbers.</p>`;
+  }
+
+  keep(book, opts) {
+    this.app.setBoardInfo({ material: addLink(this.app.note.material, book, opts) });
+  }
+
+  async add(files) {
+    if (!files.length || this.busy) return;
+    this.busy = true; this.status('Adding…');
+    const r = await addFiles(files).catch((e) => ({ list: [], message: e.message }));
+    this.busy = false;
+    for (const b of r.list) this.keep(b);
+    if (!this.el) return;
+    this.books = await books.list();
+    if (!this.el) return;
+    this.fillBooks(r.list[0]?.id); this.show('lesson'); this.status(r.message);
   }
 
   close() {
@@ -72,6 +111,8 @@ export class InsertDialog {
     this.tab = tab;
     for (const b of this.el.querySelectorAll('[data-bk=tab]')) { const on = b.dataset.id === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
     const body = this.el.querySelector('#bk-body');
+    this.el.querySelector('#bk-pick').hidden = tab === 'lesson';
+    if (tab === 'lesson') { this.showLesson(body); return; }
     if (!this.doc) { body.innerHTML = ''; return; }
     if (tab === 'page') {
       const n = Math.min(this.book.lastPage || 1, this.doc.numPages);
@@ -81,6 +122,7 @@ export class InsertDialog {
           <div class="bk-num"><span>Page</span><input id="bk-page" type="number" min="1" max="${this.doc.numPages}" value="${n}" inputmode="numeric"><span class="fb-sub">of ${this.doc.numPages}</span></div>
           <button class="act primary" data-bk="put-page">Put this page on the board</button>
           <button class="act" data-bk="clip-page">Clip part of it…</button>
+          <button class="act" data-bk="keep-page">Keep for this lesson</button>
           <p class="fb-sub">Clip opens the page in Material: drag a box round a problem or diagram, then Put on board.</p>
         </div></div>`;
       this.preview();
@@ -112,6 +154,9 @@ export class InsertDialog {
     if (!this.outline.length) { body.innerHTML = '<p class="fb-sub">This book has no contents list. Use Page, or open it in Material and use Search.</p>'; return; }
     body.innerHTML = `<div class="bk-list" role="listbox">${this.outline.map((s, i) => `<button class="bk-item d${Math.min(s.depth, 3)}" data-bk="sec" data-id="${i}"><span>${esc(s.title)}</span><em>${s.page === s.end ? 'p. ' + s.page : `pp. ${s.page}–${s.end}`}</em></button>`).join('')}</div>
       <div class="bk-acts" id="bk-secacts"><span class="fb-sub">Choose a section.</span></div>`;
+    // start at the section that fits the page being taught
+    const i = bestSection(this.outline, headingOf(this.app.page), this.app.note.title);
+    if (i >= 0) { this.selectSection(i); body.querySelector(`[data-bk=sec][data-id="${i}"]`).scrollIntoView({ block: 'nearest' }); }
   }
 
   selectSection(i) {
@@ -120,6 +165,7 @@ export class InsertDialog {
     const n = Math.min(s.end - s.page + 1, MAX_PAGES);
     this.el.querySelector('#bk-secacts').innerHTML = `
       <button class="act primary" data-bk="put-sec">Put ${n === 1 ? 'its page' : `its ${n} pages`} on the board</button>
+      <button class="act" data-bk="keep-sec">Keep for this lesson</button>
       <button class="act" data-bk="put-first">Just page ${s.page}</button>
       ${s.end - s.page + 1 > MAX_PAGES ? `<span class="fb-sub">Long section: the first ${MAX_PAGES} pages.</span>` : ''}`;
   }
@@ -152,6 +198,8 @@ export class InsertDialog {
     this.busy = false; this.close();
   }
 
+  link(id) { const l = this.app.note.material.find((x) => x.id === id); return { ...l, at: bookOf(l, this.books) }; }
+
   async click(e) {
     if (e.target === this.el) { this.close(); return; }
     const b = e.target.closest('[data-bk]');
@@ -159,8 +207,26 @@ export class InsertDialog {
     const book = this.book, doc = this.doc;
     switch (b.dataset.bk) {
       case 'close': this.close(); break;
-      case 'material': this.close(); this.mat.shell.show('material'); break;
-      case 'tab': this.show(b.dataset.id); break;
+      case 'tab': if (b.dataset.id === 'lesson' || this.doc) { this.status(''); this.show(b.dataset.id); } else { this.tab = b.dataset.id; await this.pick(this.el.querySelector('#bk-book').value); } break;
+      case 'add': this.el.querySelector('#bk-file').click(); break;
+      case 'keep-page': { const n = this.pageNo; this.keep(book, { from: n, to: n }); this.show('lesson'); this.status('Kept with this lesson.'); break; }
+      case 'keep-sec': { const s = this.sel; this.keep(book, { from: s.page, to: s.end, label: s.title }); this.show('lesson'); this.status('Kept with this lesson.'); break; }
+      case 'l-del': this.app.setBoardInfo({ material: this.app.note.material.filter((l) => l.id !== b.dataset.id) }); this.show('lesson'); this.status(''); break;
+      case 'l-open': { const l = this.link(b.dataset.id); this.close(); this.mat.shell.open({ module: 'material', book: l.at.id, page: l.from }); break; }
+      case 'l-put': {
+        const l = this.link(b.dataset.id);
+        if (l.to == null) { this.tab = 'page'; this.el.querySelector('#bk-book').value = l.at.id; await this.pick(l.at.id); break; }
+        await this.run(async () => {
+          const o = await openBook(l.at.id), clips = [], last = Math.min(l.to, l.from + MAX_PAGES - 1, o.doc.numPages);
+          try {
+            for (let n = l.from; n <= last; n++) { this.status(`Preparing page ${n} of ${l.from}–${last}…`); clips.push({ ...(await clipOf(o.doc, o.book, n, null, `${l.label || o.book.title}, p. ${n}`)), whole: true }); }
+          } finally { closePdf(o.doc); }
+          this.book = o.book;
+          if (clips.length === 1) await this.mat.toBoard({ asset: clips[0].asset, title: clips[0].obj.title, src: clips[0].obj.src });
+          else await this.addPages(clips);
+        });
+        break;
+      }
       case 'sec': this.selectSection(+b.dataset.id); break;
       case 'put-page': { const n = this.pageNo; await this.run(async () => { const c = await clipOf(doc, book, n, null); await this.mat.toBoard({ asset: c.asset, title: c.obj.title, src: c.obj.src }); }); break; }
       case 'clip-page': { const n = this.pageNo, id = book.id; this.close(); this.mat.shell.open({ module: 'material', book: id, page: n, clip: true }); break; }

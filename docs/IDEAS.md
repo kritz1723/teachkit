@@ -30,6 +30,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Classes and lessons on Home | Lesson numbers, copy, move, rename, delete |
 | Lesson from book marks | One problem per page |
 | From a book, on the board: page, section or marks | Book button in the top bar |
+| Material kept with a lesson; photos as material | Book button > This lesson |
 | Equations (LaTeX with buttons and preview) and pictures | Step 7. Paste or drop pictures; resize and turn anything |
 | Save as PDF, student handouts | Step 8 |
 | Find a board by name, subject, tag or words on it | Step 8 |
