@@ -251,6 +251,8 @@ output { color: var(--muted); }
 .home-head h1 { margin: 8px 0 6px; line-height: 0; }
 .wordmark { height: 56px; width: auto; }
 .home-head p { margin: 0 0 20px; color: var(--muted); }
+.ready-set > summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 8px 0; }
+.bk-ncert { min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; } .bk-ncert strong { flex-basis: 100%; } .bk-ncert select { flex: 1 1 180px; min-width: 0; width: 100%; max-width: 100%; } .bk-ncert a.act { display: inline-flex; align-items: center; text-decoration: none; color: inherit; } .bk-ncert .fb-sub { flex-basis: 100%; margin: 0; }
 .home h2 { font-size: 15px; margin: 28px 0 10px; }
 .home button { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .home svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

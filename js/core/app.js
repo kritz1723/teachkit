@@ -42,6 +42,7 @@ export class App {
     this.keys = new Map();      // plain key -> handler(e) registered by modules
     this.templates = [];        // { id, title, hint?, tool?, build() -> objects } ready-made boards, from modules
     this.extraSettings = [];    // { key, label, options:[[value,label]], onChange, kit? } added to the Settings panel by modules
+    this.bookLinks = [];        // { kit, title, items:[{ cls, ch, title, links:[[label, url]] }] } official books to open, from modules
     this.topActions = [];       // { act, icon, label, run(app) } extra buttons in the board's top bar, from modules
     this.homeCards = [];        // { html(), click(act) } sections on Home, from modules
     this.inserts = [];          // { id, group, label, icon, run(app), kit? } things in the board's Insert panel, from modules

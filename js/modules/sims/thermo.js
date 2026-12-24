@@ -112,7 +112,7 @@ const compareSim = {
     dot(c, X(V0), Y(along('isothermal', q, 0).p), 4.5, INK); const mid = (k) => { const z = along(k, q, 0.6); return [X(z.V), Y(z.p)]; }, [m0, m1] = [mid('isothermal'), mid('adiabatic')];
     if (Math.abs(out) > 2) { text(c, 'isothermal', m0[0] + (out > 0 ? 6 : -8), m0[1] + (out > 0 ? -14 : 12), { size: 13, color: RED, halo: true, align: out > 0 ? 'left' : 'right' }); text(c, 'adiabatic', m1[0] + (out > 0 ? -6 : 10), m1[1] + (out > 0 ? 14 : -4), { size: 13, color: BLUE, halo: true, align: out > 0 ? 'right' : 'left' }); }
     base(c, 342); text(c, !out ? 'Choose an end volume other than 10 L.' : out > 0 ? 'Adiabatic falls faster: the gas also cools as it grows.' : 'Adiabatic rises faster: the gas also heats up as it is squeezed.', 104, 364, { bold: true, max: 446 });
-    text(c, `Isothermal: PV is constant.   Adiabatic: PV^γ is constant, γ = ${n(gammaOf(p.gas))}.`, 104, 384, { size: 13, color: SOFT, max: 446 });
+    text(c, `Isothermal: PV is constant.   Adiabatic: PV with V to the power γ is constant, γ = ${n(gammaOf(p.gas))}.`, 104, 384, { size: 13, color: SOFT, max: 446 });
   },
 };
 
@@ -123,7 +123,7 @@ const BACK = ['On the hot reservoir. The piston is pushed in, and heat goes into
 const backName = (i) => NAMES[i].replace(/expansion|compression/, (w) => (w === 'expansion' ? 'compression' : 'expansion'));
 const carnotSim = {
   kit: 'physics', label: "Carnot's engine", hint: 'Four stages, one full cycle, forwards or backwards', H: 452, params: { Th: 500, Tc: 300, r: 2, back: false },
-  rows: [{ type: 'acts', k: 'st', list: [['do:stage', 'Next stage']] }, range('Th', 'Hot reservoir, T₁', 400, 700, 10, 'K'), range('Tc', 'Cold reservoir, T₂', 250, 380, 10, 'K'), range('r', 'Stage 1 grows the gas by', 1.5, 3, 0.1, '×'), { type: 'check', k: 'back', label: 'Run it backwards' }, { type: 'html', k: 'tip', html: 'Backwards it is a fridge: work goes in, and heat moves from cold to hot.' }],
+  rows: [{ type: 'acts', k: 'st', list: [['do:stage', 'Next stage']] }, range('Th', 'Hot reservoir, T₁', 400, 700, 10, 'K'), range('Tc', 'Cold reservoir, T₂', 250, 380, 10, 'K'), range('r', 'Stage a grows the gas by', 1.5, 3, 0.1, '×'), { type: 'check', k: 'back', label: 'Run it backwards' }, { type: 'html', k: 'tip', html: 'Backwards it is a fridge: work goes in, and heat moves from cold to hot.' }],
   end: () => 4 * LEG,
   act(r) { if (r.t >= 4 * LEG - 1e-6) r.t = 0; r.until = (Math.floor(r.t / LEG + 1e-6) + 1) * LEG; r.on = true; },
   step(r, p, dt) { if (r.until && r.t >= r.until - 1e-9) { r.t = r.until; r.until = 0; r.on = false; } move(r, carnot(p).at(clamp(r.t / LEG, 0, 4), p.back).T, dt); },
@@ -140,17 +140,17 @@ const carnotSim = {
     const b = { x: 226, y: 14, w: 318, h: 246 }, pm = e.leg(0, 0).p, { X, Y } = axes(c, b, Vm * 1.08, pm * 1.2), P = (k, s) => { const z = e.leg(k, s); return [X(z.V), Y(z.p)]; };
     if (done) { c.beginPath(); for (let k = 0; k < 4; k++) for (const q of curve((s) => P(k, s))) c.lineTo(...q); c.closePath(); c.fillStyle = p.back ? 'rgba(224,123,0,.22)' : 'rgba(42,157,58,.24)'; c.fill(); }
     for (let k = 0; k < 4; k++) { line(c, curve((s) => P(k, s)), '#c3cad4', 1.8, [5, 5]); const f = p.back ? [clamp(4 - u - k, 0, 1), 1] : [0, clamp(u - k, 0, 1)]; if (f[1] > f[0]) line(c, curve((s) => P(k, s), ...f), COL[k], 3.2); }
-    'ABCD'.split('').forEach((l, k) => { const [x, y] = P(k, 0); dot(c, x, y, 4, INK); text(c, l, x + [11, 11, 4, -11][k], y + [-7, -7, -14, 11][k], { size: 14, bold: true, align: 'center', halo: true }); });
-    [0, 1, 2, 3].forEach((k) => { const [x, y] = P(k, 0.5), a0 = P(k, 0), a1 = P(k, 1); if (Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) < 45) return; const [dx, dy] = [[12, -11], [13, -11], [0, 14], [-13, 6]][k]; text(c, String(k + 1), x + dx, Math.min(y + dy, b.y + b.h - 8), { size: 13, bold: true, color: COL[k], align: 'center', halo: true }); });
+    '1234'.split('').forEach((l, k) => { const [x, y] = P(k, 0); dot(c, x, y, 4, INK); text(c, l, x + [11, 11, 4, -11][k], y + [-7, -7, -14, 11][k], { size: 14, bold: true, align: 'center', halo: true }); });
+    [0, 1, 2, 3].forEach((k) => { const [x, y] = P(k, 0.5), a0 = P(k, 0), a1 = P(k, 1); if (Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) < 45) return; const [dx, dy] = [[12, -11], [13, -11], [0, 14], [-13, 6]][k]; text(c, 'abcd'[k], x + dx, Math.min(y + dy, b.y + b.h - 8), { size: 13, bold: true, color: COL[k], align: 'center', halo: true }); });
     dot(c, X(g.V), Y(g.p), 6.5, COL[i], '#fff', 2);
     // the account
     const cell = (x, label, v, col) => { text(c, label, x, 304, { size: 12, color: SOFT }); text(c, v, x, 324, { size: 17, bold: true, color: col }); };
     cell(20, p.back ? 'Q₁ to hot' : 'Q₁ from hot', joules(Math.abs(g.hot)), RED); cell(158, p.back ? 'Q₂ from cold' : 'Q₂ to cold', joules(Math.abs(g.cold)), BLUE);
     cell(300, 'Work W by the gas so far', joules(g.W), g.W < 0 ? '#a85c00' : '#1c7a2a'); cell(450, 'Efficiency η', `${n(e.eff * 100, 1)}%`, INK);
     text(c, done ? (p.back ? `Work put in ${joules(e.net)} = the area inside. ${joules(e.Qc)} from cold + ${joules(e.net)} work = ${joules(e.Qh)} to hot.` : `Work out ${joules(e.net)} = the area inside = ${joules(e.Qh)} in − ${joules(e.Qc)} out.   ΔU = 0.`) : `η = 1 − T₂ / T₁ = 1 − ${n(p.Tc, 0)} / ${n(p.Th, 0)}`, 20, 350, { size: 13, color: INK, max: 520 });
-    text(c, done ? `Reversible: Q₁ / T₁ = Q₂ / T₂ = ${n(e.Qh / p.Th)} J/K, so nothing is lost for good.` : 'A slow, frictionless engine: at every moment it could turn round.', 20, 370, { size: 13, color: SOFT, max: 520 });
+    text(c, done ? `Reversible: Q₁ / T₁ = Q₂ / T₂ = ${n(e.Qh / p.Th)} J/K, so nothing is wasted.` : 'A slow, frictionless engine: at every moment it could turn round.', 20, 370, { size: 13, color: SOFT, max: 520 });
     base(c, 390); const no = p.back ? 4 - i : i + 1;
-    text(c, done ? (p.back ? 'Back at A: a fridge, with every flow turned round.' : 'Back at A: one full cycle.') : !begun ? 'One cycle has four stages. Press Play, or Next stage.' : `${no} of 4: ${p.back ? backName(i) : NAMES[i]}`, 104, 414, { bold: true, max: 446, color: done || !begun ? INK : COL[i] });
+    text(c, done ? (p.back ? 'Back at state 1: a fridge, with every flow turned round.' : 'Back at state 1: one full cycle.') : !begun ? 'One cycle has four stages. Press Play, or Next stage.' : `${no} of 4: ${p.back ? backName(i) : NAMES[i]}`, 104, 414, { bold: true, max: 446, color: done || !begun ? INK : COL[i] });
     text(c, done ? (p.back ? 'The same amounts of heat and work as forwards, the other way.' : 'The gas is as it was. Part of the heat became work; the rest went to the cold.') : !begun ? 'Two reservoirs, one gas, one piston.' : (p.back ? BACK : FORE)[i], 104, 434, { size: 13, color: SOFT, max: 446 });
   },
 };

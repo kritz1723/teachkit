@@ -17,7 +17,7 @@ export class InsertDialog {
   constructor(mat) { this.mat = mat; this.app = mat.app; this.el = null; this.tab = 'page'; }
 
   async open() {
-    this.close();
+    this.close(); this.chapter = undefined;
     const list = this.books = await books.list().catch(() => []);
     if (this.app.note.material?.length || !list.length) this.tab = 'lesson'; else if (this.tab === 'lesson') this.tab = 'page';
     const el = this.el = document.createElement('div');
@@ -43,6 +43,7 @@ export class InsertDialog {
       if (e.target.id === 'bk-book') this.pick(e.target.value);
       if (e.target.id === 'bk-file') { const fs = [...e.target.files]; e.target.value = ''; this.add(fs); }
       if (e.target.id === 'bk-page') this.preview();
+      if (e.target.dataset.official) { this.chapter = +e.target.value; this.show('lesson'); }
     });
     el.addEventListener('input', (e) => { if (e.target.id === 'bk-page') { clearTimeout(this.pt); this.pt = setTimeout(() => this.preview(), 350); } });
     this.fillBooks();
@@ -66,7 +67,17 @@ export class InsertDialog {
         <button class="act" data-bk="l-del" data-id="${id}" title="Take off this list (the book stays in Material)" aria-label="Take ${esc(l.label || l.title)} off this list">✕</button></div>`;
     }).join('')}</div>` : '<p class="fb-sub">Keep the chapter, worksheet or notes for this lesson here, one tap away while you teach.</p>'}
       <div class="bk-acts"><button class="act primary" data-bk="add">Add PDFs or photos…</button>${this.books.length ? '<button class="act" data-bk="tab" data-id="section">Choose from my books</button>' : ''}</div>
-      <p class="fb-sub">Files stay on this device. The board keeps only the name and page numbers.</p>`;
+      <p class="fb-sub">Files stay on this device. The board keeps only the name and page numbers.</p>${this.official()}`;
+  }
+
+  // Official books other modules know of: the chapter that fits this board is chosen, links open in a new tab.
+  official() {
+    return this.app.bookLinks.filter((b) => this.app.kitOn(b.kit)).map((b, k) => {
+      const t = this.app.note.title.toLowerCase(), cls = +(t.match(/class (\d+)/) || [])[1], fits = b.items.filter((c) => t.startsWith(c.title.toLowerCase()));
+      this.chapter ??= fits.length ? b.items.indexOf(fits.find((c) => c.cls === cls) || fits[0]) : Math.max(0, bestSection(b.items, headingOf(this.app.page), t));
+      const c = b.items[this.chapter] || b.items[0];
+      return `<div class="bk-ncert"><strong>${esc(b.title)}</strong><select data-official="${k}" aria-label="Chapter">${b.items.map((x, i) => `<option value="${i}"${x === c ? ' selected' : ''}>Class ${x.cls}, ${x.ch}. ${esc(x.title)}</option>`).join('')}</select>${c.links.map(([l, u]) => `<a class="act" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}<p class="fb-sub">Opens the official PDF in a new tab. To write on its pages here, download it and add it above.</p></div>`;
+    }).join('');
   }
 
   keep(book, opts) {

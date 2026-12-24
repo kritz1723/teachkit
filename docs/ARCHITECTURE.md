@@ -122,3 +122,8 @@ Original steps:
 8. Notes library, PDF export, student handout export. *(done: search in `js/shell/library.js`, shown on Home; `js/core/pdfout.js` writes the PDF and plans the sheets, one JPEG per sheet at 200 dpi; `js/shell/export.js` draws them and has the dialog; `app.withPage(i, fn)` draws a page that is not showing.)*
 9. Drive. *(code done, hidden until `js/modules/drive/config.js` has a client ID: `api.js` (sign-in and REST calls), `sync.js` (rules, no DOM, tested with fakes), `index.js` (Home card, `app.account`). What both sides looked like last time is kept per teacher in meta `drive:<teacherId>`. `storage.owners` and `storage.profile` decide whose boards are listed. Home sections from modules: `app.homeCards`.)*
 10. Measuring tools, shape snap, stamps, diagram parts. *(done: `whiteboard/measure.js` on the hooks `app.overlays`, `app.grab` (takes over a press) and `app.guide` (keeps ink on an edge); `whiteboard/tidy.js`; `whiteboard/stamps.js`; `modules/diagrams/` type `part`, kits `physics` and `maths`.)*
+
+## CBSE Physics lessons (`js/modules/physics/`)
+- `lessonkit.js` turns short lists into board pages (start, show, read, worked, practise, recap) and lays them out; `lessons11a.js` and later files hold the wording; `chapters.js` holds the official NCERT links shown by the book button (`app.bookLinks`).
+- Equation sizes are measured in a browser and stored in `eqsizes.js`; `tests/physics.test.js` fails if one is missing.
+- Simulations are our own drawings built on the sims framework with the helpers in `simkit.js`. Nothing is embedded from other sites.

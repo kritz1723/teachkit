@@ -157,12 +157,13 @@ class HomeView {
       </div>`;
     old.forEach((u) => URL.revokeObjectURL(u));
     if (typing) { const f = this.el.querySelector('#home-find'); f?.focus(); f?.setSelectionRange(...typing); }
+    this.el.querySelectorAll('.ready-set').forEach((d) => d.addEventListener('toggle', () => { this.shut ||= new Set(); this.shut[d.open ? 'delete' : 'add'](d.dataset.set); }));
     this.renderInstall();
   }
 
   readyLessons(cls) {
     const list = this.app.visibleTemplates.filter((t) => t.ready);
-    return list.length ? `<section class="ready"><h2>Ready-made lessons</h2><p class="tip">Whole lessons with simulations and questions. Each opens as a new board${cls ? ` in ${esc(cls)}` : ''}, yours to change. Add your own chapter or worksheet with the book button.</p><div class="grid small">${list.map((t) => `<div class="card board-card"><button class="card-main" data-home="plan" data-id="${esc(t.id)}"><span class="card-title">${esc(t.title)}</span><span class="card-sub">${esc(t.about)}</span></button></div>`).join('')}</div></section>` : '';
+    return list.length ? `<section class="ready"><h2>Ready-made lessons</h2><p class="tip">Whole lessons with simulations and questions. Each opens as a new board${cls ? ` in ${esc(cls)}` : ''}, yours to change. Add your own chapter or worksheet with the book button.</p>${[...new Set(list.map((t) => t.cls))].sort((a, b) => a - b).map((g) => `<details class="ready-set"${this.shut?.has(String(g)) ? '' : ' open'} data-set="${g}"><summary>Physics, Class ${g}</summary><div class="grid small">${list.filter((t) => t.cls === g).sort((a, b) => a.ch - b.ch).map((t) => `<div class="card board-card"><button class="card-main" data-home="plan" data-id="${esc(t.id)}"><span class="card-title">${t.ch}. ${esc(t.short || t.title)}</span><span class="card-sub">${esc(t.about)}</span></button></div>`).join('')}</div></details>`).join('')}</section>` : '';
   }
 
   // Every tool the board offers, one subject at a time. Ready-drawn parts have no hint: a short list under the rest.

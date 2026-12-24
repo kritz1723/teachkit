@@ -15,6 +15,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 | Graph | Plot equations, with sliders for letters such as *a* and *b* |
 | Physics, maths and lab diagrams | Ready-drawn parts; glassware has a liquid level and colour |
 | Maths tools | Triangles, compass constructions, circle theorems, charts of your data, chance experiments |
+| Physics, chapter by chapter | Vernier and screw gauge, motion graphs, vectors, friction on a slope, car on a bend. More with each chapter |
 | Physics simulations | Projectile, lenses and mirrors, pendulum, spring, waves, collisions, circular motion, electric and magnetic fields |
 | Heat and engines | Internal energy, work done by a gas, isothermal and adiabatic, Carnot's engine |
 | Biology | Cells, heart, flower and plant with labels to hide and reveal; Punnett squares |
