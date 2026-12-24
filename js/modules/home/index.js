@@ -201,7 +201,7 @@ class HomeView {
   renderInstall() {
     const box = this.el.querySelector('#home-install'), inst = this.app.installer;
     if (!box || !inst) return;
-    box.innerHTML = inst.installed ? '' : `<button class="quick-btn" data-home="install">${icons.download}<span>Install ChalkLab</span></button>`;
+    box.innerHTML = inst.installed ? '' : `<button class="quick-btn" data-home="install">${icons.download}<span>Install ChalkLab</span></button>${inst.windowsFile ? `<p class="tip setup">Or <a href="${inst.windowsFile}">download the Windows installer</a>. If Windows warns you, choose More info, then Run anyway.</p>` : ''}`;
   }
 
   async move(id, value, sel) {

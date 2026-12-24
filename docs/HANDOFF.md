@@ -26,7 +26,7 @@ Date: 2026-12-23
 - Owner's stylus: **pen tablet on a PC** (Windows Ink needed for pressure). Must also be testable on mobile.
 - Deploy: GitHub Actions workflow `.github/workflows/pages.yml` deploys `main` to GitHub Pages
   (owner sets Settings > Pages > Source: GitHub Actions once).
-- Not yet done from step 1-2 scope: coarse spatial index for culling/eraser (bounds check only for now).
+- Speed on full pages: a spatial index was not needed. The eraser redraws only the patch it touched (`app.invalidateArea`); writing stays at full frame rate with 5,000 strokes.
 - Deploy step rewrites relative imports to `?v=<sha>` in the deployed copy only (Pages caches files 10 min); source stays build-free. Board menu lists recent boards (`storage.listNotes`), a first slice of the step 8 library.
 - **Simulation POC done** (`circuits/solver.js` MNA DC solver, `sim.js` overlay, `wirecurrent.js` per-wire current for direction arrows; tests in `tests/solver.test.js`). Only parts + wires simulate; freehand ink does not. Sample circuits in `circuits/samples.js` via the core `app.templates` hook (Board menu, `?sample=<id>`).
 - **Build step 6 done**: circuit symbols, wires, junctions, value editor, netlist + tests. **Format v1 is frozen** (`tests/fixtures/v1-all-types.json` must always load).
@@ -60,5 +60,6 @@ Stylus: pen tablet on a PC. Owner will add more devices later, so input behaviou
 All ten steps and R1–R3 are built (2026-12-23). What is left:
 - **Google Drive**: hidden until the owner makes a client ID (README, "Google Drive") and it goes into `js/modules/drive/config.js`. Then try it with a real account; so far it has only run against a stand-in.
 - **Circuit reading**: try real drawings with the owner's Claude key and use the in-app comparison to choose the default model (now Opus). So far it has only run against a stand-in.
-- **Backlog**: feedback without a GitHub account (relay), Windows installer (M5, optional).
+- **Feedback without a GitHub account**: the owner puts the relay script online (`tools/feedback-relay/README.md`) and its URL goes into `RELAY` in `js/shell/feedback.js`.
+- **Windows installer (M5)** is done: ARCHITECTURE, "M5".
 - **Known limits**: PDF sheets are pictures, so their text cannot be selected; circuit symbols do not resize; Simulate needs the Circuits kit on.

@@ -130,7 +130,7 @@ export class EraserTool {
       const t = app.types.get(o.type);
       if (t.erasable !== false && t.hitTest?.(o, x, y, r, app, 'erase')) {
         if (t.eraseLast) { this.under.add(o.id); continue; }
-        this.ids.add(o.id); app.hidden.add(o.id); app.invalidate('objects');
+        this.ids.add(o.id); app.hidden.add(o.id); app.invalidateArea(b);
       }
     }
   }

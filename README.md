@@ -34,7 +34,9 @@ Use the **Feedback** button in the app. Each message becomes a GitHub issue labe
 
 ## Install on Windows (or a phone)
 
-ChalkLab installs straight from the website, with no installer file:
+**With a file (Windows):** download [ChalkLab-Setup.exe](https://github.com/kritz1723/teachkit/releases/latest/download/ChalkLab-Setup.exe) and open it. It adds ChalkLab to the Start menu and desktop, using the Chrome or Edge already on the PC. The file is not signed with a paid certificate, so Windows may warn you: choose **More info**, then **Run anyway**. How it is built and tested: `installer/`.
+
+**From the website**, with no file:
 
 1. Open https://kritz1723.github.io/teachkit/ in **Chrome** or **Edge**.
 2. Click **Install** in the tab bar at the top left (or Board menu > **Install ChalkLab on this device**).
