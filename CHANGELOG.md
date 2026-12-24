@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: CBSE Physics lessons, chapter by chapter
+- Ready-made Class 11 lessons on Home for **Units and Measurements, Motion in a Straight Line, Motion in a Plane, and Laws of Motion**: goals, simulations, a worked example, questions with covered answers and a summary.
+- New simulations under Insert > Measuring, motion and forces: **vernier callipers and screw gauge, motion graphs, vectors, friction on a slope, car on a bend**.
+- Book button > This lesson: **NCERT textbook and Exemplar links**, set to the chapter you are teaching. They open in a new tab.
+
+### Changed: thermodynamics lesson
+- Carnot's corners are now 1, 2, 3 and 4 as in NCERT, and the stages a to d.
+- New pages: temperature and the zeroth law, the second law and irreversible processes, and a summary. 11 pages in all.
+
 ### Fixed: book names
 - A PDF whose built-in title is a file path or source file name (as in NCERT chapters) now shows its own file name in Material. Books already added are corrected.
 

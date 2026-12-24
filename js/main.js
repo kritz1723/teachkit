@@ -9,6 +9,7 @@ import { Updater } from './shell/update.js';
 import whiteboard from './modules/whiteboard/index.js';
 import graphs from './modules/graphs/index.js';
 import sims from './modules/sims/index.js';
+import physics from './modules/physics/index.js';
 import maths from './modules/maths/index.js';
 import biology from './modules/biology/index.js';
 import humanities from './modules/humanities/index.js';
@@ -32,6 +33,7 @@ const shell = new Shell(app.root, app)
   .use(diagrams)     // physics and maths diagram parts (Insert panel)
   .use(graphs)       // graphs of equations, with sliders
   .use(sims)         // simulations: projectile, rays, pendulum, spring, waves
+  .use(physics)      // CBSE Physics lessons, chapter by chapter, and their simulations
   .use(maths)        // triangles, constructions, circle theorems, charts, chance
   .use(biology)      // labelled cells, heart and plants, Punnett squares
   .use(chemistry)    // periodic table, balancing, molar mass
