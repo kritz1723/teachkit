@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: CBSE Physics question banks
+- `docs/question-banks/`: 112 multiple-choice questions and 84 numerical problems for Class 11 and 12, to open from the Question bank, and an index of where NCERT exercises start.
+
 ### Changed: NCERT chapters go on the board, not to a link
 - Book button, "This lesson": the chapter that fits the board shows as **page pictures**. Tap one or more and press "Put on the board" (one goes on this page, several become new board pages, one undo), or clip part of a page. Textbook and Exemplar.
 - A chapter not on the device yet: "Get this chapter" loads it straight from NCERT if its site allows; if not, download it once and add the file. After that it opens from the device, offline too.
