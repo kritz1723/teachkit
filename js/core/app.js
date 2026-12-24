@@ -593,11 +593,19 @@ export class App {
     if (!this.raf) this.raf = requestAnimationFrame(() => this.render());
   }
 
+  // Redraw the objects in one part of the page only (world units). For the eraser on very full pages.
+  invalidateArea(b) {
+    const a = this.area;
+    this.area = a ? { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) } : { ...b };
+    this.invalidate('area');
+  }
+
   render() {
     this.raf = 0;
     const d = this.dirty; this.dirty = new Set();
     if (d.has('bg')) this.renderBg();
-    if (d.has('objects')) this.renderObjects();
+    if (d.has('objects')) this.renderObjects(); else if (d.has('area')) this.renderArea(this.area);
+    this.area = null;
     if (d.has('live')) this.renderLive();
     if (d.has('overlay')) this.renderOverlay();
   }
@@ -653,6 +661,17 @@ export class App {
     this.layers.clear(L);
     this.layers.world(L, this.page.view);
     this.drawObjects(L.ctx, this.view.visible());
+  }
+
+  // Whole device pixels, so no seam shows. The margin covers ink outside an object's bounds (shadows, thick ends).
+  renderArea(b) {
+    const L = this.layers.objects, c = L.ctx, d = this.layers.dpr, M = 24, a = this.view.toScreen(b.x0 - M, b.y0 - M), z = this.view.toScreen(b.x1 + M, b.y1 + M);
+    const x0 = Math.max(0, Math.floor(a.sx * d)), y0 = Math.max(0, Math.floor(a.sy * d)), x1 = Math.min(L.canvas.width, Math.ceil(z.sx * d)), y1 = Math.min(L.canvas.height, Math.ceil(z.sy * d));
+    if (x1 <= x0 || y1 <= y0) return;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip(); c.clearRect(x0, y0, x1 - x0, y1 - y0);
+    this.layers.world(L, this.page.view);
+    this.drawObjects(c, { x0: b.x0 - 2 * M, y0: b.y0 - 2 * M, x1: b.x1 + 2 * M, y1: b.y1 + 2 * M });
+    c.restore();
   }
 
   renderLive() {

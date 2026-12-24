@@ -559,3 +559,4 @@ output { color: var(--muted); }
 .tool-parts { display: flex; flex-wrap: wrap; gap: 6px; }
 .tool-parts button { border: 1px solid var(--line); background: var(--ui); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
 .tools { scroll-margin-top: 64px; }
+.setup { margin: 6px 2px 0; }

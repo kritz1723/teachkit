@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: Windows installer
+- **ChalkLab-Setup.exe** adds ChalkLab to the Start menu and desktop. It uses the Chrome or Edge already on the PC, so saved boards are still there. Linked from Home on Windows.
+
+### Fixed: erasing on very full pages
+- Erasing no longer slows down when a page has thousands of strokes.
+
 ### Changed: the tools are easier to find
 - **Home** has "Tools for your lesson": every tool by subject, with a line saying what it does. Tap one and it opens on your board.
 - **Insert** has a search box and one button per subject. On a phone the button now shows its name.

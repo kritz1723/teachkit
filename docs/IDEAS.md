@@ -47,6 +47,9 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | More maths | Triangle, compass constructions, circle theorems, charts of typed data, chance experiments |
 | Biology kit | Cells, heart, flower and plant with labels to hide and reveal; Punnett squares |
 | History and geography kit | Timeline from typed dates; maps with names to hide, colouring in, and a find-the-country quiz |
+| Tools by subject on Home; search in Insert | Each tool says what it does |
+| Windows installer (M5) | `ChalkLab-Setup.exe` on the Releases page, linked from Home on Windows. Not signed, so Windows warns the first time |
+| Smooth erasing on very full pages | Tested with 5,000 strokes on one page |
 | Languages kit | Sentence diagrams and vocabulary cards. The teacher marks the words; nothing is guessed |
 
 ## Waiting on owner
@@ -59,7 +62,6 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Idea | Notes |
 |---|---|
 | Feedback without a GitHub account | Owner deploys the relay script (`tools/feedback-relay/README.md`) and sends its URL |
-| Windows installer (M5) | Optional; website install covers it for now |
 
 ## Ideas (offered, not agreed)
 | Idea | Notes |

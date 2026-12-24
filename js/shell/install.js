@@ -1,6 +1,8 @@
 // Install ChalkLab as an app (Chrome/Edge on Windows, Android; Safari "Add to Home Screen").
 // Registers the service worker (offline), keeps Chrome's install prompt for our own button, and asks
 // the browser to keep saved boards and books even when the disk gets full.
+// The small Windows installer (installer/), for people who prefer a file to download.
+export const WINDOWS_SETUP = 'https://github.com/kritz1723/teachkit/releases/latest/download/ChalkLab-Setup.exe';
 export class Installer {
   constructor(app) {
     this.app = app; this.prompt = null;
@@ -14,6 +16,7 @@ export class Installer {
     navigator.storage?.persist?.().catch(() => {});
   }
 
+  get windowsFile() { return /Windows/.test(navigator.userAgent) && !this.installed ? WINDOWS_SETUP : ''; }
   get canPrompt() { return !!this.prompt; }
 
   async install() {
