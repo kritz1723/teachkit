@@ -9,7 +9,7 @@ const box = (x, y, w, h, fill) => ({ id: uuid(), type: 'shape', kind: 'rect', x,
 const cover = (x, y, w, h) => ({ id: uuid(), type: 'cover', x, y, w, h, color: '#d9dee6' });
 export function wrap(t, w, size) { // near enough: letters are about half as wide as they are tall
   const max = w / (size * 0.51), out = [];
-  for (const part of t.replace(/(\d) (?=[A-Za-zµΩ°])/g, '$1\u00a0').split('\n')) { // a number stays with its unit
+  for (const part of t.replace(/(\d) (?=[A-Za-zµΩ°])/g, '$1\u00a0').replace(/ × 10(?=[⁻⁰¹²³⁴⁵⁶⁷⁸⁹])/g, '\u00a0×\u00a010').split('\n')) { // a number stays with its unit
     let l = ''; for (const q of part.split(' ')) { if (l && (l + ' ' + q).length > max) { out.push(l); l = q; } else l = l ? l + ' ' + q : q; } out.push(l); }
   return out;
 }
@@ -26,7 +26,7 @@ export function flow(list, x, y, w) {
 }
 // question on the left, answer under a cover on the right
 function row([q, a], y, fill = '#fff8e1') {
-  const isEq = a.startsWith('$ '), ql = wrap(q, 510, 20), e = isEq && eq(a.slice(2), 556, y + 14, 380, 27), al = isEq ? [] : wrap(a, 385, 20), h = Math.max(ql.length * 25, isEq ? e.h : al.length * 25) + 28;
+  const isEq = a.startsWith('$ '), ql = wrap(q, 510, 20), e = isEq && eq(a.slice(2), 556, y + 14, 355, 27), al = isEq ? [] : wrap(a, 385, 20), h = Math.max(ql.length * 25, isEq ? e.h : al.length * 25) + 28;
   return { h, out: [box(0, y, 960, h, fill), text(ql.join('\n'), 16, y + 14), isEq ? { ...e, color: '#1c7a2a' } : text(al.join('\n'), 556, y + 14, 20, '#1c7a2a'), cover(544, y + 6, 410, h - 12)] };
 }
 const rows = (list, y) => { const out = []; for (const r of list) { const q = row(r, y); out.push(...q.out); y += q.h + 12; } return out; };
