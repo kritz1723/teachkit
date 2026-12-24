@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: thermodynamics for Class 11
+- Four simulations under Insert > Heat and engines: **internal energy**, **work done by a gas**, **isothermal and adiabatic**, and **Carnot's engine** with its four stages, forwards or backwards.
+- **Ready-made lessons** on Home, starting with "Thermodynamics, Class 11": 8 pages with simulations, equations and covered answers.
+
 ### Added: Windows installer
 - **ChalkLab-Setup.exe** adds ChalkLab to the Start menu and desktop. It uses the Chrome or Edge already on the PC, so saved boards are still there. Linked from Home on Windows.
 

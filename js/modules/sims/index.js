@@ -7,8 +7,10 @@ import { scaleBox, inBox } from '../../core/xform.js';
 import { FONT } from '../../core/editor.js';
 import { PHYSICS } from './motion.js';
 import { FIELDS } from './fields.js';
+import { THERMO } from './thermo.js';
+import { THERMO_LESSON } from './thermolesson.js';
 
-export const SIMS = { ...PHYSICS, ...FIELDS };
+export const SIMS = { ...PHYSICS, ...FIELDS, ...THERMO };
 export const addSims = (more) => Object.assign(SIMS, more);
 const W = 560, paramsOf = (o) => ({ ...SIMS[o.kind]?.params, ...o.params });
 const BTN = [['play', 34], ['reset', 74]], BR = 16, btnY = (s) => s.H - 27;
@@ -76,6 +78,7 @@ export class Sims {
     if (!this.app.suspended) for (const o of list) {
       const s = SIMS[o.kind], r = this.rt(o), p = paramsOf(o);
       r.t += dt * (s.rate?.(p) || 1); s.step?.(r, p, dt);
+      if (!r.on) this.app.bus.emit('ui'); // it stopped itself, for example at the end of a stage
       if (s.end && r.t >= s.end(p)) { r.t = s.end(p); r.on = false; this.app.bus.emit('ui'); }
     }
     this.app.invalidate('objects');
@@ -120,7 +123,7 @@ export const simType = {
   action(o, act, app) {
     if (act === 'play') app.sims.play(o, !app.sims.rt(o).on);
     if (act === 'reset') app.sims.reset(o);
-    if (act.startsWith('do:')) { const more = SIMS[o.kind].act(app.sims.rt(o), paramsOf(o), act.slice(3)); if (more && typeof more === 'object') app.updateObjects([{ id: o.id, patch: { params: { ...paramsOf(o), ...more } } }]); app.invalidate('objects'); }
+    if (act.startsWith('do:')) { const more = SIMS[o.kind].act(app.sims.rt(o), paramsOf(o), act.slice(3)); if (more && typeof more === 'object') app.updateObjects([{ id: o.id, patch: { params: { ...paramsOf(o), ...more } } }]); app.invalidate('objects'); app.sims.wake(); app.bus.emit('ui'); }
     if (act.startsWith('set:')) { // "set:g=9.8" or "set:A2=A" (another control's value)
       const p = paramsOf(o), n = { ...p };
       for (const q of act.slice(4).split(',')) { const [k, v] = q.split('='); n[k] = v in p ? p[v] : typeof p[k] === 'boolean' ? v === '1' : +v; }
@@ -146,6 +149,11 @@ export default {
       bfield: i('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4"/>'), bforce: i('<path d="M2 18h6c7 0 10-4 10-12M15 8.500l3-3 3 3M4 5l3 3M7 5L4 8M10 5l3 3M13 5l-3 3"/>'),
       projectile: i('<path d="M3 20h18M4 18C7 6 14 4 19 15"/><circle cx="19.500" cy="16.500" r="1.600"/>'), optics: i('<path d="M12 3c3.500 5 3.500 13 0 18-3.500-5-3.500-13 0-18zM2 8h10l9 8M2 8l19 8"/>'),
       pendulum: i('<path d="M5 3h14M12 3l5.500 13"/><circle cx="18.300" cy="18" r="2.600"/>'), spring: i('<path d="M2 5v14M2 12h2l1.500-4 2 8 2-8 2 8 1.500-4h2"/><rect x="15" y="8" width="7" height="8" rx="1"/>'), waves: i('<path d="M2 12c2.500-9 5-9 7.500 0s5 9 7.500 0c1.300-4.500 2.700-7 5-6"/>'),
+    });
+    app.templates.push(THERMO_LESSON);
+    insertSims(app, 'Heat and engines', THERMO, {
+      uenergy: i('<path d="M5 3v18h14V3M5 10h14"/><circle cx="9" cy="14" r="1.300"/><circle cx="14.500" cy="13.500" r="1.300"/><circle cx="11.500" cy="18" r="1.300"/>'), pvwork: i('<path d="M4 3v17h17M7 6c1 6 5 9 12 10M7 20V7M19 20v-4"/>'),
+      isoadia: i('<path d="M4 3v17h17M7 5c2 5 6 7 13 8M7 5c1 8 5 11 13 13"/>'), carnot: i('<path d="M7 4c2 3 5 4.500 9 5.500 1 3 2.500 5.500 4 8C14 16.500 9 13 7 4z"/><path d="M3 3v18h18"/>'),
     });
   },
 };

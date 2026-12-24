@@ -124,7 +124,8 @@ class HomeView {
         ${boardsSection}
         <section class="tools"><h2>Tools for your lesson</h2><p class="tip">Tap one to put it on your open board. On the board they are all under <strong>Insert</strong>.</p><div id="home-tools">${this.tools()}</div></section>
 
-        <section><h2>Start from a lesson plan</h2>${cls ? `<p class="tip">The new lesson goes in ${esc(cls)}.</p>` : ''}<div class="grid small">${app.visibleTemplates.filter((t) => t.plan).map((t) => `
+        ${this.readyLessons(cls)}
+        <section><h2>Start from a lesson plan</h2>${cls ? `<p class="tip">The new lesson goes in ${esc(cls)}.</p>` : ''}<div class="grid small">${app.visibleTemplates.filter((t) => t.plan && !t.ready).map((t) => `
           <div class="card board-card"><button class="card-main" data-home="plan" data-id="${esc(t.id)}"><span class="card-title">${esc(t.title)}</span><span class="card-sub">${esc(t.about)}</span></button>
           ${t.own ? `<button class="card-del" data-home="plan-del" data-id="${esc(t.own)}" title="Delete this lesson plan" aria-label="Delete the lesson plan ${esc(t.title)}">${icons.trash}</button>` : ''}</div>`).join('')}</div></section>
 
@@ -157,6 +158,11 @@ class HomeView {
     old.forEach((u) => URL.revokeObjectURL(u));
     if (typing) { const f = this.el.querySelector('#home-find'); f?.focus(); f?.setSelectionRange(...typing); }
     this.renderInstall();
+  }
+
+  readyLessons(cls) {
+    const list = this.app.visibleTemplates.filter((t) => t.ready);
+    return list.length ? `<section class="ready"><h2>Ready-made lessons</h2><p class="tip">Whole lessons with simulations and questions. Each opens as a new board${cls ? ` in ${esc(cls)}` : ''}, yours to change.</p><div class="grid small">${list.map((t) => `<div class="card board-card"><button class="card-main" data-home="plan" data-id="${esc(t.id)}"><span class="card-title">${esc(t.title)}</span><span class="card-sub">${esc(t.about)}</span></button></div>`).join('')}</div></section>` : '';
   }
 
   // Every tool the board offers, one subject at a time. Ready-drawn parts have no hint: a short list under the rest.
@@ -224,7 +230,7 @@ class HomeView {
       case 'file': this.fileEl.click(); break;
       case 'open': await app.openBoard(id); this.shell.show('board'); break;
       case 'sample': if (await app.openTemplate(id)) this.shell.show('board'); break;
-      case 'plan': { const cls = this.cls, title = cls && `Lesson ${lessonsOf(this.all, cls).length + 1}`; if (await app.openTemplate(id, { cls, title })) this.shell.show('board'); break; }
+      case 'plan': { const cls = this.cls, title = cls && !app.templates.find((t) => t.id === id)?.ready && `Lesson ${lessonsOf(this.all, cls).length + 1}`; if (await app.openTemplate(id, { cls, title })) this.shell.show('board'); break; }
       case 'plan-del': if (confirm('Delete this lesson plan? Lessons already made from it stay.')) await app.lessonPlans.remove(id); break;
       case 'tab': this.shell.show(id); break;
       case 'tools': this.el.querySelector('.tools').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break;
