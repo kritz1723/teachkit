@@ -53,6 +53,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Smooth erasing on very full pages | Tested with 5,000 strokes on one page |
 | Thermodynamics for Class 11 (CBSE) | Four simulations and a ready-made 8-page lesson, internal energy to Carnot's engine |
 | Languages kit | Sentence diagrams and vocabulary cards. The teacher marks the words; nothing is guessed |
+| Spotlight, replay of a page, lesson summary | Insert, In class. Replay goes by the order things were added; the summary is made on the device, no AI |
 
 ## Waiting on owner
 | Idea | Needs |
@@ -69,7 +70,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Idea | Notes |
 |---|---|
 | Live session: students watch the board on their own screens | Big; best after Google sign-in |
-| Lesson recording; replay of how a board was drawn | |
-| Spotlight on part of the board; stickers | |
-| Lesson summary; class progress | |
+| Lesson recording | |
+| Stickers | |
+| Class progress | |
 | Claude help with text (questions, simpler wording) | Would use the teacher's own key |
