@@ -16,6 +16,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 | Physics, maths and lab diagrams | Ready-drawn parts; glassware has a liquid level and colour |
 | Maths tools | Triangles, compass constructions, circle theorems, charts of your data, chance experiments |
 | Physics simulations | Projectile, lenses and mirrors, pendulum, spring, waves, collisions, circular motion, electric and magnetic fields |
+| Heat and engines | Internal energy, work done by a gas, isothermal and adiabatic, Carnot's engine |
 | Biology | Cells, heart, flower and plant with labels to hide and reveal; Punnett squares |
 | Chemistry | Periodic table, balancing equations, molar mass, drawing molecules |
 | Chemistry simulations | Solid, liquid and gas; titration; atoms and ions |
