@@ -18,6 +18,7 @@ import { LESSONS_12C } from './lessons12c.js';
 import { DERIVE11 } from './derive11.js';
 import { DERIVE12 } from './derive12.js';
 import { NUMBERS11, NUMBERS12 } from './numbers.js';
+import { LABS11, LABS12 } from './labs.js';
 import { useApp } from './steps.js';
 import { boards } from './lessonkit.js';
 import { CHAPTERS, fileOf, wholeOf } from './chapters.js';
@@ -33,12 +34,13 @@ const GROUPS = [
   ['Atoms, nuclei and semiconductors', { ...MODERN12, ...SEMI12 }, i('<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>')],
 ];
 const STEPS = i('<path d="M4 5h9M4 10h13M4 15h7"/><path d="m14 18 2.500 2.500L21 15"/>'), DICE = i('<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.500" cy="8.500" r="1"/><circle cx="15.500" cy="8.500" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8.500" cy="15.500" r="1"/><circle cx="15.500" cy="15.500" r="1"/>');
-GROUPS.push(['Derivations, Class 11', DERIVE11, STEPS], ['Derivations, Class 12', DERIVE12, STEPS], ['Numericals that change, Class 11', NUMBERS11, DICE], ['Numericals that change, Class 12', NUMBERS12, DICE]);
-export const STEPPED = { ...DERIVE11, ...DERIVE12, ...NUMBERS11, ...NUMBERS12 };
-// every lesson also gets its chapter's derivations and numericals, just before its last page
+const FLASK = i('<path d="M9 3h6M10 3v6L4.500 19a1.500 1.500 0 0 0 1.300 2h12.400a1.500 1.500 0 0 0 1.300-2L14 9V3M7 15h10"/>');
+GROUPS.push(['Practicals, Class 11', LABS11, FLASK], ['Practicals, Class 12', LABS12, FLASK], ['Derivations, Class 11', DERIVE11, STEPS], ['Derivations, Class 12', DERIVE12, STEPS], ['Numericals that change, Class 11', NUMBERS11, DICE], ['Numericals that change, Class 12', NUMBERS12, DICE]);
+export const STEPPED = { ...DERIVE11, ...DERIVE12, ...NUMBERS11, ...NUMBERS12, ...LABS11, ...LABS12 };
+// every lesson also gets its chapter's practicals, derivations and numericals, just before its last page
 export function withSteps(l) {
   const mine = Object.entries(STEPPED).filter(([, s]) => s.cls === l.cls && s.ch === l.ch), of = (r) => mine.filter(([, s]) => s.role === r);
-  const add = () => [...of('derive').map(([k, s]) => boards('Step by step', 'Press Next step. Ask what comes next, then show it', k, s)), ...of('numerical').map(([k, s]) => boards('New numbers each time', 'Press New numbers for another one', k, s))];
+  const add = () => [...of('lab').map(([k, s]) => boards('Do the practical', 'Set it, take a reading, change it, and take another', k, s)), ...of('derive').map(([k, s]) => boards('Step by step', 'Press Next step. Ask what comes next, then show it', k, s)), ...of('numerical').map(([k, s]) => boards('New numbers each time', 'Press New numbers for another one', k, s))];
   return { ...l, about: l.about.replace(/\d+ pages/, (t) => `${parseInt(t) + mine.length} pages`), build: () => { const p = l.build(); return [...p.slice(0, -1), ...add(), ...p.slice(-1)]; } };
 }
 export const LESSONS = [...LESSONS_11A, ...LESSONS_11B, ...LESSONS_11C, ...LESSONS_12A, ...LESSONS_12B, ...LESSONS_12C].map(withSteps);

@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: virtual practicals
+- Ten CBSE experiments. Class 11: vernier callipers, screw gauge, pendulum, spring, resonance tube. Class 12: Ohm's law, metre bridge, lens, prism, diode curves.
+- Set the apparatus, take a reading, and the table and graph fill in. Result gives the answer with its error and how far it is from the real value.
+- New set changes the hidden value and the small errors. Fill table takes a whole set for you. "Hide worked-out columns" leaves those for the class.
+- They are in Insert, Practicals, and in the lesson of their chapter.
+
 ### Added: derivations and numericals that change
 - 42 derivations for Class 11 and 12 Physics. Each has a diagram and shows one line at a time with its reason. Hide any line with the eye beside it, or turn on "Ask the class before each step".
 - 32 numericals. New numbers gives the same problem with other values, with the full working one step at a time.
