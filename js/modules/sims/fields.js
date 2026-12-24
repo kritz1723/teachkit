@@ -8,7 +8,7 @@ const TX = 30, TK = 50, GY = 122; // 10 m of track, 50 px to the metre
 const half = (m) => 0.28 + 0.13 * Math.cbrt(m), start = (p) => [1.6, 6]; // where they start, in metres
 const gapOf = (p) => start(p)[1] - start(p)[0] - half(p.m1) - half(p.m2);
 const collisionSim = {
-  kit: 'physics', label: 'Collision', H: 372, params: { m1: 1, v1: 2, m2: 1, v2: 0, e: 1 },
+  kit: 'physics', label: 'Collision', hint: 'Two carts meet: momentum and energy before and after', H: 372, params: { m1: 1, v1: 2, m2: 1, v2: 0, e: 1 },
   rows: [range('m1', 'Mass 1', 0.5, 10, 0.5, 'kg'), range('v1', 'Velocity 1', -3, 3, 0.1, 'm/s'), range('m2', 'Mass 2', 0.5, 10, 0.5, 'kg'), range('v2', 'Velocity 2', -3, 3, 0.1, 'm/s'), range('e', 'Bounciness', 0, 1, 0.05, ''), { type: 'acts', k: 'pre', list: [['set:e=1', 'Elastic'], ['set:e=0', 'Stick together']] }],
   end: (p) => { const T = meetTime(p, gapOf(p)); return Number.isFinite(T) ? T + 3 : 4; },
   draw(c, p, t) {
@@ -40,7 +40,7 @@ const collisionSim = {
 // ---- circular motion, seen from above ----
 const CX = 200, CY = 158, CK = 40;
 const circleSim = {
-  kit: 'physics', label: 'Circular motion', H: 372, params: { r: 2, v: 4, m: 1, arrows: true },
+  kit: 'physics', label: 'Circular motion', hint: 'Spin a ball on a string, then cut the string', H: 372, params: { r: 2, v: 4, m: 1, arrows: true },
   rows: [range('r', 'Radius', 0.5, 3, 0.1, 'm'), range('v', 'Speed', 0.5, 10, 0.1, 'm/s'), range('m', 'Mass', 0.1, 5, 0.1, 'kg'), { type: 'check', k: 'arrows', label: 'Show velocity and force' }, { type: 'acts', k: 'cut', list: [['do:cut', 'Cut the string']] }, { type: 'html', k: 'tip', html: 'Cut the string while it moves: which way does the ball go?' }],
   act(r) { if (r.cut === undefined && r.t > 0) r.cut = r.t; },
   draw(c, p, t, live, rt) {
@@ -66,7 +66,7 @@ function fieldLine(c, pts, color, w = 1.7) {
 const clipTop = (c) => { c.save(); c.beginPath(); c.rect(0, 0, 560, 314); c.clip(); }, inside = (x, y) => [clamp(Math.round(x), 20, 540), clamp(Math.round(y), 20, 294)];
 const chargesOf = (p) => [1, 2, 3].map((i) => ({ q: p['q' + i], x: p['x' + i], y: p['y' + i], i })).filter((q) => q.q);
 const efieldSim = {
-  kit: 'physics', label: 'Electric field', H: 372, still: true, params: { q1: 1, x1: 190, y1: 157, q2: -1, x2: 370, y2: 157, q3: 0, x3: 280, y3: 70, probe: true, px: 280, py: 230 },
+  kit: 'physics', label: 'Electric field', hint: 'Drag charges and see the field lines change', H: 372, still: true, params: { q1: 1, x1: 190, y1: 157, q2: -1, x2: 370, y2: 157, q3: 0, x3: 280, y3: 70, probe: true, px: 280, py: 230 },
   rows: [{ type: 'acts', k: 'pre', list: [['set:q1=1,q2=-1,q3=0', '+ and −'], ['set:q1=1,q2=1,q3=0', '+ and +'], ['set:q1=1,q2=0,q3=0', 'One']] }, range('q1', 'Charge 1', -3, 3, 1, 'nC'), range('q2', 'Charge 2', -3, 3, 1, 'nC'), range('q3', 'Charge 3', -3, 3, 1, 'nC'), { type: 'check', k: 'probe', label: 'Measure at a point' }, { type: 'html', k: 'tip', html: 'Drag the charges and the measuring point.' }],
   draw(c, p, t, live) {
     const l = chargesOf(p); clipTop(c); for (const q of chargeLines(l)) fieldLine(c, q, '#6f8fd6');
@@ -93,7 +93,7 @@ function wiresOf(p) {
 const seeds = { wire: [22, 42, 68, 100, 138].map((r) => [280 + r, 157]), same: [[224, 157], [240, 157], [256, 157], [371, 157], [387, 157], [403, 157], [430, 157], [470, 157]].slice(3).concat([[189, 157], [173, 157], [157, 157]]), opp: [223, 240, 259, 337, 320, 301].map((x) => [x, 157]), coil: [-26, -15, -5, 5, 15, 26].map((d) => [280, 157 + d]) };
 const magnetAt = (p, x, y) => { if (p.kind === 'magnet') { const [a, b] = eField(poles, x, y), s = p.flip ? -1 : 1; return [a * s, b * s]; } return bField(wiresOf(p), x, y); };
 const bfieldSim = {
-  kit: 'physics', label: 'Magnetic field', H: 372, still: true, params: { kind: 'magnet', flip: false, probe: true, px: 280, py: 60 },
+  kit: 'physics', label: 'Magnetic field', hint: 'Field lines of a magnet, a wire or two wires, with a compass', H: 372, still: true, params: { kind: 'magnet', flip: false, probe: true, px: 280, py: 60 },
   rows: [{ type: 'select', k: 'kind', label: 'Made by', options: Object.entries(BKIND) }, { type: 'check', k: 'flip', label: 'Turn it round' }, { type: 'check', k: 'probe', label: 'Compass' }, { type: 'html', k: 'tip', html: 'Drag the compass. Its red end points along the field.' }],
   draw(c, p, t, live) {
     const f = (x, y) => magnetAt(p, x, y), col = '#6f8fd6'; clipTop(c);
@@ -112,7 +112,7 @@ const bfieldSim = {
 const FX = 110, FW = 430, FY = 14, FH = 288, FK = 24; // px to the cm
 const shape = { lead: FX / FK, w: FW / FK, h: FH / FK };
 const forceSim = {
-  kit: 'physics', label: 'Charge in a magnetic field', H: 372, params: { q: 1, m: 1, v: 5, B: 0.15 },
+  kit: 'physics', label: 'Charge in a magnetic field', hint: 'See how a moving charge curves', H: 372, params: { q: 1, m: 1, v: 5, B: 0.15 },
   rows: [range('q', 'Charge', -2, 2, 1, 'e'), range('m', 'Mass', 1, 4, 1, 'u'), range('v', 'Speed', 1, 10, 0.5, '×10⁵ m/s'), range('B', 'Field (minus: out of the board)', -0.5, 0.5, 0.05, 'T'), { type: 'acts', k: 'pre', list: [['set:q=1,m=1', 'Proton'], ['set:q=2,m=4', 'Alpha']] }],
   end: () => 4, // seconds shown for the whole path
   draw(c, p, t) {

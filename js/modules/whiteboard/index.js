@@ -30,13 +30,13 @@ export default {
     app.registerType('equation', equationType);
     const pickImage = installImages(app);
     app.inserts.push(
-      { id: 'equation', group: 'Add', label: 'Equation', icon: icons.equation, run: () => openEquation(app) },
-      { id: 'image', group: 'Add', label: 'Picture', icon: icons.image, run: pickImage },
+      { id: 'equation', group: 'Add', label: 'Equation', hint: 'Neat maths: fractions, roots, powers', icon: icons.equation, run: () => openEquation(app) },
+      { id: 'image', group: 'Add', label: 'Picture', hint: 'From this device, or paste one', icon: icons.image, run: pickImage },
     );
     app.registerType('stamp', stampType);
-    app.inserts.push({ id: 'stamps', group: 'Add', label: 'Stamps', icon: STAMP_ICON, run: () => { app.setTool('stamp'); app.toast('Pick a stamp, then tap the board as often as you like.', 4000); } });
+    app.inserts.push({ id: 'stamps', group: 'Add', label: 'Stamps', hint: 'Ticks, crosses, stars and numbers', icon: STAMP_ICON, run: () => { app.setTool('stamp'); app.toast('Pick a stamp, then tap the board as often as you like.', 4000); } });
     const measure = new Measure(app);
-    for (const [id, label, icon] of MEASURES) app.inserts.push({ id, group: 'Measure', label, icon, run: () => measure.toggle(id) });
+    for (const [id, label, icon, hint] of MEASURES) app.inserts.push({ id, group: 'Measure', label, hint, icon, run: () => measure.toggle(id) });
     app.extraSettings.push({ key: 'tidy', label: 'Clean up rough lines, circles and boxes', options: [['hold', 'When I hold still at the end'], ['always', 'Always'], ['off', 'Never']] });
     const oneEq = (o) => o.length === 1 && o[0].type === 'equation';
     app.selectionActions.push({ act: 'eq-edit', label: 'Edit equation', icon: icons.edit, when: oneEq, run: (o) => openEquation(app, o[0]) });

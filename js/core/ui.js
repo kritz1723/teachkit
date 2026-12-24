@@ -2,6 +2,7 @@
 //   left rail = tools; top centre = options for the active tool; top right = board actions;
 //   bottom right = save state, undo/redo, pages, zoom.
 // A tool can describe its options statically (colors, widths, kinds) or via options().
+import { subjects, matches } from './catalog.js';
 import { icons } from './icons.js';
 import { BACKGROUNDS } from './app.js';
 import { buildText } from '../build.js';
@@ -26,6 +27,7 @@ export class UI {
     for (const el of [this.rail, this.opts, this.top, this.pager, this.panel, this.menu, this.ins, r.querySelector('#reveal')]) {
       el.addEventListener('click', (e) => this.click(e));
     }
+    this.ins.addEventListener('input', (e) => { if (e.target.id === 'ins-find') this.insFilter(); });
     this.buildPager();
     this.buildPanel();
     this.buildMenu();
@@ -54,7 +56,7 @@ export class UI {
     this.refreshOpts();
     this.top.innerHTML = `
       ${this.btn('menu', icons.board, 'Board: save, open, image, new', { on: !this.menu.hidden })}
-      ${a.visibleInserts.length ? this.btn('insert', icons.insert, 'Insert: equation, picture and more', { on: !this.ins.hidden, text: 'Insert' }) : ''}
+      ${a.visibleInserts.length ? this.btn('insert', icons.insert, 'Insert: tools for every subject', { on: !this.ins.hidden, text: 'Insert' }) : ''}
       ${a.topActions.map((x) => this.btn('top', x.icon, x.label, { arg: x.act })).join('')}
       ${this.btn('bg', icons.grid, 'Background: ' + BACKGROUNDS[a.page.bg])}
       ${this.btn('clear', icons.trash, 'Clear page')}
@@ -237,12 +239,29 @@ export class UI {
     this.ins.hidden = !show;
     if (show) {
       this.panel.hidden = this.menu.hidden = true;
-      const groups = new Map();
-      for (const x of this.app.visibleInserts) groups.set(x.group, [...(groups.get(x.group) || []), x]);
-      const order = ['Add', 'In class', 'Measure'], at = (g) => (order.indexOf(g) + 1 || 9), sorted = [...groups].sort((p, q) => at(p[0]) - at(q[0]));
-      this.ins.innerHTML = '<h2>Insert</h2>' + (sorted.length > 4 ? `<div class="ins-jump">${sorted.filter(([g]) => g !== 'Add').map(([g]) => `<button data-act="insjump" data-arg="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : '') + sorted.map(([g, list]) => `${g === 'Add' ? '' : `<h3 data-group="${esc(g)}">${esc(g)}</h3>`}<div class="ins-grid">${list.map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.label)}">${x.icon}<span>${esc(x.label)}</span></button>`).join('')}</div>`).join('');
+      const list = subjects(this.app);
+      this.insSubject = '';
+      this.ins.innerHTML = `<h2>Insert</h2><div class="ins-top"><input type="search" class="find" id="ins-find" placeholder="Search: map, timer, waves…" aria-label="Search the tools" autocomplete="off">
+        <div class="ins-jump">${[{ id: '', label: 'All' }, ...list].map((s) => `<button data-act="inssub" data-arg="${esc(s.id)}">${esc(s.label)}</button>`).join('')}</div></div>
+        ${list.map((s) => [...new Set(s.items.map((x) => x.group))].map((g) => `<section data-sub="${esc(s.id)}"><h3>${esc(g === 'Add' ? 'Write' : g)}</h3><div class="ins-grid">${s.items.filter((x) => x.group === g).map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.hint ? `${x.label}: ${x.hint}` : x.label)}">${x.icon}<span>${esc(x.label)}</span></button>`).join('')}</div></section>`).join('')).join('')}
+        <p class="tip" id="ins-none" hidden>Nothing found. Try another word, or check that the subject is on in Settings.</p>`;
+      this.insFilter();
     }
     this.refresh();
+  }
+
+  // Show one subject, or what matches the search (which looks in every subject).
+  insFilter() {
+    const q = this.ins.querySelector('#ins-find').value.trim(), names = new Map(subjects(this.app).map((s) => [s.id, s])), sub = q ? '' : this.insSubject;
+    let any = false;
+    for (const sec of this.ins.querySelectorAll('[data-sub]')) {
+      const s = names.get(sec.dataset.sub); let n = 0;
+      for (const b of sec.querySelectorAll('.ins')) { const ok = (!sub || sub === s.id) && matches(s.items.find((x) => x.id === b.dataset.arg), s.label, q); b.hidden = !ok; if (ok) n++; }
+      sec.hidden = !n; any ||= n > 0;
+    }
+    this.ins.querySelector('#ins-none').hidden = any;
+    for (const b of this.ins.querySelectorAll('[data-act=inssub]')) { const on = b.dataset.arg === sub; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    this.ins.scrollTop = 0;
   }
 
   showPanel(show) { this.panel.hidden = !show; if (show) this.menu.hidden = this.ins.hidden = true; this.refresh(); }
@@ -285,7 +304,7 @@ export class UI {
       case 'action': t.onAction?.(arg); this.refresh(); break;
       case 'pdf': this.showMenu(false); openPdfDialog(a); break;
       case 'insert': this.showInsert(this.ins.hidden); break;
-      case 'insjump': { const h = [...this.ins.querySelectorAll('[data-group]')].find((x) => x.dataset.group === arg); this.ins.scrollTop = h.offsetTop - this.ins.querySelector('.ins-jump').offsetHeight - 14; break; }
+case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject = arg; this.insFilter(); break;
       case 'ins': this.showInsert(false); a.inserts.find((x) => x.id === arg)?.run(a); break;
       case 'undo': a.undo(); break;
       case 'redo': a.redo(); break;

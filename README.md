@@ -6,7 +6,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 
 > **Status:** in use at https://kritz1723.github.io/teachkit/. What is live and what is left: [docs/IDEAS.md](docs/IDEAS.md).
 
-**What is in the Insert button on the board**
+**What is in the Insert button on the board** (also on Home, under "Tools for your lesson")
 
 | Group | What it does |
 |---|---|

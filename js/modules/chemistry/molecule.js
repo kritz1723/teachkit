@@ -114,7 +114,7 @@ export function installMolecules(app, eraser) {
   app.style.molecule = { kind: 'C' };
   app.registerTool(new MolTool(app, { id: 'molecule', kit: 'chemistry', label: 'Draw a molecule', icon: letter('C'), eraser }));
   const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 4.300v8.700L12 20.500 4.500 16V7.300zM8 9v6"/></svg>';
-  app.inserts.push({ id: 'molecule', group: 'Molecules', kit: 'chemistry', label: 'Draw a molecule', icon: ICON, run: () => app.setTool('molecule') });
+  app.inserts.push({ id: 'molecule', group: 'Molecules', kit: 'chemistry', label: 'Draw a molecule', hint: 'Join atoms with single, double and triple bonds', icon: ICON, run: () => app.setTool('molecule') });
   for (const [id, [label, build]] of Object.entries(READY)) {
     let pic;
     const obj = () => ({ type: 'mol', x: 0, y: 0, s: 1, ...build(), look: 'letters', color: '#1d1d1f' });

@@ -28,6 +28,7 @@ One app instance (`js/main.js`) hosts modules through `Shell` (`js/shell/shell.j
 
 ## Objects with controls
 - **Inspector** (`core/inspector.js`): a type with `controls(o, app)` gets a panel when one is selected (`null` = no panel). It returns `{title, rows}`; `control(o, key, value)` returns the patch, `action(o, name, app)` runs a button. Every change is one undo step.
+- **Tool list** (`core/catalog.js`): Home and the Insert panel show `app.inserts` by subject. Give each new tool a `hint` (one short line: what the teacher can do); entries without one are listed as ready-drawn parts.
 - **Taps and grabs**: `app.taps` (fn(pt) returns true to consume the tap) and `app.grabs` (fn(pt) returns a tool for the drag) let an object react whatever tool is active, e.g. a play button or a point on a graph.
 - **View only, never saved**: which covers are open, and a simulation's time and playing state.
 - **Covers** (`modules/classroom/cover.js`): type `cover`, `zIndex` 2, drawn and hit last. `app.covers` keeps the open ones.

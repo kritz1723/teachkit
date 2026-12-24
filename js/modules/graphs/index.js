@@ -183,7 +183,7 @@ export default {
   install(app) {
     app.registerType('plot', plotType);
     new PointDrag(app);
-    app.inserts.push({ id: 'plot', group: 'Maths diagrams', kit: 'maths', label: 'Graph of an equation', icon: ICON, run: () => {
+    app.inserts.push({ id: 'plot', group: 'Maths diagrams', kit: 'maths', label: 'Graph of an equation', hint: 'Type y = ax + b and move the sliders', icon: ICON, run: () => {
       const w = Math.min(560, Math.round((app.view.visible().x1 - app.view.visible().x0) * 0.72)), h = Math.round(w * 0.75);
       app.place({ type: 'plot', x: 0, y: 0, w, h, eqs: [{ s: 'y = x² − 3', color: COLORS[0] }], p: {}, v: { ...VIEW }, marks: true, pt: null, deg: false });
       if (matchMedia('(hover: hover)').matches) setTimeout(() => { const i = app.inspector.el.querySelector('[data-k=eq0]'); i?.focus(); i?.select(); }, 30);

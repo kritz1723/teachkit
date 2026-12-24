@@ -3,6 +3,7 @@
 import { icons } from '../../core/icons.js';
 import { buildText } from '../../build.js';
 import { classes, lessonsOf, askNewClass } from '../../shell/classes.js';
+import { subjects } from '../../core/catalog.js';
 import { findBoards } from '../../shell/library.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -98,7 +99,7 @@ class HomeView {
       <div class="home-wrap">
         <header class="home-head">
           <h1><img class="wordmark" src="icons/wordmark.png" alt="ChalkLab" width="1000" height="272"></h1>
-          <p>Teach any subject: a board for your pen, your books alongside, and extras like circuits that simulate.</p>
+          <p>Teach any subject: a board for your pen, your books alongside, and ready tools for every subject below.</p>
         </header>
 
         <section class="home-top">
@@ -113,6 +114,7 @@ class HomeView {
           </button>
           <div class="quick">
             <button class="quick-btn" data-home="new">${icons.plus}<span>New board</span></button>
+            <button class="quick-btn" data-home="tools">${icons.insert}<span>Tools by subject</span></button>
             <button class="quick-btn" data-home="file">${icons.folder}<span>Open a board file</span></button>
             <div id="home-install"></div>
           </div>
@@ -120,6 +122,7 @@ class HomeView {
 
         ${app.homeCards.map((c, i) => c.html(all, i)).join('')}
         ${boardsSection}
+        <section class="tools"><h2>Tools for your lesson</h2><p class="tip">Tap one to put it on your open board. On the board they are all under <strong>Insert</strong>.</p><div id="home-tools">${this.tools()}</div></section>
 
         <section><h2>Start from a lesson plan</h2>${cls ? `<p class="tip">The new lesson goes in ${esc(cls)}.</p>` : ''}<div class="grid small">${app.visibleTemplates.filter((t) => t.plan).map((t) => `
           <div class="card board-card"><button class="card-main" data-home="plan" data-id="${esc(t.id)}"><span class="card-title">${esc(t.title)}</span><span class="card-sub">${esc(t.about)}</span></button>
@@ -154,6 +157,15 @@ class HomeView {
     old.forEach((u) => URL.revokeObjectURL(u));
     if (typing) { const f = this.el.querySelector('#home-find'); f?.focus(); f?.setSelectionRange(...typing); }
     this.renderInstall();
+  }
+
+  // Every tool the board offers, one subject at a time. Ready-drawn parts have no hint: a short list under the rest.
+  tools() {
+    const list = subjects(this.app), cur = list.find((s) => s.id === this.subject) || list[0];
+    const main = cur.items.filter((x) => x.hint), parts = Map.groupBy ? [...Map.groupBy(cur.items.filter((x) => !x.hint), (x) => x.group)] : [['Ready-drawn', cur.items.filter((x) => !x.hint)]].filter(([, l]) => l.length);
+    return `<div class="cls-chips" role="tablist" aria-label="Subject">${list.map((s) => `<button class="cls-chip${s === cur ? ' on' : ''}" role="tab" aria-selected="${s === cur}" data-home="subject" data-id="${esc(s.id)}">${esc(s.label)} <small>${s.items.length}</small></button>`).join('')}</div>
+      <div class="tool-grid">${main.map((x) => `<button class="tool-card" data-home="tool" data-id="${esc(x.id)}">${x.icon}<span><b>${esc(x.label)}</b><small>${esc(x.hint)}</small></span></button>`).join('')}</div>
+      ${parts.map(([g, l]) => `<h3>${esc(g)}, ready drawn</h3><div class="tool-parts">${l.map((x) => `<button data-home="tool" data-id="${esc(x.id)}">${esc(x.label)}</button>`).join('')}</div>`).join('')}`;
   }
 
   // The boards under the search box: matches from every class, a class's lessons in order, or the
@@ -215,6 +227,9 @@ class HomeView {
       case 'plan': { const cls = this.cls, title = cls && `Lesson ${lessonsOf(this.all, cls).length + 1}`; if (await app.openTemplate(id, { cls, title })) this.shell.show('board'); break; }
       case 'plan-del': if (confirm('Delete this lesson plan? Lessons already made from it stay.')) await app.lessonPlans.remove(id); break;
       case 'tab': this.shell.show(id); break;
+      case 'tools': this.el.querySelector('.tools').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break;
+      case 'subject': this.subject = id; this.el.querySelector('#home-tools').innerHTML = this.tools(); break;
+      case 'tool': this.shell.show('board'); app.inserts.find((x) => x.id === id)?.run(app); break;
       case 'install': app.installer?.install(); break;
       case 'fb': app.feedback?.open(id); break;
       case 'update': e.preventDefault(); app.updater?.run(); break;

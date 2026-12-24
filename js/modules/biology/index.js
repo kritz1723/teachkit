@@ -10,7 +10,7 @@ const SHADES = { 11: '#dcd0f5', 10: '#cfe3fb', '01': '#fbe6b5', '00': '#f4f5f7',
 function grid(p) { const g = cross(p.one, p.two), n = g.cells?.length || 2, s = n === 2 ? 92 : 58, x = n === 2 ? 92 : 78, y = n === 2 ? 92 : 54; return { g, n, s, x, y, cell: (r, q) => [x + q * s, y + r * s, s, s] }; }
 const words = (p) => (code) => [...code].map((v, i) => (i ? (v === '1' ? p.dom2 : p.rec2) : v === '1' ? p.dom : p.rec) || (v === '1' ? 'dominant' : 'recessive')).join(', ');
 const punnett = {
-  kit, label: 'Punnett square', H: 372, still: true, params: { one: 'Bb', two: 'Bb', dom: 'purple', rec: 'white', dom2: '', rec2: '', quiz: false },
+  kit, label: 'Punnett square', hint: 'Cross one or two genes and see the ratios', H: 372, still: true, params: { one: 'Bb', two: 'Bb', dom: 'purple', rec: 'white', dom2: '', rec2: '', quiz: false },
   controls(p) {
     const g = cross(p.one, p.two), two = !g.error && g.rows[0].length === 2;
     return [{ type: 'text', k: 'one', label: 'Parent 1', placeholder: 'Parent 1, like Bb', error: g.error }, { type: 'text', k: 'two', label: 'Parent 2', placeholder: 'Parent 2, like Bb' }, { type: 'text', k: 'dom', label: 'Capital letter shows as', placeholder: 'Capital letter shows as' }, { type: 'text', k: 'rec', label: 'Small letters show as', placeholder: 'Small letters show as' }, ...(two ? [{ type: 'text', k: 'dom2', label: 'Second gene, capital', placeholder: 'Second gene: capital shows as' }, { type: 'text', k: 'rec2', label: 'Second gene, small', placeholder: 'Second gene: small shows as' }] : []),

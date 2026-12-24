@@ -190,7 +190,7 @@ export class Teams extends ClassFloat {
 export function installClassTools(app) {
   const roster = app.roster = new Roster(globalThis.localStorage, () => app.storage.profile?.id || '');
   const all = { timer: new Timer(app), picker: new Picker(app, roster), teams: new Teams(app, roster) };
-  for (const [id, label] of [['timer', 'Timer'], ['picker', 'Pick a name'], ['teams', 'Teams, scores']]) app.inserts.push({ id, group: 'In class', label, icon: ICONS[id], run: () => all[id].toggle() });
+  for (const [id, label, hint] of [['timer', 'Timer', 'Count down on the board'], ['picker', 'Pick a name', 'Choose a student at random from your list'], ['teams', 'Teams, scores', 'Make teams and keep the score']]) app.inserts.push({ id, group: 'In class', label, hint, icon: ICONS[id], run: () => all[id].toggle() });
   app.bus.on('note', () => { for (const f of [all.picker, all.teams]) if (f.el.hidden) { f.cls = null; f.shown = null; } });
   app.bus.on('class-renamed', ({ from, to }) => { roster.rename(from, to); for (const f of [all.picker, all.teams]) if (f.cls === from) f.cls = to; });
   app.bus.on('class-deleted', ({ name }) => { roster.remove(name); for (const f of [all.picker, all.teams]) if (f.cls === name) f.cls = ''; });

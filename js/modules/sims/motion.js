@@ -14,7 +14,7 @@ function fitP(p) {
 }
 const tip = (p, s) => { const L = 30 + p.v * 1.6; return [s.X(0) + L * Math.cos(p.angle * R), s.Y(p.h) - L * Math.sin(p.angle * R)]; };
 const projectileSim = {
-  kit: 'physics', label: 'Projectile', H: 372, params: { v: 20, angle: 45, h: 0, g: 9.8, arrows: true, others: false },
+  kit: 'physics', label: 'Projectile', hint: 'Set speed and angle, press play, read range and height', H: 372, params: { v: 20, angle: 45, h: 0, g: 9.8, arrows: true, others: false },
   rows: [range('v', 'Speed', 1, 60, 1, 'm/s'), range('angle', 'Angle', 0, 90, 1, '°'), range('h', 'Starting height', 0, 50, 1, 'm'), range('g', 'Gravity', 1, 25, 0.1, 'm/s²'), { type: 'acts', k: 'g3', list: [['set:g=9.8', 'Earth'], ['set:g=1.6', 'Moon'], ['set:g=3.7', 'Mars']] }, { type: 'check', k: 'arrows', label: 'Velocity arrows' }, { type: 'check', k: 'others', label: 'Compare 15°, 30° … 75°' }],
   end: (p) => projectile(p).T, rate: (p) => { const T = projectile(p).T; return T > 6 ? T / 6 : 1; }, // long flights are sped up
   draw(c, p, t, live) {
@@ -46,7 +46,7 @@ const projectileSim = {
 const KINDS = { convex: ['Convex lens', 1, 1], concave: ['Concave lens', -1, 1], mirrorIn: ['Concave mirror', 1, -1], mirrorOut: ['Convex mirror', -1, -1] };
 const OC = (p) => (KINDS[p.kind][2] > 0 ? 280 : 360), OY = 158, OK = 4; // 4 px to the cm
 const opticsSim = {
-  kit: 'physics', label: 'Lens and mirror rays', H: 372, still: true, params: { kind: 'convex', f: 15, u: 35, height: 10 },
+  kit: 'physics', label: 'Lens and mirror rays', hint: 'Drag the object and watch the rays and the image move', H: 372, still: true, params: { kind: 'convex', f: 15, u: 35, height: 10 },
   rows: [{ type: 'select', k: 'kind', label: 'Type', options: Object.entries(KINDS).map(([k, v]) => [k, v[0]]) }, range('f', 'Focal length', 5, 30, 1, 'cm'), range('u', 'Object distance', 3, 65, 1, 'cm'), range('height', 'Object height', 2, 25, 1, 'cm')],
   draw(c, p, t, live) {
     const [name, sg, side] = KINDS[p.kind], f = p.f * sg, X0 = OC(p), X = (d) => X0 + d * OK, Y = (h) => OY - h * OK, s = { f, u: p.u, height: p.height }, im = image(s), far = 200;
@@ -86,7 +86,7 @@ const opticsSim = {
 // ---- pendulum ----
 const PX = 130, PY = 34, PK = 78;
 const pendulumSim = {
-  kit: 'physics', label: 'Pendulum', H: 372, params: { L: 1, angle: 20, g: 9.8, m: 0.5 },
+  kit: 'physics', label: 'Pendulum', hint: 'Change length and gravity, and see the time of a swing', H: 372, params: { L: 1, angle: 20, g: 9.8, m: 0.5 },
   rows: [range('L', 'Length', 0.5, 3, 0.05, 'm'), range('angle', 'Starting angle', 2, 60, 1, '°'), range('g', 'Gravity', 1, 25, 0.1, 'm/s²'), { type: 'acts', k: 'g3', list: [['set:g=9.8', 'Earth'], ['set:g=1.6', 'Moon'], ['set:g=3.7', 'Mars']] }, range('m', 'Mass', 0.1, 5, 0.1, 'kg'), { type: 'html', k: 'tip', html: 'Try changing the mass: the period stays the same.' }],
   draw(c, p, t, live) {
     const a = pendulum(p, t), x = PX + p.L * PK * Math.sin(a * R), y = PY + p.L * PK * Math.cos(a * R), r = 8 + 5 * Math.cbrt(p.m), T = pendulumT(p), T0 = pendulumSmall(p);
@@ -106,7 +106,7 @@ const pendulumSim = {
 // ---- spring ----
 const SX = 270, SK = 480; // px to the metre
 const springSim = {
-  kit: 'physics', label: 'Mass on a spring', H: 372, params: { m: 1, k: 20, A: 0.15 },
+  kit: 'physics', label: 'Mass on a spring', hint: 'Bounce a mass and watch its graph and energy', H: 372, params: { m: 1, k: 20, A: 0.15 },
   rows: [range('m', 'Mass', 0.1, 5, 0.1, 'kg'), range('k', 'Spring stiffness', 5, 100, 1, 'N/m'), range('A', 'Pulled out by', 0.02, 0.25, 0.01, 'm'), { type: 'html', k: 'tip', html: 'Try pulling it out further: the period stays the same.' }],
   draw(c, p, t, live) {
     const q = spring(p, t), T = springT(p), s = 34 + 9 * Math.cbrt(p.m), x = SX + q * SK, y = 112;
@@ -127,7 +127,7 @@ const springSim = {
 // ---- waves ----
 const WX = 34, WW = 510, WM = 10; // 10 m across
 const wavesSim = {
-  kit: 'physics', label: 'Waves', H: 400, params: { A: 1, L: 4, f: 0.5, two: true, A2: 1, L2: 4, f2: 0.5, back: false },
+  kit: 'physics', label: 'Waves', hint: 'Amplitude, wavelength and two waves adding up', H: 400, params: { A: 1, L: 4, f: 0.5, two: true, A2: 1, L2: 4, f2: 0.5, back: false },
   controls: (p) => [range('A', 'Amplitude', 0, 2, 0.1, 'cm'), range('L', 'Wavelength', 1, 10, 0.1, 'm'), range('f', 'Frequency', 0.1, 2, 0.05, 'Hz'), { type: 'check', k: 'two', label: 'Add a second wave' },
     ...(p.two ? [range('A2', 'Amplitude 2', 0, 2, 0.1, 'cm'), range('L2', 'Wavelength 2', 1, 10, 0.1, 'm'), range('f2', 'Frequency 2', 0.1, 2, 0.05, 'Hz'), { type: 'check', k: 'back', label: 'Second wave goes the other way' }, { type: 'acts', k: 'pre', list: [['set:A2=A,L2=L,f2=f,back=1', 'Standing wave'], ['set:A2=A,L2=L,f2=f,back=0', 'Same wave']] }] : [])],
   draw(c, p, t) {

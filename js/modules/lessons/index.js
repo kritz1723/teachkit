@@ -11,7 +11,7 @@ export default {
   id: 'lessons',
   install(app) {
     const bank = app.bank = new Bank(app);
-    for (const [id, label, icon] of [['quiz', 'Exit quiz', QUIZ], ['bank', 'Question bank', BANK]]) app.inserts.push({ id, group: 'In class', label, icon, run: () => bank.open() });
+    for (const [id, label, icon, hint] of [['quiz', 'Exit quiz', QUIZ, 'Pick questions for the end of the lesson'], ['bank', 'Question bank', BANK, 'Keep your own questions and reuse them']]) app.inserts.push({ id, group: 'In class', label, hint, icon, run: () => bank.open() });
     app.selectionActions.push({ act: 'to-bank', label: 'Save as a question', icon: BANK, when: (o) => o.some((q) => q.type !== 'cover'), run: (o) => bank.fromSelection(o) });
 
     app.templates.push(...PLANS.map((p) => ({ ...p, plan: true })));
