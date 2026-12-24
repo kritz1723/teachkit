@@ -190,6 +190,7 @@ export class UI {
         <button class="act" data-act="png">Save page as image (PNG)</button>
         <button class="act" data-act="new">New board</button>
         ${this.app.lessonPlans ? '<button class="act" data-act="plan">Save as a lesson plan…</button>' : ''}
+        ${this.app.lessonSummary ? '<button class="act" data-act="summary">Lesson summary…</button>' : ''}
       </div>
       <div id="board-recent"></div>
       <div id="board-app"></div>
@@ -317,6 +318,7 @@ case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject =
       case 'png': a.exportPNG(); break;
       case 'new': a.newBoard().then(() => this.showMenu(false)); break;
       case 'plan': this.showMenu(false); a.lessonPlans.save(); break;
+      case 'summary': this.showMenu(false); a.lessonSummary(); break;
       case 'template': a.openTemplate(arg).then(() => this.showMenu(false)); break;
       case 'open': a.openBoard(arg).then(() => this.showMenu(false)); break;
       case 'install': a.installer?.install(); break;

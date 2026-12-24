@@ -7,10 +7,10 @@ import { fileName } from '../core/format.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const DPI = 200, M = 28; // points of margin
 
-// opts: { paper:'a4'|'letter', only: page index | null, handout, grid, name, notes }
+// opts: { paper:'a4'|'letter', only: page index, list of them | null, handout, grid, name, notes }
 export async function boardPdf(app, opts, onStep = () => {}) {
   const note = app.note, paper = PAPERS[opts.paper] || PAPERS.a4, px = DPI / 72;
-  const idx = opts.only != null ? [opts.only] : note.pages.map((_, i) => i);
+  const idx = opts.only != null ? [opts.only].flat() : note.pages.map((_, i) => i);
   await app.ready(idx.map((i) => note.pages[i]));
   const head = opts.handout ? 58 : 0, foot = opts.handout || idx.length > 1 ? 16 : 0;
   const area = (land) => { const [w, h] = land ? [paper[1], paper[0]] : paper; return [w - 2 * M, (h - 2 * M - head - foot) * (opts.handout && opts.notes ? 0.6 : 1)]; };

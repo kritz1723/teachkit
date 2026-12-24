@@ -49,6 +49,7 @@ export class App {
     this.kits = [];             // { id, label, about } subject kits; tools, samples and settings with kit:<id> show only while it is on
     this.overlays = [];         // fn(ctx) drawn above the board in screen coordinates (e.g. the ruler)
     this.grabs = [];            // fn(worldPoint) -> a tool that takes this press over (e.g. moving the ruler), or null
+    this.shades = [];           // fn(worldPoint) -> true where taps must not reach what is on the board (e.g. outside the spotlight)
     this.guide = null;          // (worldPoint) -> fn(point) keeping ink on an edge that starts there, or null
     this.taps = []; this.reveals = [];             // fn(worldPoint) -> true to consume a tap before the tool sees it (e.g. simulation)
     this.settings = new Settings();
@@ -77,7 +78,7 @@ export class App {
   }
 
   hasControls(o) { return !!this.types.get(o.type)?.controls?.(o, this); }
-  interceptTap(pt) { return this.taps.some((f) => f(pt)); }
+  interceptTap(pt) { return !this.shades.some((f) => f(pt)) && this.taps.some((f) => f(pt)); }
   grab(pt) { for (const f of this.grabs) { const t = f(pt); if (t) return t; } return null; }
 
   get page() { return this.note.pages[this.pageIndex]; }
@@ -497,7 +498,7 @@ export class App {
     const b = this.contentBounds();
     if (!b) return;
     const { w, h } = this.layers, phone = w <= 900;
-    const left = 70, right = 20, top = phone ? 90 : 80, bottom = phone ? 190 : 90;
+    const left = 70, right = 20, top = phone ? 90 : 96, bottom = phone ? 190 : 90;
     const aw = Math.max(100, w - left - right), ah = Math.max(100, h - top - bottom);
     const pad = 30, bw = b.x1 - b.x0 + 2 * pad, bh = b.y1 - b.y0 + 2 * pad;
     const zoom = Math.max(0.3, Math.min(1.5, aw / bw, ah / bh)), v = this.page.view;

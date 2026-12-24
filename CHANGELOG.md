@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: spotlight, replay and lesson summary
+- **Spotlight** (Insert, In class): darkens the board except for one lit area. Write inside it as usual, drag in the dark to move it. Round or wide, bigger or smaller, Esc turns it off. A tap in the dark never opens a cover.
+- **Replay this page** (Insert, In class): the page is drawn again in the order things were added, handwriting stroke by stroke. Pause, slider, 1× to 8×. Works on boards made before this version. Things that were rubbed out are not shown.
+- **Lesson summary** (Insert, or the Board menu): what we covered, key points, formulas, homework and next time, collected from the board's own text. Handwritten pages go in as pictures. Tick what you want, then put it on the board, save a PDF or copy it as text. Made on the device, without AI.
+- "Fit to screen" leaves a little more room under the colour bar; messages show above the bars.
+
 ### Added: CBSE Physics question banks
 - `docs/question-banks/`: 112 multiple-choice questions and 84 numerical problems for Class 11 and 12, to open from the Question bank, and an index of where NCERT exercises start.
 
