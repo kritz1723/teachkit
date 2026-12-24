@@ -162,7 +162,7 @@ class HomeView {
 
   readyLessons(cls) {
     const list = this.app.visibleTemplates.filter((t) => t.ready);
-    return list.length ? `<section class="ready"><h2>Ready-made lessons</h2><p class="tip">Whole lessons with simulations and questions. Each opens as a new board${cls ? ` in ${esc(cls)}` : ''}, yours to change.</p><div class="grid small">${list.map((t) => `<div class="card board-card"><button class="card-main" data-home="plan" data-id="${esc(t.id)}"><span class="card-title">${esc(t.title)}</span><span class="card-sub">${esc(t.about)}</span></button></div>`).join('')}</div></section>` : '';
+    return list.length ? `<section class="ready"><h2>Ready-made lessons</h2><p class="tip">Whole lessons with simulations and questions. Each opens as a new board${cls ? ` in ${esc(cls)}` : ''}, yours to change. Add your own chapter or worksheet with the book button.</p><div class="grid small">${list.map((t) => `<div class="card board-card"><button class="card-main" data-home="plan" data-id="${esc(t.id)}"><span class="card-title">${esc(t.title)}</span><span class="card-sub">${esc(t.about)}</span></button></div>`).join('')}</div></section>` : '';
   }
 
   // Every tool the board offers, one subject at a time. Ready-drawn parts have no hint: a short list under the rest.

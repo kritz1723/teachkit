@@ -464,6 +464,11 @@ output { color: var(--muted); }
 .bk-item em { color: var(--muted); font-style: normal; font-size: 12px; flex: none; }
 .bk-item.d1 { padding-left: 24px; } .bk-item.d2 { padding-left: 38px; } .bk-item.d3 { padding-left: 52px; }
 .bk-group { padding: 8px 10px 4px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: var(--paper); }
+.bk-link { cursor: default; flex-wrap: wrap; } .bk-link:hover { background: none; }
+.bk-link > span { flex: 1 1 200px; white-space: normal; } .bk-link small { display: block; color: var(--muted); font-size: 12px; }
+.bk-seg button { flex: 1 1 auto; white-space: nowrap; padding: 0 8px; }
+@media (max-width: 520px) { .bk-link > span { flex-basis: 100%; } .bk-link .act { height: 36px; } }
+.bk-seg button:disabled { opacity: .4; cursor: default; } .bk [hidden] { display: none !important; }
 .bk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .bk-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 

@@ -2,11 +2,11 @@
 // folder on the PC (read in place, Chrome/Edge). Covers and page counts are made in the background.
 import { icons } from '../../core/icons.js';
 import { books, folders, folderSupported, canRead, bookFile } from './store.js';
+import { addFiles, titleOf, ACCEPT } from './add.js';
 import { openPdf, renderPage, closePdf } from './pdf.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const isPdf = (name) => /\.pdf$/i.test(name);
-const titleOf = (name) => name.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ').trim() || 'Untitled book';
 const mb = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(0.1, n / 1e6).toFixed(1) + ' MB');
 const ago = (t) => {
   if (!t) return 'not opened yet';
@@ -17,7 +17,7 @@ const ago = (t) => {
 export class Library {
   constructor(el, mat) {
     this.el = el; this.mat = mat; this.app = mat.app; this.urls = []; this.query = '';
-    this.fileEl = Object.assign(document.createElement('input'), { type: 'file', accept: 'application/pdf,.pdf', multiple: true, hidden: true });
+    this.fileEl = Object.assign(document.createElement('input'), { type: 'file', accept: ACCEPT, multiple: true, hidden: true });
     this.fileEl.addEventListener('change', () => { const fs = [...this.fileEl.files]; this.fileEl.value = ''; this.importFiles(fs); });
     el.addEventListener('click', (e) => this.click(e));
     el.addEventListener('input', (e) => { if (e.target.id === 'lib-search') { this.query = e.target.value; this.filter(); } });
@@ -56,7 +56,7 @@ export class Library {
         <header class="lib-head">
           <div><h1>Material</h1><p>Your books and worksheets. They stay on this device and are never uploaded.</p></div>
           <div class="lib-actions">
-            <button class="act primary" data-lib="import">${icons.plus}<span>Add PDF books</span></button>
+            <button class="act primary" data-lib="import">${icons.plus}<span>Add PDFs or photos</span></button>
             <button class="act" data-lib="prep" title="Make a lesson board from marks you saved in your books">${icons.board}<span>Lesson from marks</span></button>
             ${folderSupported() ? `<button class="act" data-lib="folder" title="Use a folder of PDFs on this PC without copying them">${icons.folder}<span>Link a PC folder</span></button>` : ''}
           </div>
@@ -68,12 +68,12 @@ export class Library {
             <span class="lib-count"></span>
           </div>
           <div class="grid books">${cards.join('')}</div>
-          <p class="tip">${list.length} book${list.length > 1 ? 's' : ''}${imported ? ` · ${mb(imported)} stored in this browser` : ''}${est?.quota ? ` · ${mb(Math.max(0, est.quota - est.usage))} free` : ''}. Drop PDF files here to add them.</p>`
+          <p class="tip">${list.length} book${list.length > 1 ? 's' : ''}${imported ? ` · ${mb(imported)} stored in this browser` : ''}${est?.quota ? ` · ${mb(Math.max(0, est.quota - est.usage))} free` : ''}. Drop PDFs or pictures here to add them.</p>`
         : `<div class="empty">
             <div class="empty-icon">${icons.book}</div>
             <h2>Add your first book</h2>
-            <p>Add PDF books${folderSupported() ? ', or link a folder of PDFs on this PC (read in place, nothing copied)' : ''}. Read and search them here; soon you will mark a diagram or problem and drop it onto the board.</p>
-            <p class="tip">You can also drop PDF files here. Books stay on this device.</p>
+            <p>Add PDFs, or photos of notes and worksheets${folderSupported() ? ', or link a folder of PDFs on this PC (read in place, nothing copied)' : ''}. Read and search them here, and put a page, a section or one problem on the board.</p>
+            <p class="tip">You can also drop files here. For Word or PowerPoint, save as PDF first. Books stay on this device.</p>
           </div>`}
       </div>`;
     this.el.appendChild(this.fileEl);
@@ -116,19 +116,9 @@ export class Library {
   }
 
   async importFiles(files) {
-    const pdfs = files.filter((f) => isPdf(f.name) || f.type === 'application/pdf');
-    if (!pdfs.length) { if (files.length) this.app.toast('Only PDF files can be added for now.'); return; }
-    const have = new Set((this.list || []).map((b) => b.name + ':' + b.size));
-    let added = 0;
-    for (const f of pdfs) {
-      if (have.has(f.name + ':' + f.size)) continue;
-      const book = { id: crypto.randomUUID(), title: titleOf(f.name), name: f.name, size: f.size, pages: 0, added: Date.now(), opened: 0, lastPage: 1, source: 'import' };
-      try { await books.addImported(book, f); added++; }
-      catch (err) { this.app.toast(`Could not add "${f.name}": ${err.name === 'QuotaExceededError' ? 'this device is out of space for books.' : err.message}`, 8000); break; }
-    }
-    const skipped = pdfs.length - added;
-    this.app.toast(added ? `Added ${added} book${added > 1 ? 's' : ''}.${skipped ? ` ${skipped} already in the library.` : ''}` : 'Already in the library.');
-    navigator.storage?.persist?.().catch(() => {});
+    if (!files.length) return;
+    this.app.toast('Adding…');
+    this.app.toast((await addFiles(files)).message, 6000);
     this.render();
   }
 

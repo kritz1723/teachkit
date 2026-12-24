@@ -40,6 +40,7 @@ function normalise(n, from, typeHooks) {
     }),
   };
   if (!out.pages.length) out.pages.push(newPage());
+  if (Array.isArray(n.material) && n.material.length) out.material = n.material.filter((m) => m && m.id && m.book); // books and pages kept with the lesson; optional
   if (n.driveFileId) { out.driveFileId = n.driveFileId; out.driveModified = n.driveModified; }
   return out;
 }
