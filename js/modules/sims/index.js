@@ -27,7 +27,7 @@ export class Sims {
   }
   rt(o) { let r = this.state.get(o.id); if (!r) this.state.set(o.id, r = { t: 0, on: false }); return r; }
   local(o, pt) { const k = W / o.w; return [(pt.x - o.x) * k, (pt.y - o.y) * k, k]; }
-  at(pt) { return [...this.app.page.objects].reverse().find((o) => o.type === 'sim' && SIMS[o.kind] && inBox(o, pt.x, pt.y, 0) && !this.app.hidden.has(o.id)); }
+  at(pt) { return [...this.app.page.objects].reverse().find((o) => o.type === 'sim' && SIMS[o.kind] && inBox(o, pt.x, pt.y, 0) && !this.app.hidden.has(o.id) && !this.app.partly.has(o.id)); }
   busy() { return ['eraser', 'cover'].includes(this.app.toolId); }
 
   play(o, on) {
@@ -35,6 +35,7 @@ export class Sims {
     if (on && s.end && r.t >= s.end(paramsOf(o)) - 1e-6) r.t = 0; // finished: from the start again
     r.on = on; this.wake(); this.app.invalidate('objects'); this.app.bus.emit('ui');
   }
+  start(o) { const s = SIMS[o.kind]; if (s && !s.still && !this.rt(o).on) this.play(o, true); }
   reset(o) { this.state.set(o.id, { t: 0, on: false }); this.app.invalidate('objects'); this.app.bus.emit('ui'); }
   tap(pt) {
     const o = !this.busy() && this.at(pt), s = o && SIMS[o.kind];
@@ -113,7 +114,7 @@ export const simType = {
     const s = SIMS[o.kind], p = paramsOf(o);
     if (!s) return { title: 'Simulation', rows: [] };
     const rows = (s.controls ? s.controls(p, app.sims.rt(o)) : s.rows).map((r) => (r.k in p && r.value === undefined ? { ...r, value: p[r.k] } : r));
-    return { title: s.label, rows: [...(s.still ? [] : [{ type: 'acts', k: 'run', list: [['play', app.sims.rt(o).on ? 'Pause' : 'Play'], ['reset', 'Reset']] }]), ...rows] };
+    return { title: s.label, rows: [...(app.replay ? [{ type: 'acts', k: 'draw', list: [['draw', 'Draw it step by step']] }] : []), ...(s.still ? [] : [{ type: 'acts', k: 'run', list: [['play', app.sims.rt(o).on ? 'Pause' : 'Play'], ['reset', 'Reset']] }]), ...rows] };
   },
   control(o, k, v) {
     const s = SIMS[o.kind], p = paramsOf(o), r = (s.controls ? s.controls(p, {}) : s.rows).find((q) => q.k === k);
@@ -124,6 +125,7 @@ export const simType = {
   action(o, act, app) {
     if (act === 'play') app.sims.play(o, !app.sims.rt(o).on);
     if (act === 'reset') app.sims.reset(o);
+    if (act === 'draw') app.replay.draw([o.id]);
     if (act.startsWith('do:')) { const more = SIMS[o.kind].act(app.sims.rt(o), paramsOf(o), act.slice(3)); if (more && typeof more === 'object') app.updateObjects([{ id: o.id, patch: { params: { ...paramsOf(o), ...more } } }]); app.invalidate('objects'); app.sims.wake(); app.bus.emit('ui'); }
     if (act.startsWith('set:')) { // "set:g=9.8" or "set:A2=A" (another control's value)
       const p = paramsOf(o), n = { ...p };

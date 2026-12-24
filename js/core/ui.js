@@ -221,6 +221,7 @@ export class UI {
       if (c) this.toast(`This board is a lesson in ${c}. Home lists it under that class.`, 3500);
     });
     this.fileEl = this.menu.querySelector('#board-file');
+    this.ins.addEventListener('change', (e) => { const k = e.target.dataset?.set; if (k) this.app.settings.set(k, e.target.checked); });
     this.fileEl.addEventListener('change', () => {
       const f = this.fileEl.files[0];
       if (f) this.app.importFile(f).then(() => this.showMenu(false));
@@ -251,6 +252,7 @@ export class UI {
       this.insSubject = '';
       this.ins.innerHTML = `<h2>Insert</h2><div class="ins-top"><input type="search" class="find" id="ins-find" placeholder="Search: map, timer, waves…" aria-label="Search the tools" autocomplete="off">
         <div class="ins-jump">${[{ id: '', label: 'All' }, ...list].map((s) => `<button data-act="inssub" data-arg="${esc(s.id)}">${esc(s.label)}</button>`).join('')}</div></div>
+        ${this.app.insertToggles.map((t) => `<label class="ins-tick"><input type="checkbox" data-set="${esc(t.key)}"${this.app.settings.get()[t.key] ? ' checked' : ''}><span>${esc(t.label)}</span></label>`).join('')}
         ${list.map((s) => [...new Set(s.items.map((x) => x.group))].map((g) => `<section data-sub="${esc(s.id)}"><h3>${esc(g === 'Add' ? 'Write' : g)}</h3><div class="ins-grid">${s.items.filter((x) => x.group === g).map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.hint ? `${x.label}: ${x.hint}` : x.label)}">${x.icon}<span>${esc(x.label)}</span></button>`).join('')}</div></section>`).join('')).join('')}
         <p class="tip" id="ins-none" hidden>Nothing found. Try another word, or check that the subject is on in Settings.</p>`;
       this.insFilter();
@@ -317,7 +319,14 @@ export class UI {
       case 'pdf': this.showMenu(false); openPdfDialog(a); break;
       case 'insert': this.showInsert(this.ins.hidden); break;
       case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject = arg; this.insFilter(); break;
-      case 'ins': this.showInsert(false); a.inserts.find((x) => x.id === arg)?.run(a); break;
+      case 'ins': {
+        this.showInsert(false);
+        const page = a.page, had = new Set(page.objects.map((o) => o.id));
+        a.inserts.find((x) => x.id === arg)?.run(a);
+        const added = a.page === page ? page.objects.filter((o) => !had.has(o.id)).map((o) => o.id) : [];
+        if (added.length) a.bus.emit('inserted', added);
+        break;
+      }
       case 'undo': a.undo(); break;
       case 'redo': a.redo(); break;
       case 'clear': a.clearPage(); break;

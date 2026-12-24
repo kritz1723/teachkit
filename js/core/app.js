@@ -39,6 +39,7 @@ export class App {
     this.tools = new Map();
     this.toolOrder = [];
     this.style = {};
+    this.insertToggles = []; // { key, label }: settings shown as ticks in the Insert panel
     this.selectionActions = []; // { act, label, icon, when(objs), run(objs, app) }
     this.keys = new Map();      // plain key -> handler(e) registered by modules
     this.templates = [];        // { id, title, hint?, tool?, build() -> objects } ready-made boards, from modules
@@ -61,6 +62,7 @@ export class App {
     this.view = new Viewport(this);
     this.cache = new Map();
     this.hidden = new Set();
+    this.partly = new Map(); // id -> draw(ctx): things being drawn step by step
     this.selection = new Set();
     this.dirty = new Set();
     this.hover = null; this.live = null; this.activeTool = null; this.lastInput = null;
@@ -367,7 +369,7 @@ export class App {
     this.pruneAssets(note);
     this.note = note; this._thumbDirty = true;
     this.history = new History(note, { onChange: (c, how) => this.changed(c, how) });
-    this.pageIndex = 0; this.cache.clear(); this.hidden.clear(); this.selection.clear(); this.live = null; this._index = null;
+    this.pageIndex = 0; this.cache.clear(); this.hidden.clear(); this.partly.clear(); this.selection.clear(); this.live = null; this._index = null;
     this.invalidate('bg', 'objects', 'live', 'overlay');
     this.bus.emit('note'); this.bus.emit('ui'); this.bus.emit('view');
   }
@@ -531,10 +533,10 @@ export class App {
   }
   // Fit the page's content on screen, clear of the toolbars.
   fitToContent() { this.fitTo(this.contentBounds()); }
-  fitTo(b, { pad = 30, max = 1.5 } = {}) {
+  fitTo(b, { pad = 30, max = 1.5, below = 0 } = {}) {
     if (!b) return;
     const { w, h } = this.layers, phone = w <= 900;
-    const left = 70, right = 20, top = phone ? 90 : 96, bottom = phone ? 190 : 90;
+    const left = 70, right = 20, top = phone ? 90 : 96, bottom = (phone ? 190 : 90) + below;
     const aw = Math.max(100, w - left - right), ah = Math.max(100, h - top - bottom);
     const bw = b.x1 - b.x0 + 2 * pad, bh = b.y1 - b.y0 + 2 * pad;
     const zoom = Math.max(0.3, Math.min(max, aw / bw, ah / bh)), v = this.page.view;
@@ -692,7 +694,8 @@ export class App {
         if (!c || !intersects(c.bounds, vis)) continue;
         const dark = ctx.dark;
         if (dark && t.ownPaper) ctx.dark = false; // pictures, notes and simulations bring their own background
-        t.render(ctx, o, c, this);
+        const part = skipHidden && this.partly.get(o.id);
+        if (part) part(ctx); else t.render(ctx, o, c, this);
         if (dark) ctx.dark = true;
       }
     }
