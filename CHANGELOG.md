@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: Class 11 Physics, chapters 5 to 10
+- Ready-made lessons for **Work, Energy and Power; System of Particles and Rotational Motion; Gravitation; Mechanical Properties of Solids; Mechanical Properties of Fluids; Thermal Properties of Matter**.
+- 16 new simulations. Energy, rotation and gravity: energy on a track, vertical circle, rolling race, balance a beam, spinning with arms in and out, orbits, g above and below the ground. Solids, fluids and heat: stretch a wire, pressure in a liquid, hydraulic lift, flow in a pipe, falling in thick oil, capillary rise, ice to steam, cooling, light from a hot body.
+
 ### Added: CBSE Physics lessons, chapter by chapter
 - Ready-made Class 11 lessons on Home for **Units and Measurements, Motion in a Straight Line, Motion in a Plane, and Laws of Motion**: goals, simulations, a worked example, questions with covered answers and a summary.
 - New simulations under Insert > Measuring, motion and forces: **vernier callipers and screw gauge, motion graphs, vectors, friction on a slope, car on a bend**.
