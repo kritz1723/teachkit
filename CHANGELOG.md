@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: derivations and numericals that change
+- 42 derivations for Class 11 and 12 Physics. Each has a diagram and shows one line at a time with its reason. Hide any line with the eye beside it, or turn on "Ask the class before each step".
+- 32 numericals. New numbers gives the same problem with other values, with the full working one step at a time.
+- Both are in Insert, and in the lesson of their chapter. The full stop key shows the next step.
+
 ### Added: handwriting to neat text
 - Select your writing (or a photo of it) and turn it into typed text and proper equations. You check and correct each line first; one undo brings the writing back. Uses your own Claude key, with the same monthly limit as Read drawing; most readings cost a cent or a few.
 

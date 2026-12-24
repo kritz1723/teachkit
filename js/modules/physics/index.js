@@ -15,6 +15,11 @@ import { LESSONS_11C } from './lessons11c.js';
 import { LESSONS_12A } from './lessons12a.js';
 import { LESSONS_12B } from './lessons12b.js';
 import { LESSONS_12C } from './lessons12c.js';
+import { DERIVE11 } from './derive11.js';
+import { DERIVE12 } from './derive12.js';
+import { NUMBERS11, NUMBERS12 } from './numbers.js';
+import { useApp } from './steps.js';
+import { boards } from './lessonkit.js';
 import { CHAPTERS, fileOf, wholeOf } from './chapters.js';
 const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, all = (list, icon) => Object.fromEntries(Object.keys(list).map((k) => [k, icon]));
 const GROUPS = [
@@ -27,11 +32,22 @@ const GROUPS = [
   ['Light and electromagnetic waves', { ...LIGHT12, ...WAVEOPT12 }, i('<path d="M12 4 3 19h18zM1 10l7 2M16 12l7-3M16.500 13.500 23 15"/>')],
   ['Atoms, nuclei and semiconductors', { ...MODERN12, ...SEMI12 }, i('<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>')],
 ];
-export const LESSONS = [...LESSONS_11A, ...LESSONS_11B, ...LESSONS_11C, ...LESSONS_12A, ...LESSONS_12B, ...LESSONS_12C];
+const STEPS = i('<path d="M4 5h9M4 10h13M4 15h7"/><path d="m14 18 2.500 2.500L21 15"/>'), DICE = i('<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.500" cy="8.500" r="1"/><circle cx="15.500" cy="8.500" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8.500" cy="15.500" r="1"/><circle cx="15.500" cy="15.500" r="1"/>');
+GROUPS.push(['Derivations, Class 11', DERIVE11, STEPS], ['Derivations, Class 12', DERIVE12, STEPS], ['Numericals that change, Class 11', NUMBERS11, DICE], ['Numericals that change, Class 12', NUMBERS12, DICE]);
+export const STEPPED = { ...DERIVE11, ...DERIVE12, ...NUMBERS11, ...NUMBERS12 };
+// every lesson also gets its chapter's derivations and numericals, just before its last page
+export function withSteps(l) {
+  const mine = Object.entries(STEPPED).filter(([, s]) => s.cls === l.cls && s.ch === l.ch), of = (r) => mine.filter(([, s]) => s.role === r);
+  const add = () => [...of('derive').map(([k, s]) => boards('Step by step', 'Press Next step. Ask what comes next, then show it', k, s)), ...of('numerical').map(([k, s]) => boards('New numbers each time', 'Press New numbers for another one', k, s))];
+  return { ...l, about: l.about.replace(/\d+ pages/, (t) => `${parseInt(t) + mine.length} pages`), build: () => { const p = l.build(); return [...p.slice(0, -1), ...add(), ...p.slice(-1)]; } };
+}
+export const LESSONS = [...LESSONS_11A, ...LESSONS_11B, ...LESSONS_11C, ...LESSONS_12A, ...LESSONS_12B, ...LESSONS_12C].map(withSteps);
 export default {
   id: 'physics',
   install(app) {
+    useApp(app);
     for (const [group, list, icon] of GROUPS) { for (const k in list) if (SIMS[k]) throw new Error('two simulations named ' + k); addSims(list); insertSims(app, group, list, all(list, icon)); }
+    const th = app.templates.findIndex((t) => t.id === 'lesson-thermo'); if (th >= 0) app.templates[th] = withSteps(app.templates[th]);
     app.templates.push(...LESSONS);
     app.bookLinks.push({ kit: 'physics', title: 'NCERT Physics', short: 'NCERT', items: CHAPTERS, fileOf, wholeOf });
   },
