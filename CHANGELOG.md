@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: all of Class 12 Physics
+- Ready-made lessons for the other eleven Class 12 chapters: Moving Charges and Magnetism, Magnetism and Matter, Electromagnetic Induction, Alternating Current, Electromagnetic Waves, Ray Optics, Wave Optics, Dual Nature, Atoms, Nuclei and Semiconductor Electronics. All 28 chapters of Class 11 and 12 now have a lesson.
+- 24 new simulations. Magnets, induction and AC: field of a loop, parallel wires, motor, galvanometer to meter, magnetic materials, magnet and coil, rod on rails, AC generator, LCR and resonance, transformer. Light: electromagnetic wave, spectrum, refraction and optical fibre, prism, microscope and telescope, Huygens wavefronts, slits and fringes. Atoms and solids: photoelectric effect, alpha scattering, Bohr atom and spectrum, binding energy with fission and fusion, energy bands and doping, p-n junction, rectifier.
+
 ### Added: rest of Class 11 Physics, and Class 12 chapters 1 to 3
 - Ready-made lessons for **Kinetic Theory, Oscillations and Waves** (all 14 Class 11 chapters are now there), and for Class 12 **Electric Charges and Fields, Electrostatic Potential and Capacitance, Current Electricity**.
 - 14 new simulations. Gases, oscillations and waves: gas in a box, reference circle, standing waves, beats (with sound), pulses on a rope. Charge and current: Coulomb's law, dipole in a field, Gauss's law, potential map, capacitor, drift of electrons, V–I curves, cell and internal resistance, Wheatstone bridge.
