@@ -1,0 +1,55 @@
+# Builds the Windows installer (installer/), tries it on a real Windows machine, and on main puts the
+# file on the Releases page. Runs only when the installer changes: the app itself updates from the website.
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+    paths: ['installer/**', '.github/workflows/installer.yml']
+  pull_request:
+    paths: ['installer/**', '.github/workflows/installer.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq nsis
+      - run: cd installer && makensis -V2 -WX -DVERSION="$(cat VERSION)" chalklab.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChalkLab-Setup
+          path: installer/ChalkLab-Setup.exe
+
+  try:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ChalkLab-Setup
+      - shell: pwsh
+        run: ./installer/try.ps1 ./ChalkLab-Setup.exe
+
+  release:
+    if: github.event_name == 'push'
+    needs: try
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ChalkLab-Setup
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="windows-v$(cat installer/VERSION)"
+          if gh release view "$tag" >/dev/null 2>&1; then gh release upload "$tag" ChalkLab-Setup.exe --clobber
+          else gh release create "$tag" ChalkLab-Setup.exe --target "$GITHUB_SHA" --title "ChalkLab for Windows $(cat installer/VERSION)" --notes-file installer/NOTES.md; fi
