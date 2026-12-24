@@ -5,6 +5,8 @@
 //   { op:'addPage',    pageObj, index }
 //   { op:'removePage', pageObj, index }
 //   { op:'pageProps',  page, before, after }
+//   { op:'movePage',   page, from, to }
+//   { op:'reorder',    page, before:[ids], after:[ids] }   which object lies on top
 //   { op:'batch',      cmds:[...] }
 import { findPage } from './scene.js';
 
@@ -33,6 +35,12 @@ export function applyCmd(note, c) {
       break;
     }
     case 'pageProps': Object.assign(findPage(note, c.page), c.after); break;
+    case 'movePage': { const [p] = note.pages.splice(c.from, 1); if (p) note.pages.splice(c.to, 0, p); break; }
+    case 'reorder': {
+      const pg = findPage(note, c.page), at = new Map(c.after.map((id, i) => [id, i]));
+      pg.objects.sort((a, b) => (at.get(a.id) ?? 1e9) - (at.get(b.id) ?? 1e9));
+      break;
+    }
     case 'batch': c.cmds.forEach((x) => applyCmd(note, x)); break;
     default: throw new Error('Unknown command ' + c.op);
   }
@@ -46,6 +54,8 @@ export function invert(c) {
     case 'addPage': return { op: 'removePage', pageObj: c.pageObj, index: c.index };
     case 'removePage': return { op: 'addPage', pageObj: c.pageObj, index: c.index };
     case 'pageProps': return { op: 'pageProps', page: c.page, before: c.after, after: c.before };
+    case 'movePage': return { op: 'movePage', page: c.page, from: c.to, to: c.from };
+    case 'reorder': return { op: 'reorder', page: c.page, before: c.after, after: c.before };
     case 'batch': return { op: 'batch', cmds: c.cmds.map(invert).reverse() };
     default: throw new Error('Unknown command ' + c.op);
   }

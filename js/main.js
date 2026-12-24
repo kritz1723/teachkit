@@ -7,6 +7,7 @@ import { Installer } from './shell/install.js';
 import { Feedback } from './shell/feedback.js';
 import { Updater } from './shell/update.js';
 import whiteboard from './modules/whiteboard/index.js';
+import boardtools from './modules/board/index.js';
 import graphs from './modules/graphs/index.js';
 import sims from './modules/sims/index.js';
 import physics from './modules/physics/index.js';
@@ -30,6 +31,7 @@ app.updater = new Updater(app);     // Update button when a newer build is live;
 const shell = new Shell(app.root, app)
   .use(home)         // Home tab: continue, recent boards, samples, modules (opens first)
   .use(whiteboard)   // board tools: pen, shapes, text, notes, connectors, laser
+  .use(boardtools)   // copy and paste, lock, group, arrange, board colour, page overview
   .use(diagrams)     // physics and maths diagram parts (Insert panel)
   .use(graphs)       // graphs of equations, with sliders
   .use(sims)         // simulations: projectile, rays, pendulum, spring, waves

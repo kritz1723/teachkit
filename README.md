@@ -117,13 +117,18 @@ Google renames these pages now and then; the steps stay the same.
 | Open a sample circuit | Board menu > Sample circuits, or add `?sample=bulb` (or `battery`, `series`, `parallel`) to the address | |
 | Simulate a circuit (tap a switch to flip it; arrow button: current or electron flow) | Simulate in the circuit tools | Esc stops |
 | Laser pointer | move | K |
+| Copy, cut, paste, duplicate (also to another page or board) | Select tool, then the buttons | Ctrl+C, X, V, D |
+| Lock in place / unlock | Select tool, padlock | Ctrl+L |
+| Group / ungroup | Select tool, Group | Ctrl+G / Ctrl+Shift+G |
+| Pick by drawing a loop | Select tool, loop button | |
+| All pages: reorder, duplicate, delete | tap the page number | |
 | Delete selection | | Delete |
 | Select all | | Ctrl+A |
 | Pan | two fingers, hold Space and drag, middle mouse, or scroll wheel | Space |
 | Zoom | pinch, or Ctrl + scroll | Ctrl +/- , 0 to reset |
 | Undo / redo | | Ctrl+Z / Ctrl+Y |
 | Next / previous page (next on the last page adds one) | | PageDown / PageUp |
-| Change background | grid button | |
+| Board colour (white, green, black) and lines | grid button | |
 | Save now (also saves automatically) | | Ctrl+S |
 | Hide toolbar | | H |
 

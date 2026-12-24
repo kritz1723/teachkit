@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: everyday board handling
+- **Copy, cut, paste, duplicate** anything on the board, also to another page or another board. Words copied from elsewhere paste as text.
+- **Pages at a glance**: tap the page number. Drag to reorder; duplicate, delete, add.
+- **Lock** a diagram or book page in place and write over it; **group** things so they move as one.
+- **Pick with a loop**: draw round some handwriting to pick it up.
+- **Arrange**: to the front or back, line up, equal gaps.
+- **Green board and blackboard**, for a page, the whole board, or every new board. Inks change so they stay readable; PDFs still print on white.
+
 ### Added: Google sign-in is on
 - Home now offers **Sign in with Google**. A signed-in teacher's boards are saved to a "Whiteboards" folder in their own Google Drive and open on their other devices. ChalkLab sees only files it made. Signing in is optional.
 

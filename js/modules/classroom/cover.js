@@ -70,6 +70,7 @@ export class Covers {
 }
 
 export const coverType = {
+  ownPaper: true,
   zIndex: () => 2,
   prepare: (o) => ({ bounds: { x0: o.x - 1, y0: o.y - 1, x1: o.x + o.w + 1, y1: o.y + o.h + 1 } }),
   render(ctx, o, c, app) {

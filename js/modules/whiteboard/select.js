@@ -2,17 +2,25 @@
 // double tap to edit, Delete to remove, colour swatch to recolour.
 import { icons } from '../../core/icons.js';
 import { dragScale } from '../../core/xform.js';
+import { inLoop } from '../../core/clip.js';
 import { isLine, midOf, bendThrough } from './shapes.js';
+
+const PICKS = [
+  { id: 'box', label: 'Pick with a box', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" stroke-dasharray="3.500 2.500"/></svg>' },
+  { id: 'loop', label: 'Pick with a loop: draw round it', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c5 0 9 2.500 9 6s-4 6-9 6-9-2.500-9-6 4-6 9-6z" stroke-dasharray="3.500 2.500"/><path d="M8 16c-1.500 1.500-1.500 3.500.500 4.500"/></svg>' },
+];
 
 export class SelectTool {
   constructor(app, def) { Object.assign(this, def); this.app = app; this.mode = null; this.cursor = 'default'; }
 
   options() {
     const a = this.app, objs = a.selectedObjects();
-    if (!objs.length) return { hint: 'Tap something to select it, or drag a box round several things.' };
+    const own = a.selectActions?.(objs) || [];
+    if (!objs.length) return { kinds: PICKS, kind: this.loop ? 'loop' : 'box', actions: own, hint: this.loop ? 'Draw a loop round what you want.' : 'Tap something, or drag a box round several things.' };
+    if (objs.some((o) => o.locked)) return { actions: own, hint: 'Locked in place.' };
     const actions = a.selectionActions.filter((x) => !x.when || x.when(objs))
       .map((x) => ({ act: x.act, label: x.label, icon: x.icon }));
-    actions.push({ act: 'delete', label: 'Delete (Del)', icon: icons.trash });
+    actions.push(...own, { act: 'delete', label: 'Delete (Del)', icon: icons.trash });
     const colored = objs.filter((o) => 'color' in o);
     const pal = this.palette(colored);
     return {
@@ -21,6 +29,9 @@ export class SelectTool {
       actions,
     };
   }
+
+  get loop() { return this.app.settings.get().pick === 'loop'; }
+  onKind(k) { this.app.settings.set('pick', k); }
 
   // Types may bring their own palette (e.g. sticky notes); mixed selections use the pen colours.
   paletteOf(o) { return this.app.types.get(o.type)?.colors || this.colors; }
@@ -34,15 +45,16 @@ export class SelectTool {
 
   onAction(act) {
     const a = this.app;
-    if (act === 'delete') { a.deleteObjects(a.selection); return; }
-    a.selectionActions.find((x) => x.act === act)?.run(a.selectedObjects(), a);
+    if (act === 'delete') { a.deleteSelection(); return; }
+    const x = a.selectionActions.find((x) => x.act === act);
+    if (x) x.run(a.selectedObjects(), a); else a.selectAct?.(act);
   }
 
   // One line or arrow selected: handles on its ends (drag to move an end) and in the middle
   // (drag to bend it; drag back onto the straight line to straighten it).
   handles() {
     const objs = this.app.selectedObjects();
-    if (objs.length !== 1 || !isLine(objs[0])) return null;
+    if (objs.length !== 1 || objs[0].locked || !isLine(objs[0])) return null;
     const o = objs[0], m = midOf(o);
     return { o, list: [{ k: 'p1', x: o.x1, y: o.y1 }, { k: 'p2', x: o.x2, y: o.y2 }, { k: 'bend', x: m[0], y: m[1] }] };
   }
@@ -68,7 +80,7 @@ export class SelectTool {
     const a = this.app;
     if (this.handles()) return null;
     const objs = a.selectedObjects().filter((o) => o.type !== 'connector');
-    if (!objs.length) return null;
+    if (!objs.length || objs.some((o) => o.locked)) return null;
     const types = objs.map((o) => a.types.get(o.type));
     if (!types.every((t) => t?.scale)) return null;
     const bs = objs.map((o) => a.prep(o).bounds);
@@ -110,6 +122,10 @@ export class SelectTool {
     const h = !info.shift && this.handleAt(pt);
     if (h) { this.mode = 'handle'; this.handle = h; a.beginEdit(h.o.id, ['x1', 'y1', 'x2', 'y2', 'cx', 'cy']); return; }
     const hit = a.objectAt(pt.x, pt.y, 8 / a.view.v.zoom, 'select');
+    // locked things are picked by a tap; a drag that starts on one draws a box or a loop as on an empty board.
+    // With the loop, so does a drag that starts on something not yet picked.
+    if (hit && (hit.locked || (this.loop && !a.selection.has(hit.id)))) { this.tapped = hit; this.base = new Set(info.shift ? a.selection : []); this.mode = 'marquee'; this.path = [[pt.x, pt.y]]; return; }
+    this.tapped = null;
     if (hit) {
       const now = performance.now();
       if (this.lastTap?.id === hit.id && now - this.lastTap.t < 450) {
@@ -121,7 +137,8 @@ export class SelectTool {
       this.lastTap = { id: hit.id, t: now };
       if (info.shift) {
         const s = new Set(a.selection);
-        s.has(hit.id) ? s.delete(hit.id) : s.add(hit.id);
+        const all = a.withGroups([hit.id]), had = s.has(hit.id);
+        for (const id of all) had ? s.delete(id) : s.add(id);
         a.select(s);
         return;
       }
@@ -134,7 +151,7 @@ export class SelectTool {
     } else {
       if (!info.shift) a.select([]);
       this.base = new Set(a.selection);
-      this.mode = 'marquee';
+      this.mode = 'marquee'; this.path = [[pt.x, pt.y]];
     }
   }
 
@@ -153,13 +170,20 @@ export class SelectTool {
       a.moveBy(dx, dy);
     } else if (this.mode === 'marquee') {
       const s = this.start;
+      if (this.tapped && Math.hypot(dx, dy) * a.view.v.zoom < 6) return; // still a tap
+      if (this.tapped) { this.tapped = null; a.selection = new Set(this.base); }
+      if (this.loop) {
+        for (const p of list) this.path.push([p.x, p.y]);
+        a.selection = a.withGroups([...this.base, ...a.page.objects.filter((o) => { const b = !o.locked && !a.hidden.has(o.id) && a.prep(o)?.bounds; return b && inLoop(this.path, o, b); }).map((o) => o.id)]);
+        a.invalidate('overlay'); return;
+      }
       this.rect = { x0: Math.min(s.x, q.x), y0: Math.min(s.y, q.y), x1: Math.max(s.x, q.x), y1: Math.max(s.y, q.y) };
       const ids = new Set(this.base);
       for (const o of a.page.objects) {
-        const b = a.prep(o)?.bounds;
+        const b = !o.locked && a.prep(o)?.bounds;
         if (b && b.x0 >= this.rect.x0 && b.x1 <= this.rect.x1 && b.y0 >= this.rect.y0 && b.y1 <= this.rect.y1) ids.add(o.id);
       }
-      a.selection = ids;
+      a.selection = a.withGroups(ids);
       a.invalidate('overlay');
     }
   }
@@ -168,8 +192,10 @@ export class SelectTool {
     if (this.mode === 'handle') this.app.endEdit();
     if (this.mode === 'frame') this.app.endTransform();
     if (this.mode === 'move') this.app.endMove();
+    if (this.mode === 'marquee' && this.tapped) this.app.select(this.tapped.locked ? [this.tapped.id] : [...this.base, this.tapped.id]);
     if (this.mode === 'marquee') this.app.bus.emit('ui');
-    this.mode = null; this.rect = null;
+    if (this.mode === 'marquee' && this.tapped && !this.tapped.locked) { const now = performance.now(), t = this.lastTap; if (t?.id === this.tapped.id && now - t.t < 450) this.app.types.get(this.tapped.type).edit?.(this.tapped, this.app); this.lastTap = { id: this.tapped.id, t: now }; }
+    this.mode = null; this.rect = null; this.path = null; this.tapped = null;
     this.app.invalidate('overlay');
   }
 
@@ -208,6 +234,11 @@ export class SelectTool {
         ctx.fill(); ctx.stroke();
       }
       ctx.restore();
+    }
+    if (this.path?.length > 2 && this.loop) {
+      const v = this.app.view;
+      ctx.save(); ctx.beginPath(); this.path.forEach(([x, y], i) => { const q = v.toScreen(x, y); i ? ctx.lineTo(q.sx, q.sy) : ctx.moveTo(q.sx, q.sy); });
+      ctx.fillStyle = 'rgba(31,91,216,.07)'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke(); ctx.lineWidth = 1.8; ctx.strokeStyle = '#1f5bd8'; ctx.stroke(); ctx.restore();
     }
     if (!this.rect) return;
     const v = this.app.view, a = v.toScreen(this.rect.x0, this.rect.y0), b = v.toScreen(this.rect.x1, this.rect.y1);

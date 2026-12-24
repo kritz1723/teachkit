@@ -352,8 +352,8 @@ export default {
     app.registerTool(new WireTool(app, { kit: 'circuits', id: 'wire', label: 'Wire (drag between part ends)', key: 'w', icon: icons.wire }));
 
     const syms = (objs) => objs.filter((o) => o.type === 'symbol');
-    const rotate = (objs) => app.updateObjects(syms(objs).map((o) => ({ id: o.id, patch: { rot: ((o.rot || 0) + 90) % 360 } })));
-    const flip = (objs) => app.updateObjects(syms(objs).map((o) => ({ id: o.id, patch: { flip: !o.flip } })));
+    const rotate = (objs) => app.updateObjects(syms(objs).filter((o) => !o.locked).map((o) => ({ id: o.id, patch: { rot: ((o.rot || 0) + 90) % 360 } })));
+    const flip = (objs) => app.updateObjects(syms(objs).filter((o) => !o.locked).map((o) => ({ id: o.id, patch: { flip: !o.flip } })));
     app.selectionActions.push(
       { act: 'rotate', label: 'Rotate (R)', icon: icons.rotate, when: (o) => syms(o).length > 0, run: rotate },
       { act: 'flip', label: 'Flip (F)', icon: icons.flip, when: (o) => syms(o).length > 0, run: flip },
