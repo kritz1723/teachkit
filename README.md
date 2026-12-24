@@ -122,6 +122,11 @@ Google renames these pages now and then; the steps stay the same.
 | Group / ungroup | Select tool, Group | Ctrl+G / Ctrl+Shift+G |
 | Pick by drawing a loop | Select tool, loop button | |
 | All pages: reorder, duplicate, delete | tap the page number | |
+| Favourite pens (the star keeps the pen you hold) | first dots in the pen's options | 1 to 4 |
+| Tool wheel | right mouse button, or the pen's side button if chosen in Settings | Q |
+| Magic ink (fades by itself) | laser tool, second button | |
+| Zoom to an area, and back | magnifier next to the zoom | Z, Esc |
+| Student view, teacher notes, copy for students | Insert, In class | |
 | Delete selection | | Delete |
 | Select all | | Ctrl+A |
 | Pan | two fingers, hold Space and drag, middle mouse, or scroll wheel | Space |

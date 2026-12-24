@@ -13,12 +13,12 @@ export const ICONS = {
 const CROSS = s('<path d="M6 6l12 12M18 6L6 18"/>');
 
 // a movable window; where it was put is remembered until the page reloads
-class Float {
-  constructor(app, id, title) {
+export class Float {
+  constructor(app, id, title, icon = ICONS[id]) {
     this.app = app;
     const el = this.el = document.createElement('section');
     el.className = 'float'; el.id = 'float-' + id; el.hidden = true; el.setAttribute('aria-label', title);
-    el.innerHTML = `<header>${ICONS[id]}<h2>${title}</h2><button class="btn" data-x title="Close" aria-label="Close ${title}">${CROSS}</button></header><div class="float-b"></div>`;
+    el.innerHTML = `<header>${icon}<h2>${title}</h2><button class="btn" data-x title="Close" aria-label="Close ${title}">${CROSS}</button></header><div class="float-b"></div>`;
     app.root.appendChild(el);
     this.body = el.querySelector('.float-b');
     const h = el.querySelector('header');

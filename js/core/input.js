@@ -53,6 +53,8 @@ export class Input {
       if (this.active?.type === 'touch') { this.active.tool.cancel(); this.active = null; }
     }
     if (this.active || this.pan) return;
+    // the right button brings up the tool wheel; so does the pen's side button, if chosen in Settings
+    if (app.openWheel && (e.pointerType === 'mouse' ? e.button === 2 : app.settings.get().barrel === 'wheel' && (e.button === 2 || e.buttons & 2))) { app.openWheel(e.clientX, e.clientY, true); return; }
     if (e.button === 1 || (this.space && e.button === 0)) {
       e.preventDefault();
       this.pan = { id: e.pointerId, ...this.pos(e) };

@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: pens and tools for live classes
+- **Favourite pens**: up to four, one tap or keys 1 to 4. The star keeps the pen you are using.
+- **Tool wheel** at the pointer: right mouse button, Q, or the pen's side button (Settings).
+- **Magic ink**: writing that fades a few seconds after you stop. Never saved.
+- **Zoom to an area**: drag a box, press again to go back.
+- **Student view**: a second window with only the board, to share in a call. Teachers see through covers, students do not.
+- **Teacher notes** for each page; never in the student view, PDFs or student copies.
+- **Copy for students**: one file with every page that opens on any phone or computer.
+
 ### Added: everyday board handling
 - **Copy, cut, paste, duplicate** anything on the board, also to another page or another board. Words copied from elsewhere paste as text.
 - **Pages at a glance**: tap the page number. Drag to reorder; duplicate, delete, add.

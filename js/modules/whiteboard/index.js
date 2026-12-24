@@ -49,6 +49,7 @@ export default {
       sticky: { color: STICKY_COLORS[0] },
       connector: { color: '#1d1d1f' },
       fill: { color: FILL_COLORS[0] },
+      laser: { kind: 'dot', color: '#d62828' },
       stamp: { color: PEN_COLORS[3], w: 40, kind: 'tick' },
     });
     app.registerTool(new SelectTool(app, { id: 'select', label: 'Select and move', key: 'v', icon: icons.select, colors: PEN_COLORS }));
@@ -63,7 +64,7 @@ export default {
     app.registerTool(new FillTool(app, { id: 'fill', label: 'Paint fill (tap inside a closed area)', key: 'b', icon: icons.fill, colors: FILL_COLORS }));
     app.registerTool(new StickyTool(app, { id: 'sticky', label: 'Sticky note', key: 'n', icon: icons.sticky, colors: STICKY_COLORS }));
     app.registerTool(new ConnectorTool(app, { id: 'connector', label: 'Connector (drag between notes or boxes)', key: 'c', icon: icons.connector, colors: PEN_COLORS }));
-    app.registerTool(new LaserTool(app, { id: 'laser', label: 'Laser pointer', key: 'k', icon: icons.laser }));
+    app.registerTool(new LaserTool(app, { id: 'laser', label: 'Laser pointer and magic ink', key: 'k', icon: icons.laser, colors: ['#d62828', '#1f5bd8', '#2a9d3a', '#f08c00'] }));
     app.registerTool(new StampTool(app, { id: 'stamp', label: 'Stamps', icon: STAMP_ICON, colors: PEN_COLORS, widths: [26, 40, 70] }));
     app.setTool('pen');
   },

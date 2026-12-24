@@ -71,6 +71,7 @@ export class UI {
     const a = this.app, t = a.tool, st = a.style[a.toolId] || {};
     const o = t.options ? t.options() : { kinds: t.kinds, colors: t.colors, widths: t.widths };
     const parts = [];
+    if (a.pens?.now) parts.push(a.pens.html());
     if (o.kinds) parts.push(o.kinds.map((k) => this.btn('kind', k.icon, k.label, { on: (o.kind ?? st.kind) === k.id, arg: k.id })).join(''));
     if (o.colors) parts.push(o.colors.map((c) =>
       `<button class="sw${(o.color ?? st.color) === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${a.toolId === 'sticky' || a.toolId === 'cover' ? c : a.ink(c)}" title="Colour" aria-label="Colour ${c}"></button>`).join(''));
@@ -95,9 +96,10 @@ export class UI {
       <span class="sep"></span>
       <span class="zm">${this.btn('zoomout', icons.minus, 'Zoom out', { key: 'Ctrl+-' })}</span>
       <button class="zv" data-act="zoomreset" title="Reset zoom (Ctrl+0)"></button>
-      <span class="zm">${this.btn('zoomin', icons.plus, 'Zoom in', { key: 'Ctrl++' })}</span>`;
+      <span class="zm">${this.btn('zoomin', icons.plus, 'Zoom in', { key: 'Ctrl++' })}</span>
+      <span class="zm">${this.btn('zoomarea', icons.zoomarea, 'Zoom to an area', { key: 'Z' })}</span>`;
     const q = (s) => this.pager.querySelector(s);
-    this.pgEl = q('.pg'); this.saveEl = q('.save'); this.zvEl = q('.zv');
+    this.pgEl = q('.pg'); this.saveEl = q('.save'); this.zvEl = q('.zv'); this.zaEl = q('[data-act=zoomarea]');
     this.prevEl = q('[data-act=prev]'); this.nextEl = q('[data-act=next]');
     this.undoEl = q('[data-act=undo]'); this.redoEl = q('[data-act=redo]');
   }
@@ -106,6 +108,10 @@ export class UI {
     const a = this.app, n = a.note.pages.length, i = a.pageIndex, last = i === n - 1;
     this.pgEl.textContent = `${i + 1} / ${n}`; this.pgEl.setAttribute('aria-label', `Page ${i + 1} of ${n}. Show all pages`);
     this.zvEl.textContent = Math.round(a.view.v.zoom * 100) + '%';
+    if (a.zoomArea) {
+      const back = !!a.zoomArea.back, t = back ? 'Back to the whole view' : 'Zoom to an area';
+      this.zaEl.innerHTML = back ? icons.zoomback : icons.zoomarea; this.zaEl.title = t + (back ? ' (Esc)' : ' (Z)'); this.zaEl.setAttribute('aria-label', t); this.zaEl.classList.toggle('on', back || a.toolId === 'zoomarea');
+    }
     this.prevEl.disabled = i === 0;
     this.nextEl.innerHTML = last ? icons.plus : icons.next;
     this.nextEl.title = last ? 'New page (PageDown)' : 'Next page (PageDown)';
@@ -128,7 +134,7 @@ export class UI {
       <label class="row col"><span>Smoothing <output id="s-smooth-v"></output></span>
         <input type="range" id="s-smoothing" min="0" max="1" step="0.05" value="${s.smoothing}"></label>
       <label class="row"><span>Pen side button</span><select id="s-barrel">
-        <option value="erase">Erases while held</option><option value="none">Does nothing</option></select></label>
+        <option value="erase">Erases while held</option><option value="wheel">Opens the tool wheel</option><option value="none">Does nothing</option></select></label>
       <label class="row"><span>Finger draws</span><select id="s-touch">
         <option value="auto">Until a pen is used</option><option value="always">Always</option><option value="never">Never</option></select></label>
       <label class="row"><span>Low-latency ink<small>Experimental. Turn off if the board goes black.</small></span><input type="checkbox" id="s-lowlat"${s.lowLatency ? ' checked' : ''}></label>
@@ -187,6 +193,7 @@ export class UI {
         <button class="act" data-act="export">Save to file</button>
         <button class="act" data-act="import">Open file…</button>
         <button class="act" data-act="pdf">Save as PDF or handout…</button>
+        ${this.app.studentCopy ? '<button class="act" data-act="studentcopy">Copy for students…</button>' : ''}
         <button class="act" data-act="png">Save page as image (PNG)</button>
         <button class="act" data-act="new">New board</button>
         ${this.app.lessonPlans ? '<button class="act" data-act="plan">Save as a lesson plan…</button>' : ''}
@@ -302,10 +309,14 @@ export class UI {
       case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; this.refresh(); break;
       case 'color': if (t.onColor) t.onColor(arg); else a.style[a.toolId].color = arg; this.refresh(); break;
       case 'width': if (t.onWidth) t.onWidth(+arg); else a.style[a.toolId].w = +arg; this.refresh(); break;
+      case 'fav': a.pens.use(+arg); break;
+      case 'star': a.pens.star(); break;
+      case 'zoomarea': a.zoomArea.press(); break;
+      case 'studentcopy': this.showMenu(false); a.studentCopy(); break;
       case 'action': t.onAction?.(arg); this.refresh(); break;
       case 'pdf': this.showMenu(false); openPdfDialog(a); break;
       case 'insert': this.showInsert(this.ins.hidden); break;
-case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject = arg; this.insFilter(); break;
+      case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject = arg; this.insFilter(); break;
       case 'ins': this.showInsert(false); a.inserts.find((x) => x.id === arg)?.run(a); break;
       case 'undo': a.undo(); break;
       case 'redo': a.redo(); break;

@@ -83,6 +83,7 @@ export const coverType = {
         ctx.beginPath(); ctx.moveTo(t.x + t.w * 0.3, t.y + t.w * 0.6); ctx.lineTo(t.x + t.w * 0.5, t.y + t.w * 0.38); ctx.lineTo(t.x + t.w * 0.7, t.y + t.w * 0.6); ctx.stroke();
       }
     } else {
+      if (app.studentView?.on && !app.forStudents && !app.printing) ctx.globalAlpha = 0.4; // the teacher sees through while students have their own view
       ctx.fillStyle = o.color; ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.roundRect(o.x, o.y, o.w, o.h, Math.min(8, o.w / 4, o.h / 4)); ctx.fill(); ctx.stroke();
       const f = Math.min(30, o.h * 0.6, o.w * 0.6);
