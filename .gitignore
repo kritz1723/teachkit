@@ -9,3 +9,4 @@ node_modules/
 *.pdf
 *.epub
 books/
+installer/*.exe
