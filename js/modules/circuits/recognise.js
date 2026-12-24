@@ -4,7 +4,8 @@
 import { DEFS, symbolPorts } from './symbols.js';
 import { KINDS, G, build, compareCircuits } from './graph.js';
 import { extractNetlist } from './netlist.js';
-import { MODELS, modelOf, fitSize, estimate, money, readCircuit, loadLedger, saveLedger, charge, judge, spent, monthOf } from './reader.js';
+import { snapshot, moneyForm } from '../../core/claude.js';
+import { MODELS, modelOf, estimate, money, readCircuit, loadLedger, saveLedger, charge, judge, spent } from './reader.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const CIRCUIT = new Set(['symbol', 'wire', 'junction']);
@@ -16,18 +17,9 @@ function drawing(app) {
   const sel = app.selectedObjects().filter((o) => !CIRCUIT.has(o.type));
   return sel.length ? sel : app.page.objects.filter((o) => !CIRCUIT.has(o.type) && o.type !== 'sticky');
 }
-async function snapshot(app, objs) {
-  await Promise.all(objs.map((o) => app.types.get(o.type)?.ready?.(o, app)));
-  const bs = objs.map((o) => app.prep(o)?.bounds).filter(Boolean);
-  if (!bs.length) return null;
-  const x0 = Math.min(...bs.map((b) => b.x0)) - 16, y0 = Math.min(...bs.map((b) => b.y0)) - 16, bw = Math.max(...bs.map((b) => b.x1)) + 16 - x0, bh = Math.max(...bs.map((b) => b.y1)) + 16 - y0;
-  const s = fitSize(bw, bh), cv = document.createElement('canvas');
-  cv.width = Math.max(1, Math.floor(bw * s)); cv.height = Math.max(1, Math.floor(bh * s));
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
-  for (const o of objs) { const c = app.prep(o); if (c) { ctx.save(); app.types.get(o.type).render(ctx, o, c, app); ctx.restore(); } }
-  return { ids: objs.map((o) => o.id), w: cv.width, h: cv.height, url: cv.toDataURL('image/png'), box: { x0, y0, x1: x0 + bw, y1: y0 + bh }, toBoard: (g) => ({ ...g, parts: g.parts.map((p) => ({ ...p, ax: x0 + p.ax / s, ay: y0 + p.ay / s, bx: x0 + p.bx / s, by: y0 + p.by / s })) }) };
+async function shoot(app, objs) {
+  const s = await snapshot(app, objs), p = (x, y, k) => { const [a, b] = s.at(x, y); return { [k + 'x']: a, [k + 'y']: b }; };
+  return s && { ...s, toBoard: (g) => ({ ...g, parts: g.parts.map((q) => ({ ...q, ...p(q.ax, q.ay, 'a'), ...p(q.bx, q.by, 'b') })) }) };
 }
 
 // ---------- the list the teacher edits: one row a part, a letter for each joined point ----------
@@ -87,7 +79,7 @@ function preview(cv, app, objects, rows) {
 
 export async function openReader(app) {
   document.querySelector('.cr-back')?.remove();
-  const L = loadLedger(), snap = await snapshot(app, drawing(app)), el = document.createElement('div'), page = app.page.id;
+  const L = loadLedger(), snap = await shoot(app, drawing(app)), el = document.createElement('div'), page = app.page.id;
   let view = 'ask', rows = [], readings = [], at = -1, busy = null, keyForm = !L.key, built = null, dropDrawing = !!snap && !snap.ids.some((id) => app.byId(id)?.asset), msg = '';
   el.className = 'fb-back cr-back';
   document.body.appendChild(el);
@@ -99,13 +91,10 @@ export async function openReader(app) {
     if (!snap) return `<h2 id="cr-h">Read a drawn circuit</h2>
       <p class="fb-sub">There is no drawing on this page yet. Draw a circuit with the pen, or put a photo of one on the board (Insert, Picture), then come back. You can also list the parts yourself.</p>
       <div class="fb-row"><button class="act" data-do="close">Cancel</button><button class="act primary" data-do="list">List the parts</button></div>`;
-    const m = modelOf(L.model), reads = L.months[monthOf()]?.n || 0, all = MODELS.reduce((t, x) => t + est(x.id), 0);
+    const all = MODELS.reduce((t, x) => t + est(x.id), 0);
     return `<h2 id="cr-h">Read a drawn circuit</h2>
       <div class="cr-shot"><img src="${snap.url}" alt="The drawing that will be read"></div>
-      ${keyForm ? `<label class="row col"><span>Claude API key <small>From console.anthropic.com. It is kept in this browser only and sent only to Claude.</small></span><input type="password" id="cr-key" autocomplete="off" spellcheck="false" placeholder="${L.key ? 'Paste a new key' : 'sk-ant-…'}"></label>${L.key ? '<button class="link" data-do="forget">Remove the key from this browser</button>' : ''}` : ''}
-      <div class="cr-models" role="radiogroup" aria-label="Model">${MODELS.map((x) => { const s = L.models[x.id]; return `<label class="cr-model${x.id === m.id ? ' on' : ''}"><input type="radio" name="cr-m" value="${x.id}"${x.id === m.id ? ' checked' : ''}><b>${x.name}</b><span>about ${money(est(x.id))}</span><small>${s?.judged ? `${s.right} of ${s.judged} right first time` : x.about}</small></label>`; }).join('')}</div>
-      <label class="row"><span>Monthly limit <small>${reads ? `${money(spent(L))} spent this month on ${reads} reading${reads === 1 ? '' : 's'}` : 'Nothing spent this month'}</small></span><span class="cr-budget">$<input type="number" id="cr-budget" min="0" step="0.5" value="${L.budget}" inputmode="decimal"></span></label>
-      <p class="fb-sub">Only this picture is sent to Claude. Costs are worked out from Claude's prices and charged to your own account.${keyForm ? '' : ' <button class="link" data-do="key">Change or remove the key</button>'}</p>
+      ${moneyForm(L, { keyForm, est, about: (x) => { const q = L.models[x.id]; return q?.judged ? `${q.right} of ${q.judged} right first time` : ''; } })}
       <p class="fb-status${msg ? ' bad' : ''}" role="status">${busy ? 'Reading the drawing. This can take up to a minute.' : esc(msg)}</p>
       <div class="fb-row wrap"><button class="act" data-do="${busy ? 'stop' : 'close'}">${busy ? 'Stop' : 'Cancel'}</button><button class="act" data-do="list"${busy ? ' disabled' : ''}>List the parts myself</button><button class="act" data-do="all"${busy ? ' disabled' : ''} title="Read it with every model and compare">Compare all, ${money(all)}</button><button class="act primary" data-do="read"${busy ? ' disabled' : ''}>Read</button></div>`;
   }
