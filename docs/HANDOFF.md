@@ -72,5 +72,10 @@ All ten steps and R1–R3 are built (2026-12-23). What is left:
 - **Google Drive**: on since 2026-12-24 (client ID in `js/modules/drive/config.js`). Google accepts it from the live site; saving has only run against a stand-in, so the owner still has to try it with a real account. `localhost` is not on the owner's list of origins.
 - **Circuit reading**: try real drawings with the owner's Claude key and use the in-app comparison to choose the default model (now Opus). So far it has only run against a stand-in.
 - **Feedback without a GitHub account**: the owner puts the relay script online (`tools/feedback-relay/README.md`) and its URL goes into `RELAY` in `js/shell/feedback.js`.
+- **ChalkLab login (backlog since 2026-12-26; ask the owner before starting)**: the owner wants boards on any device, and the login need not be Google. Google sign-in failed for them (403, app still in Testing) and may still be fixed with Publish app. Plan discussed, not approved to create:
+  - Supabase email and password, in a project of its own (free plan; ask which organisation, never touch other projects). Board files in its file storage, not in the database; every table and file limited to its owner by row-level security; a space limit per teacher.
+  - Keep the storage calls behind one small file so files can move to Cloudflare R2 (10 GB free) later. `js/modules/drive/sync.js` takes `drive` and `local` as arguments, so its rules can be used again.
+  - Boards, bundles, question bank and lesson plans follow the teacher. Books, student names and API keys stay on the device. The app still works without an account. Hide the Google button once this is live.
+  - Also needed: privacy page, "Delete my account", and a sending email account (SMTP), because Supabase's own mail only reaches the organisation's members. Free projects pause after about a week of little use.
 - **Windows installer (M5)** is done: ARCHITECTURE, "M5".
 - **Known limits**: PDF sheets are pictures, so their text cannot be selected; circuit symbols do not resize; Simulate needs the Circuits kit on.
