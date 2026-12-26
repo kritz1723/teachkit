@@ -169,7 +169,7 @@ class HomeView {
 
   // Every tool the board offers, one subject at a time. Ready-drawn parts have no hint: a short list under the rest.
   tools() {
-    const list = subjects(this.app), cur = list.find((s) => s.id === this.subject) || list[0];
+    const list = subjects(this.app).filter((s) => s.id !== 'bundles'), cur = list.find((s) => s.id === this.subject) || list[0];
     const chips = `<div class="cls-chips" role="tablist" aria-label="Subject">${list.map((s) => `<button class="cls-chip${s === cur ? ' on' : ''}" role="tab" aria-selected="${s === cur}" data-home="subject" data-id="${esc(s.id)}">${esc(s.label)} <small>${s.items.length}</small></button>`).join('')}</div>`;
     const card = (x, about) => `<button class="tool-card" data-home="tool" data-id="${esc(x.id)}">${x.icon}<span><b>${esc(x.label)}</b><small>${esc(about)}</small></span></button>`;
     if (cur.parts) { // by chapter: the one chosen, or all of them folded up
@@ -190,7 +190,7 @@ class HomeView {
     const list = q ? findBoards(all, q) : cls ? lessonsOf(all, cls) : all.filter((n) => n.id !== cur.id);
     const max = this.showAll || (cls && !q) ? list.length : 24, shown = list.slice(0, max);
     if (!shown.length) return `<p class="tip">${q ? `No board matches "${esc(q)}".` : cls ? `No lessons in ${esc(cls)} yet. Press New lesson, or make one from your book marks.` : 'No other boards yet.'}</p>`;
-    const moveOpts = (sel) => `<option value="">No class</option>${this.names.map((c) => `<option value="${esc(c)}"${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="\u0000new">New class…</option>`;
+    const moveOpts = (sel) => `<option value="">No class</option>${this.names.map((c) => `<option value="${esc(c)}"${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="\u0001new">New class…</option>`;
     const cards = await Promise.all(shown.map(async (n, i) => `
       <div class="card board-card">
         <button class="card-main" data-home="open" data-id="${esc(n.id)}" title="Open ${esc(n.title || 'Untitled board')}">
@@ -222,7 +222,7 @@ class HomeView {
   async move(id, value, sel) {
     const app = this.app;
     let cls = value;
-    if (value === '\u0000new') { cls = askNewClass(app); if (!cls) { this.sig = null; this.refresh(); return; } }
+    if (value === '\u0001new') { cls = askNewClass(app); if (!cls) { this.sig = null; this.refresh(); return; } }
     await app.patchBoard(id, { class: cls });
     app.toast(cls ? `Moved to ${cls}.` : 'Moved out of its class.');
   }
@@ -244,7 +244,7 @@ class HomeView {
       case 'tab': this.shell.show(id); break;
       case 'tools': this.el.querySelector('.tools').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break;
       case 'subject': this.subject = id; this.el.querySelector('#home-tools').innerHTML = this.tools(); break;
-      case 'tool': this.shell.show('board'); app.inserts.find((x) => x.id === id)?.run(app); break;
+      case 'tool': this.shell.show('board'); app.useInsert(id); break;
       case 'install': app.installer?.install(); break;
       case 'fb': app.feedback?.open(id); break;
       case 'update': e.preventDefault(); app.updater?.run(); break;

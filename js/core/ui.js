@@ -216,7 +216,7 @@ export class UI {
     this.classEl = this.menu.querySelector('#board-class');
     this.classEl.addEventListener('change', () => {
       let c = this.classEl.value;
-      if (c === '\u0000new') c = askNewClass(this.app);
+      if (c === '\u0001new') c = askNewClass(this.app);
       this.app.setBoardClass(c); this.refreshClass();
       if (c) this.toast(`This board is a lesson in ${c}. Home lists it under that class.`, 3500);
     });
@@ -291,7 +291,7 @@ export class UI {
     const all = await this.app.storage.listNotes(), cur = this.app.note.class || '', names = classes.list(all);
     this.menu.querySelector('#board-subjects').innerHTML = [...new Set(all.map((n) => n.subject).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join('');
     if (cur && !names.includes(cur)) names.push(cur);
-    this.classEl.innerHTML = `<option value="">No class</option>${names.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}<option value="\u0000new">New class…</option>`;
+    this.classEl.innerHTML = `<option value="">No class</option>${names.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}<option value="\u0001new">New class…</option>`;
     this.classEl.value = cur;
   }
 
@@ -329,11 +329,7 @@ export class UI {
       case 'insert': this.showInsert(this.ins.hidden); break;
       case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject = arg; this.insFilter(); break;
       case 'ins': {
-        this.showInsert(false);
-        const page = a.page, had = new Set(page.objects.map((o) => o.id));
-        a.inserts.find((x) => x.id === arg)?.run(a);
-        const added = a.page === page ? page.objects.filter((o) => !had.has(o.id)).map((o) => o.id) : [];
-        if (added.length) a.bus.emit('inserted', added);
+        this.showInsert(false); a.useInsert(arg);
         break;
       }
       case 'undo': a.undo(); break;

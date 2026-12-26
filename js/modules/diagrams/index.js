@@ -169,7 +169,8 @@ export default {
       app.inserts.push({
         id: 'part:' + kind, group: groups[d.kit], kit: d.kit, label: d.label,
         get icon() { return pic ||= thumb(kind); },
-        run: () => app.place({ type: 'part', kind, x: 0, y: 0, w: d.size[0], h: d.size[1], color: d.color || '#1d1d1f', lw: 2.5, ...(d.text ? { label: d.text } : {}), ...(d.params ? { params: { ...d.params } } : {}) }),
+        run() { app.place(this.make()); },
+        make: () => ({ type: 'part', kind, x: 0, y: 0, w: d.size[0], h: d.size[1], color: d.color || '#1d1d1f', lw: 2.5, ...(d.text ? { label: d.text } : {}), ...(d.params ? { params: { ...d.params } } : {}) }),
       });
     }
   },
