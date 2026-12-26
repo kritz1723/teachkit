@@ -17,3 +17,43 @@ export function fileOf(name) {
 }
 export const WHOLE = { 11: ['keph1dd', 'keph2dd'], 12: ['leph1dd', 'leph2dd'] }; // the whole textbook, as NCERT's two zip files
 export const wholeOf = (cls) => WHOLE[cls].map((z, i) => [`Part ${i + 1} (zip)`, `${T}${z}.zip`]);
+
+// ---- which tools belong to which chapter (Insert, Home and bundles list Physics this way) ----
+export const PARTS_OF = CHAPTERS.map((c) => ({ id: `${c.cls}-${c.ch}`, group: `Class ${c.cls}`, label: `${c.ch}. ${c.title}` }));
+const TOOLS = {
+  '11-1': 'sim:gauge',
+  '11-2': 'sim:motion1d',
+  '11-3': 'sim:projectile sim:circle sim:vectors',
+  '11-4': 'sim:collision sim:circle sim:friction sim:road part:force part:block part:incline part:pulley part:ground',
+  '11-5': 'sim:spring sim:collision sim:etrack sim:vcircle part:spring',
+  '11-6': 'sim:rolling sim:balance sim:spin',
+  '11-7': 'sim:orbit sim:gdepth',
+  '11-8': 'sim:stretch',
+  '11-9': 'sim:pdepth sim:lift sim:bernoulli sim:terminal sim:capillary',
+  '11-10': 'sim:heating sim:cooling sim:blackbody',
+  '11-11': 'sim:uenergy sim:pvwork sim:isoadia sim:carnot',
+  '11-12': 'sim:gasbox',
+  '11-13': 'sim:pendulum sim:spring sim:refcircle part:pendulum part:spring',
+  '11-14': 'sim:waves sim:standing sim:beats sim:pulse',
+  '12-1': 'sim:efield sim:coulomb sim:dipole sim:gauss',
+  '12-2': 'sim:potential sim:capacitor',
+  '12-3': 'sim:drift sim:vicurve sim:cell sim:wheat',
+  '12-4': 'sim:bfield sim:bforce sim:loopfield sim:parwires sim:motor sim:galvo',
+  '12-5': 'sim:bfield sim:magmat',
+  '12-6': 'sim:induction sim:rails sim:generator',
+  '12-7': 'sim:generator sim:lcr sim:transformer',
+  '12-8': 'sim:emwave sim:spectrum',
+  '12-9': 'sim:optics sim:refraction sim:prism sim:scope part:convex part:concave part:mirror part:mirrorIn part:mirrorOut part:prism part:ray part:opaxis',
+  '12-10': 'sim:huygens sim:slits part:ray',
+  '12-11': 'sim:photoel',
+  '12-12': 'sim:alpha sim:bohr',
+  '12-13': 'sim:nuclei',
+  '12-14': 'sim:bands sim:pnjunction sim:rectifier',
+};
+const WHERE = {}; for (const [ch, l] of Object.entries(TOOLS)) for (const id of l.split(' ')) (WHERE[id] ||= []).push(ch);
+const ROLES = { lab: ['Practical', 2], derive: ['Derivation', 3], numerical: ['Numerical', 4] };
+// s: the simulation itself, when it is one; practicals, derivations and numericals say their own chapter
+export function placeIn(id, s) {
+  const [tag, order] = ROLES[s?.role] || (id.startsWith('part:') ? ['Drawing', 5] : ['Simulation', 1]);
+  return { parts: s?.ch ? [`${s.cls}-${s.ch}`] : WHERE[id] || [], tag, order };
+}

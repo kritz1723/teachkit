@@ -2,7 +2,7 @@
 //   left rail = tools; top centre = options for the active tool; top right = board actions;
 //   bottom right = save state, undo/redo, pages, zoom.
 // A tool can describe its options statically (colors, widths, kinds) or via options().
-import { subjects, matches } from './catalog.js';
+import { subjects, sections, partOptions, matches } from './catalog.js';
 import { icons } from './icons.js';
 import { PAPERS } from './ink.js';
 import { buildText } from '../build.js';
@@ -221,7 +221,7 @@ export class UI {
       if (c) this.toast(`This board is a lesson in ${c}. Home lists it under that class.`, 3500);
     });
     this.fileEl = this.menu.querySelector('#board-file');
-    this.ins.addEventListener('change', (e) => { const k = e.target.dataset?.set; if (k) this.app.settings.set(k, e.target.checked); });
+    this.ins.addEventListener('change', (e) => { const k = e.target.dataset?.set; if (k) this.app.settings.set(k, e.target.checked); if (e.target.id === 'ins-part') { this.app.settings.set('insPart', e.target.value); this.insFilter(); } });
     this.fileEl.addEventListener('change', () => {
       const f = this.fileEl.files[0];
       if (f) this.app.importFile(f).then(() => this.showMenu(false));
@@ -253,7 +253,12 @@ export class UI {
       this.ins.innerHTML = `<h2>Insert</h2><div class="ins-top"><input type="search" class="find" id="ins-find" placeholder="Search: map, timer, waves…" aria-label="Search the tools" autocomplete="off">
         <div class="ins-jump">${[{ id: '', label: 'All' }, ...list].map((s) => `<button data-act="inssub" data-arg="${esc(s.id)}">${esc(s.label)}</button>`).join('')}</div></div>
         ${this.app.insertToggles.map((t) => `<label class="ins-tick"><input type="checkbox" data-set="${esc(t.key)}"${this.app.settings.get()[t.key] ? ' checked' : ''}><span>${esc(t.label)}</span></label>`).join('')}
-        ${list.map((s) => [...new Set(s.items.map((x) => x.group))].map((g) => `<section data-sub="${esc(s.id)}"><h3>${esc(g === 'Add' ? 'Write' : g)}</h3><div class="ins-grid">${s.items.filter((x) => x.group === g).map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.hint ? `${x.label}: ${x.hint}` : x.label)}">${x.icon}<span>${esc(x.label)}</span></button>`).join('')}</div></section>`).join('')).join('')}
+        <label class="ins-part" hidden><span></span><select id="ins-part"></select></label>
+        ${list.map((s) => sections(s).map((g) => {
+          const grid = `<div class="ins-grid">${g.items.map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.hint ? `${x.label}: ${x.hint}` : x.label)}">${x.icon}<span>${esc(x.label)}</span>${s.parts && x.tag ? `<small>${esc(x.tag)}</small>` : ''}</button>`).join('')}</div>`;
+          return s.parts ? `<details data-sub="${esc(s.id)}" data-part="${esc(g.id)}"><summary><b>${esc(g.label)}</b><small>${esc([list.length > 1 ? s.label : '', g.group].filter(Boolean).join(', '))} · ${g.items.length}</small></summary>${grid}</details>`
+            : `<section data-sub="${esc(s.id)}"><h3>${esc(g.label === 'Add' ? 'Write' : g.label)}</h3>${grid}</section>`;
+        }).join('')).join('')}
         <p class="tip" id="ins-none" hidden>Nothing found. Try another word, or check that the subject is on in Settings.</p>`;
       this.insFilter();
     }
@@ -262,12 +267,16 @@ export class UI {
 
   // Show one subject, or what matches the search (which looks in every subject).
   insFilter() {
-    const q = this.ins.querySelector('#ins-find').value.trim(), names = new Map(subjects(this.app).map((s) => [s.id, s])), sub = q ? '' : this.insSubject;
+    const q = this.ins.querySelector('#ins-find').value.trim(), names = new Map(subjects(this.app).map((s) => [s.id, s])), sub = q ? '' : this.insSubject, by = names.get(sub), sel = this.ins.querySelector('#ins-part');
+    const part = by?.parts ? this.app.settings.get().insPart || '' : ''; // the chapter you are teaching stays chosen
+    sel.closest('label').hidden = !by?.parts;
+    if (by?.parts) { sel.previousElementSibling.textContent = by.partName; sel.innerHTML = `<option value="">All</option>${partOptions(sections(by), part, esc)}`; }
     let any = false;
     for (const sec of this.ins.querySelectorAll('[data-sub]')) {
       const s = names.get(sec.dataset.sub); let n = 0;
       for (const b of sec.querySelectorAll('.ins')) { const ok = (!sub || sub === s.id) && matches(s.items.find((x) => x.id === b.dataset.arg), s.label, q); b.hidden = !ok; if (ok) n++; }
-      sec.hidden = !n; any ||= n > 0;
+      sec.hidden = !n || (!!part && sec.dataset.part !== part); any ||= !sec.hidden;
+      if (sec.dataset.part) sec.open = !!q || !!part;
     }
     this.ins.querySelector('#ins-none').hidden = any;
     for (const b of this.ins.querySelectorAll('[data-act=inssub]')) { const on = b.dataset.arg === sub; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }

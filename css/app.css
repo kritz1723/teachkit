@@ -632,3 +632,9 @@ button.pg { border: 0; background: none; border-radius: 8px; height: 32px; curso
 #replaybar [data-rp=next] { display: none; } #replaybar.drawing [data-rp=next] { display: inline-flex; gap: 6px; white-space: nowrap; } #replaybar.drawing input { width: 130px; }
 @media (max-width: 900px) { #replaybar.drawing { flex-wrap: wrap; justify-content: center; top: auto; bottom: 112px; } #replaybar.drawing input { width: 90px; } }
 #replaybar .btn:disabled { opacity: .35; } #replaybar [data-speed] { min-width: 44px; text-align: center; }
+.ins-part, .tool-part { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 14px; } .ins-part[hidden] { display: none; }
+.ins-part select, .tool-part select { flex: 1; min-width: 0; height: 40px; font: inherit; font-size: 16px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; } .tool-part select { max-width: 420px; }
+#insert details { border-bottom: 1px solid var(--line); } #insert details[hidden] { display: none; }
+#insert summary, .tool-set summary { cursor: pointer; padding: 11px 2px; font-size: 14px; } #insert summary small, .tool-set summary small { color: var(--muted); margin-left: 8px; }
+.tool-set { border-bottom: 1px solid var(--line); } .tool-set .tool-grid { margin-bottom: 14px; }
+.ins small { color: var(--muted); font-size: 11px; }
