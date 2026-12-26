@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed: slower drawing
+- "Draw it step by step" starts at half speed, with 0.25× and 0.1× below that. Use − and + in the bar. It remembers the speed you choose.
+- Large drawings are no longer squeezed into half a minute.
+- "Replay this page" has 0.25× and 0.5× too.
+
 ### Added: draw it step by step
 - Any diagram, graph, circuit, picture or simulation can draw itself on the board line by line, with its labels, to show how it is made. A simulation starts running once it is drawn.
 - Select it and press "Draw it step by step", or tick "Draw it line by line as it goes on the board" in Insert. Insert, In class has the same for the whole page.
