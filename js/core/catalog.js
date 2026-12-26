@@ -2,9 +2,9 @@
 // Modules only fill app.inserts ({ id, group, label, hint?, icon, run, kit? }) and app.kits.
 // A kit with `parts` ([{ id, group, label }], for example chapters) is listed by those: its tools say
 // `parts: [ids]`, a `tag` (what sort of tool) and an `order` inside the part.
-const GROUPS = { Add: 'basics', Measure: 'basics', 'In class': 'class' };
+const GROUPS = { 'My bundles': 'bundles', Add: 'basics', Measure: 'basics', 'In class': 'class' };
 export function subjects(app) {
-  const all = [{ id: 'class', label: 'In class' }, ...app.kits.map((k) => ({ id: k.id, label: k.label, parts: k.parts, partName: k.partName })), { id: 'basics', label: 'Write and measure' }];
+  const all = [{ id: 'bundles', label: 'My bundles' }, { id: 'class', label: 'In class' }, ...app.kits.map((k) => ({ id: k.id, label: k.label, parts: k.parts, partName: k.partName })), { id: 'basics', label: 'Write and measure' }];
   const of = (x) => x.kit || GROUPS[x.group] || 'basics', items = [...app.visibleInserts].sort((a, b) => !a.hint - !b.hint); // explained tools first, then ready-drawn parts
   return all.map((s) => ({ ...s, items: items.filter((x) => of(x) === s.id) })).filter((s) => s.items.length);
 }

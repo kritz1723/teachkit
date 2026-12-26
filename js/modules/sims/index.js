@@ -138,6 +138,7 @@ export const simType = {
 export function insertSims(app, group, list, icons) {
   for (const [kind, s] of Object.entries(list)) app.inserts.push({
     id: 'sim:' + kind, group, kit: s.kit, label: s.label, hint: s.hint, icon: icons[kind],
+    make: () => ({ type: 'sim', kind, x: 0, y: 0, w: W, h: s.H, params: { ...s.params, ...s.fresh?.() } }),
     run: () => { const v = app.view.visible(), w = Math.round(Math.min(W, (v.x1 - v.x0) * 0.76)); app.place({ type: 'sim', kind, x: 0, y: 0, w, h: Math.round((w * s.H) / W), params: { ...s.params, ...s.fresh?.() } }); },
   });
 }

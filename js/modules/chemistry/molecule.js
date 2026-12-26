@@ -118,7 +118,7 @@ export function installMolecules(app, eraser) {
   for (const [id, [label, build]] of Object.entries(READY)) {
     let pic;
     const obj = () => ({ type: 'mol', x: 0, y: 0, s: 1, ...build(), look: 'letters', color: '#1d1d1f' });
-    app.inserts.push({ id: 'mol:' + id, group: 'Molecules', kit: 'chemistry', label, get icon() {
+    app.inserts.push({ id: 'mol:' + id, group: 'Molecules', kit: 'chemistry', label, make: obj, get icon() {
       if (pic) return pic;
       const o = obj(), b = molType.prepare(o).bounds, S = 2, cv = document.createElement('canvas'), k = Math.min(52 / (b.x1 - b.x0), 34 / (b.y1 - b.y0)); cv.width = 52 * S; cv.height = 34 * S;
       const c = cv.getContext('2d'); c.scale(S * k, S * k); c.translate((52 / k - b.x1 - b.x0) / 2, (34 / k - b.y1 - b.y0) / 2); drawMol(c, { ...o, look: 'balls' });

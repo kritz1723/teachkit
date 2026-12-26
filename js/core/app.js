@@ -108,6 +108,16 @@ export class App {
   get visibleInserts() { return this.inserts.filter((t) => this.kitOn(t.kit)); }
   get visibleTemplates() { return this.templates.filter((t) => this.kitOn(t.kit)); }
 
+  // Run one of the Insert tools. Says what it put on the page, if anything.
+  useInsert(id) {
+    const x = this.inserts.find((q) => q.id === id), page = this.page, had = new Set(page.objects.map((o) => o.id));
+    if (!x) return false;
+    x.run(this);
+    const added = this.page === page ? page.objects.filter((o) => !had.has(o.id)).map((o) => o.id) : [];
+    if (added.length) this.bus.emit('inserted', added);
+    return true;
+  }
+
   setTool(id) {
     if (!this.tools.has(id) || !this.kitOn(this.tools.get(id).kit)) return;
     if (id !== 'select' && this.selection.size) this.selection.clear();
@@ -509,12 +519,12 @@ export class App {
   // A ready-made board from a module (Board menu, or ?sample=<id> in the address).
   // A template's build() gives the objects of one page, or (plan: true) whole pages.
   async openTemplate(id, { cls = '', title } = {}) {
-    const t = this.templates.find((x) => x.id === id);
+    const t = typeof id === 'object' ? id : this.templates.find((x) => x.id === id);
     if (!t) { this.toast('No sample called "' + id + '".', 5000); return false; }
     await this.saveNow({ thumb: true });
     let note = newNote();
     note.title = title || t.title; note.class = cls;
-    if (t.plan) { note.pages = t.build().map((p) => ({ ...newPage(p.bg), objects: p.objects })); note.assets = structuredClone(t.assets || {}); if (t.v) note = migrate({ ...note, v: t.v }, this.types); } else note.pages[0].objects = t.build();
+    if (t.plan) { note.pages = t.build().map((p) => ({ ...newPage(p.bg), ...(p.grid ? { grid: p.grid } : {}), objects: p.objects, ...(p.notes ? { notes: p.notes } : {}) })); note.assets = structuredClone(t.assets || {}); if (t.v) note = migrate({ ...note, v: t.v }, this.types); } else note.pages[0].objects = t.build();
     this.usePaper(note); this.setNote(note);
     for (let i = note.pages.length - 1; i >= 0; i--) { this.goToPage(i); this.fitToContent(); }
     if (t.tool && this.tools.has?.(t.tool)) this.setTool(t.tool);

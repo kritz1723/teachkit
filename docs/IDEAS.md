@@ -57,6 +57,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Copy and paste, page overview, lock, group, loop select, front and back, line up, green and black boards | On the board; keys in the README |
 | Favourite pens, tool wheel, magic ink, zoom to an area | Pen options, right button or Q, laser tool, magnifier by the zoom |
 | Student view, teacher notes, copy for students | Insert, In class |
+| Bundles for a coming class; Physics by chapter | Home, and Insert, My bundles. Kept in this browser |
 | Draw it step by step | Select something, or tick it in Insert; whole page: Insert, In class |
 | Virtual practicals | Insert, Practicals; also in each chapter's lesson |
 | Step-by-step derivations | Insert, Derivations; also in each chapter's lesson |

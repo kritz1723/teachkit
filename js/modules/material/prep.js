@@ -20,7 +20,7 @@ export class PrepDialog {
       <h2 id="pr-h">Lesson from book marks</h2>
       <p class="fb-sub">Tick the problems and diagrams you saved as marks. ChalkLab makes a board with them, ready to teach.</p>
       <label class="row"><span>Name</span><input type="text" name="lname" maxlength="120" value="${esc(cls ? `Lesson ${n}` : 'New lesson')}"></label>
-      <label class="row"><span>Class</span><select name="cls"><option value="">No class</option>${names.map((c) => `<option value="${esc(c)}"${c === cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="\u0000new">New class…</option></select></label>
+      <label class="row"><span>Class</span><select name="cls"><option value="">No class</option>${names.map((c) => `<option value="${esc(c)}"${c === cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="\u0001new">New class…</option></select></label>
       ${byBook.length ? `<div class="bk-list">${byBook.map(({ b, ms }) => `<div class="bk-group">${esc(b.title || b.name)}</div>${ms.map((m) => `<label class="bk-item"><input type="checkbox" value="${esc(m.id)}"><span>${esc(m.title)}</span><em>p. ${m.page}</em></label>`).join('')}`).join('')}</div>
         <label class="bk-check"><input type="checkbox" name="one" checked> One per board page (untick to put them all on one page)</label>`
         : '<p class="fb-sub">No marks yet. In Material, open a book, press Clip, drag a box round a problem and choose Save mark. Then come back here.</p>'}
@@ -38,7 +38,7 @@ export class PrepDialog {
     });
     el.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.close(); });
     form.cls.addEventListener('change', () => {
-      if (form.cls.value !== '\u0000new') return;
+      if (form.cls.value !== '\u0001new') return;
       const c = askNewClass(app);
       if (c) form.cls.insertBefore(new Option(c, c), form.cls.lastElementChild);
       form.cls.value = c;
@@ -69,7 +69,7 @@ export class PrepDialog {
       }
     } catch (e) { st.textContent = e.message; this.busy = false; return; }
     clips.sort((a, b) => a.order - b.order);
-    const cls = form.cls.value === '\u0000new' ? '' : form.cls.value;
+    const cls = form.cls.value === '\u0001new' ? '' : form.cls.value;
     const note = lessonNote({ title: form.lname.value.trim() || 'New lesson', cls, clips, onePerPage: form.one.checked });
     this.busy = false; this.close();
     await this.app.openNewNote(note);

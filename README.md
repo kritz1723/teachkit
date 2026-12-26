@@ -21,6 +21,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 | Biology | Cells, heart, flower and plant with labels to hide and reveal; Punnett squares |
 | Chemistry | Periodic table, balancing equations, molar mass, drawing molecules |
 | Draw it step by step | Any diagram, graph, circuit or simulation draws itself line by line, with Next step; a simulation then starts |
+| Bundles | Pick tools, ready-made pages and your own pages for a coming class, with order, minutes and private notes; make the lesson board in one press |
 | Physics practicals | 10 CBSE experiments with readings, a table, a graph and the result with its error |
 | Physics derivations | 42 board-exam derivations, one line at a time beside a diagram, with the reason for each step |
 | Physics numericals | 32 problems with new numbers each time, and the full working |

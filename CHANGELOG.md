@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: bundles for a coming class
+- Home and Insert have My bundles: pick simulations, practicals, derivations, tools, ready-made lesson pages and pages of your own board, put them in order, and give each its minutes and a private note.
+- A bundle has a name, class and day. The next class comes first on Home.
+- "Make the lesson board" makes one page for each thing; notes and minutes go into Teacher notes. Two tools can share a page. Or keep the bundle beside your open board and press things as you teach.
+- Bundles stay in this browser.
+
+### Fixed
+- "New class…" in the class menus (Home, Board menu, Lesson from book marks) did not ask for a name and used a strange one. It asks now.
+
 ### Added: Physics tools by chapter
 - Insert and Home list Physics by chapter, Class 11 and 12: simulations, practicals, derivations, numericals and drawings together, each with a small label saying which it is.
 - Pick a chapter and it stays picked until you change it. Search still looks everywhere.
