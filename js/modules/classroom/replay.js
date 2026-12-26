@@ -5,7 +5,7 @@
 // are drawn line by line (sketch.js), one step at a time if wanted, and a simulation then starts.
 import { icons } from '../../core/icons.js';
 import { sketch } from './sketch.js';
-import { planOf, partOf, startedAt, speedFor, SPEEDS, mmss } from './replayplan.js';
+import { planOf, partOf, startedAt, speedFor, SPEEDS, DRAW_SPEEDS, mmss } from './replayplan.js';
 
 const s = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const REPLAY_ICON = s('<path d="M4 12a8 8 0 1 0 2.600-5.900"/><path d="M4 4v5h5M10.500 9l5 3-5 3z"/>');
@@ -20,7 +20,7 @@ export class Replay {
     b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Replay');
     b.innerHTML = `<button class="btn" data-rp="play"></button><button class="btn" data-rp="again" title="From the start" aria-label="From the start">${AGAIN}</button>
       <input type="range" min="0" max="1" step="0.001" value="0" aria-label="Place in the replay"><span class="pg"></span><button class="btn txt" data-rp="next" title="Draw one more step, then wait">${NEXT}<span>Next step</span></button>
-      <button class="btn txt" data-rp="speed" title="Speed"></button><button class="btn" data-rp="close" title="End the replay (Esc)" aria-label="End the replay">${CROSS}</button>`;
+      <button class="btn" data-rp="slower" title="Slower" aria-label="Slower">${icons.minus}</button><span class="pg" data-speed></span><button class="btn" data-rp="faster" title="Faster" aria-label="Faster">${icons.plus}</button><button class="btn" data-rp="close" title="End the replay (Esc)" aria-label="End the replay">${CROSS}</button>`;
     app.root.appendChild(b);
     this.range = b.querySelector('input');
     b.addEventListener('click', (e) => { const q = e.target.closest('[data-rp]'); if (q) { this.act(q.dataset.rp); q.blur(); } });
@@ -52,7 +52,7 @@ export class Replay {
       const stops = []; for (const q of steps.flatMap((x) => x.stops)) { if (stops.length && q - (stops.at(-2) ?? 0) < 0.9) stops[stops.length - 1] = q; else stops.push(q); }
       app.select([]); this.ids = list.map((o) => o.id); this.kept = () => JSON.stringify(this.ids.map((id) => app.byId(id))) === was;
       const bs = list.map((o) => app.prep(o).bounds), b = { x0: Math.min(...bs.map((q) => q.x0)), y0: Math.min(...bs.map((q) => q.y0)), x1: Math.max(...bs.map((q) => q.x1)), y1: Math.max(...bs.map((q) => q.y1)) };
-      this.begin({ steps, stops, total: steps.at(-1).at + steps.at(-1).d }, b, 1);
+      this.begin({ steps, stops, total: steps.at(-1).at + steps.at(-1).d }, b, DRAW_SPEEDS.includes(app.settings.get().drawSpeed) ? app.settings.get().drawSpeed : 0.5);
     });
   }
 
@@ -88,9 +88,15 @@ export class Replay {
     if (this.view && !gone) this.app.bus.emit('view');
   }
 
+  get speeds() { return this.ids ? DRAW_SPEEDS : SPEEDS; }
+
   act(a) {
     if (a === 'close') { this.close(); return; }
-    if (a === 'speed') { this.speed = SPEEDS[(SPEEDS.indexOf(this.speed) + 1) % SPEEDS.length]; this.label(); return; }
+    if (a === 'slower' || a === 'faster') {
+      const l = this.speeds; this.speed = l[Math.min(l.length - 1, Math.max(0, l.indexOf(this.speed) + (a === 'faster' ? 1 : -1)))];
+      if (this.ids) this.app.settings.set('drawSpeed', this.speed); // the next drawing goes at this speed too
+      this.label(); return;
+    }
     if (a === 'next') { this.until = this.plan.stops.find((q) => q > this.t + 0.02) ?? this.plan.total; if (!this.playing) { this.playing = true; this.tick(); } this.label(); return; }
     this.until = null;
     if (a === 'again' || this.t >= this.plan.total) { this.seek(0); this.playing = true; } else this.playing = !this.playing;
@@ -145,6 +151,7 @@ export class Replay {
     if (p.title !== name) { p.innerHTML = on ? PAUSE : icons.play; p.title = name; p.setAttribute('aria-label', name); }
     this.range.value = this.t / this.plan.total;
     this.bar.querySelector('.pg').textContent = `${mmss(this.t / this.speed)} / ${mmss(this.plan.total / this.speed)}`;
-    this.bar.querySelector('[data-rp=speed]').textContent = this.speed + '×';
+    this.bar.querySelector('[data-speed]').textContent = this.speed + '×';
+    const at = this.speeds.indexOf(this.speed); this.bar.querySelector('[data-rp=slower]').disabled = at === 0; this.bar.querySelector('[data-rp=faster]').disabled = at === this.speeds.length - 1;
   }
 }

@@ -102,7 +102,7 @@ function standIn(ctx, { n = 0, f = 0, ops = null, pairs }) {
 }
 
 // ---- timing ----
-const SPEED = 420, LONGEST = 32, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const SPEED = 420, LONGEST = 60, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const faint = (look) => { const c = readColor(look); return !!c && Math.min(c[0], c[1], c[2]) > 195; }; // grid and table lines: nobody needs to watch those
 const timeOf = (o) => (o.k === 'stroke' || o.k === 'strokeRect' ? (o.len < 1 ? 0 : clamp(o.len / SPEED, 0.05, 1.6) * (faint(o.look) ? 0.2 : 1)) : o.chars ? clamp(o.chars * 0.035, 0.12, 1) : /Text/.test(o.k) ? 0 : o.k === 'drawImage' ? 0.6 : o.len < 60 ? 0.05 : 0.18);
 // ops -> { d: seconds, ends: [when each paint is finished], pairs, stops: [when each step is finished] }

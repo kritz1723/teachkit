@@ -1,6 +1,6 @@
 // Replay timing: when each object of a page appears. Pure, runs under node --test.
 // Objects are kept in the order they were added, so the page itself is the record.
-export const SPEEDS = [1, 2, 4, 8];
+export const SPEEDS = [0.25, 0.5, 1, 2, 4, 8], DRAW_SPEEDS = [0.1, 0.25, 0.5, 0.75, 1, 2, 4];
 const INK = 700, GAP = 0.12, STEP = 0.5; // ink speed (board units a second), pause between things, time for anything not drawn by pen
 
 export function inkLength(p) { let l = 0; for (let i = 3; i < p.length; i += 3) l += Math.hypot(p[i] - p[i - 3], p[i + 1] - p[i - 2]); return l; }
@@ -14,7 +14,7 @@ export function planOf(objects) {
   return { steps, total: t };
 }
 // a long page starts faster, so a replay takes about a minute
-export const speedFor = (total) => SPEEDS.find((s) => total / s <= 60) || SPEEDS.at(-1);
+export const speedFor = (total) => SPEEDS.find((s) => s >= 1 && total / s <= 60) || SPEEDS.at(-1);
 
 // The first part (0..1) of a stroke by length, ending exactly there.
 export function partOf(p, f) {
