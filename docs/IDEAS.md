@@ -74,6 +74,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Idea | Notes |
 |---|---|
 | Feedback without a GitHub account | Owner deploys the relay script (`tools/feedback-relay/README.md`) and sends its URL |
+| ChalkLab login (email and password): each teacher's boards, bundles, questions and lesson plans on any device | Owner put it in the backlog on 2026-12-26. Plan in HANDOFF, "Backlog". Nothing created yet |
 
 ## Ideas (offered, not agreed)
 | Idea | Notes |
