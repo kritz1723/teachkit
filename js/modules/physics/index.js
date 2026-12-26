@@ -21,7 +21,7 @@ import { NUMBERS11, NUMBERS12 } from './numbers.js';
 import { LABS11, LABS12 } from './labs.js';
 import { useApp } from './steps.js';
 import { boards } from './lessonkit.js';
-import { CHAPTERS, fileOf, wholeOf } from './chapters.js';
+import { CHAPTERS, PARTS_OF, placeIn, fileOf, wholeOf } from './chapters.js';
 const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, all = (list, icon) => Object.fromEntries(Object.keys(list).map((k) => [k, icon]));
 const GROUPS = [
   ['Measuring, motion and forces', MOTION11, i('<path d="M3 20h18M5 20V9l14 11M12 5h7M16 2l3 3-3 3"/>')],
@@ -49,6 +49,8 @@ export default {
   install(app) {
     useApp(app);
     for (const [group, list, icon] of GROUPS) { for (const k in list) if (SIMS[k]) throw new Error('two simulations named ' + k); addSims(list); insertSims(app, group, list, all(list, icon)); }
+    const kit = app.kits?.find((k) => k.id === 'physics'); if (kit) Object.assign(kit, { parts: PARTS_OF, partName: 'Chapter' });
+    for (const x of app.inserts) if (x.kit === 'physics') Object.assign(x, placeIn(x.id, SIMS[x.id.replace(/^sim:/, '')]));
     const th = app.templates.findIndex((t) => t.id === 'lesson-thermo'); if (th >= 0) app.templates[th] = withSteps(app.templates[th]);
     app.templates.push(...LESSONS);
     app.bookLinks.push({ kit: 'physics', title: 'NCERT Physics', short: 'NCERT', items: CHAPTERS, fileOf, wholeOf });

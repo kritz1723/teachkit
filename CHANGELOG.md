@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added: Physics tools by chapter
+- Insert and Home list Physics by chapter, Class 11 and 12: simulations, practicals, derivations, numericals and drawings together, each with a small label saying which it is.
+- Pick a chapter and it stays picked until you change it. Search still looks everywhere.
+
 ### Changed: slower drawing
 - "Draw it step by step" starts at half speed, with 0.25× and 0.1× below that. Use − and + in the bar. It remembers the speed you choose.
 - Large drawings are no longer squeezed into half a minute.

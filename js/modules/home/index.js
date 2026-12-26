@@ -3,7 +3,7 @@
 import { icons } from '../../core/icons.js';
 import { buildText } from '../../build.js';
 import { classes, lessonsOf, askNewClass } from '../../shell/classes.js';
-import { subjects } from '../../core/catalog.js';
+import { subjects, sections, partOptions } from '../../core/catalog.js';
 import { findBoards } from '../../shell/library.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -28,6 +28,7 @@ class HomeView {
     el.addEventListener('input', (e) => { if (e.target.id === 'home-find') { clearTimeout(this.ft); this.ft = setTimeout(() => { this.query = e.target.value; this.renderResults(); }, 120); } });
     el.addEventListener('change', (e) => {
       if (e.target.matches('[data-move]')) { this.move(e.target.dataset.move, e.target.value, e.target); return; }
+      if (e.target.id === 'home-part') { this.app.settings.set('insPart', e.target.value); this.el.querySelector('#home-tools').innerHTML = this.tools(); this.el.querySelector('#home-part')?.focus(); }
       if (e.target.id === 'home-openon') { this.app.settings.set('openOn', e.target.value); this.app.toast(`ChalkLab will open on ${e.target.value === 'home' ? 'Home' : 'the board'}.`); }
     });
     this.fileEl = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json', hidden: true });
@@ -169,9 +170,16 @@ class HomeView {
   // Every tool the board offers, one subject at a time. Ready-drawn parts have no hint: a short list under the rest.
   tools() {
     const list = subjects(this.app), cur = list.find((s) => s.id === this.subject) || list[0];
+    const chips = `<div class="cls-chips" role="tablist" aria-label="Subject">${list.map((s) => `<button class="cls-chip${s === cur ? ' on' : ''}" role="tab" aria-selected="${s === cur}" data-home="subject" data-id="${esc(s.id)}">${esc(s.label)} <small>${s.items.length}</small></button>`).join('')}</div>`;
+    const card = (x, about) => `<button class="tool-card" data-home="tool" data-id="${esc(x.id)}">${x.icon}<span><b>${esc(x.label)}</b><small>${esc(about)}</small></span></button>`;
+    if (cur.parts) { // by chapter: the one chosen, or all of them folded up
+      const l = sections(cur), part = l.some((p) => p.id === this.app.settings.get().insPart) ? this.app.settings.get().insPart : '';
+      return `${chips}<label class="tool-part"><span>${esc(cur.partName)}</span><select id="home-part"><option value="">All</option>${partOptions(l, part, esc)}</select></label>
+        ${l.filter((p) => !part || p.id === part).map((p) => `<details class="tool-set"${part ? ' open' : ''}><summary><b>${esc(p.label)}</b> <small>${esc(p.group)} · ${p.items.length}</small></summary><div class="tool-grid">${p.items.map((x) => card(x, [x.tag, x.hint].filter(Boolean).join('. '))).join('')}</div></details>`).join('')}`;
+    }
     const main = cur.items.filter((x) => x.hint), parts = Map.groupBy ? [...Map.groupBy(cur.items.filter((x) => !x.hint), (x) => x.group)] : [['Ready-drawn', cur.items.filter((x) => !x.hint)]].filter(([, l]) => l.length);
-    return `<div class="cls-chips" role="tablist" aria-label="Subject">${list.map((s) => `<button class="cls-chip${s === cur ? ' on' : ''}" role="tab" aria-selected="${s === cur}" data-home="subject" data-id="${esc(s.id)}">${esc(s.label)} <small>${s.items.length}</small></button>`).join('')}</div>
-      <div class="tool-grid">${main.map((x) => `<button class="tool-card" data-home="tool" data-id="${esc(x.id)}">${x.icon}<span><b>${esc(x.label)}</b><small>${esc(x.hint)}</small></span></button>`).join('')}</div>
+    return `${chips}
+      <div class="tool-grid">${main.map((x) => card(x, x.hint)).join('')}</div>
       ${parts.map(([g, l]) => `<h3>${esc(g)}, ready drawn</h3><div class="tool-parts">${l.map((x) => `<button data-home="tool" data-id="${esc(x.id)}">${esc(x.label)}</button>`).join('')}</div>`).join('')}`;
   }
 
