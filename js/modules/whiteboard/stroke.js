@@ -65,6 +65,7 @@ export function render(ctx, o, path) {
 }
 
 export const strokeType = {
+  weight: (o) => ({ k: 'w', list: o.kind === 'hl' ? [8, 12, 22, 36, 50] : [1.5, 3, 4.5, 6, 10] }),
   prepare(o) {
     let maxP = 0;
     for (let i = 2; i < o.pts.length; i += 3) maxP = Math.max(maxP, o.pts[i]);

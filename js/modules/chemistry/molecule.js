@@ -30,6 +30,7 @@ export function drawMol(ctx, o, bad = []) {
   ctx.restore();
 }
 export const molType = {
+  tapPick: true,
   prepare(o) {
     const p = o.atoms.map((a) => W(o, a)), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), g = 20 * o.s;
     return { bad: over(o), bounds: { x0: Math.min(...xs) - g, y0: Math.min(...ys) - g, x1: Math.max(...xs) + g, y1: Math.max(...ys) + g } };

@@ -20,6 +20,7 @@ export const ICONS = {
 };
 
 export const elementType = {
+  tapPick: true,
   prepare: (o) => ({ bounds: boxBounds(o, 1) }),
   render(ctx, o) {
     const e = ELEMENTS[o.z - 1], k = o.w / 100;

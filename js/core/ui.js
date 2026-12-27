@@ -32,7 +32,13 @@ export class UI {
     this.buildPanel();
     this.buildMenu();
     app.bus.on('ui', () => this.refresh());
-    app.bus.on('view', () => this.refreshPager());
+    app.bus.on('view', () => { this.refreshPager(); this.placeOpts(); });
+    app.bus.on('tool', () => { this.optsShut = false; });
+    new ResizeObserver(() => this.placeOpts()).observe(this.opts); addEventListener('resize', () => this.placeOpts());
+    addEventListener('pointermove', (e) => { if (!e.buttons) this.opts.classList.remove('busy'); }, true); // a lift that never came
+    // while the pen is down the options step back; on a small screen a tool's options close
+    app.board.addEventListener('pointerdown', (e) => { if (e.button === 2) return; this.opts.classList.add('busy'); if (innerWidth <= 900 && !this.opts.classList.contains('picked')) { this.optsShut = true; this.opts.hidden = true; } }, true);
+    for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { this.opts.classList.remove('busy'); requestAnimationFrame(() => this.placeOpts()); }, true);
     app.bus.on('input', () => this.refreshStatus());
     app.bus.on('save', () => this.refreshSave());
     app.bus.on('note', () => { this.titleEl.value = app.note.title; });
@@ -72,15 +78,46 @@ export class UI {
     const o = t.options ? t.options() : { kinds: t.kinds, colors: t.colors, widths: t.widths };
     const parts = [];
     if (a.pens?.now) parts.push(a.pens.html());
-    if (o.kinds) parts.push(o.kinds.map((k) => this.btn('kind', k.icon, k.label, { on: (o.kind ?? st.kind) === k.id, arg: k.id })).join(''));
+    if (o.kinds) parts.push(o.kinds.map((k) => this.btn('kind', k.icon, k.label, { text: k.text, on: (o.kind ?? st.kind) === k.id, arg: k.id })).join(''));
     if (o.colors) parts.push(o.colors.map((c) =>
       `<button class="sw${(o.color ?? st.color) === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${a.toolId === 'sticky' || a.toolId === 'cover' ? c : a.ink(c)}" title="Colour" aria-label="Colour ${c}"></button>`).join(''));
     if (o.widths) parts.push(o.widths.map((w, i) =>
-      `<button class="wd${st.w === w ? ' on' : ''}" data-act="width" data-arg="${w}" title="Size ${i + 1}" aria-label="Size ${i + 1}"><i style="--d:${4 + i * 6}px"></i></button>`).join(''));
-    if (o.actions?.length) parts.push(o.actions.map((x) => this.btn('action', x.icon || '', x.label, { arg: x.act, text: x.text, on: x.on })).join(''));
+      `<button class="wd${(o.width ?? st.w) === w ? ' on' : ''}" data-act="width" data-arg="${w}" title="Thickness ${i + 1}" aria-label="Thickness ${i + 1}"><i style="--d:${4 + i * (o.widths.length > 3 ? 4 : 6)}px"></i></button>`).join(''));
+    const acts = (l) => l.map((x) => this.btn('action', x.icon || '', x.label, { arg: x.act, text: x.text, on: x.on })).join('');
+    if (o.actions?.length) parts.push(acts(o.actions));
+    for (const g of o.sets || []) parts.push(`<b class="cap">${esc(g.label)}</b>${acts(g.actions)}`);
     if (o.hint) parts.push(`<span class="hint">${esc(o.hint)}</span>`);
     this.opts.innerHTML = parts.map((p) => `<div class="og">${p}</div>`).join('<span class="sep"></span>');
-    this.opts.hidden = !parts.length;
+    const picked = a.toolId === 'select' && a.selection.size > 0;
+    this.opts.classList.toggle('picked', picked);
+    this.opts.hidden = !parts.length || (this.optsShut && !picked);
+    this.placeOpts();
+  }
+
+  // The options sit right beside what they belong to: the picked thing, or the button of the tool in
+  // use. Pressing that button again puts them away.
+  placeOpts() {
+    const el = this.opts, a = this.app, W = a.root.clientWidth, H = a.root.clientHeight, w = el.offsetWidth, h = el.offsetHeight;
+    if (!w) return;
+    const rail = this.rail.getBoundingClientRect(), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const top = Math.max(this.top.getBoundingClientRect().bottom, 54) + 8, x0 = rail.right + 8;
+    let x = x0, y;
+    if (el.classList.contains('picked')) {
+      el.style.maxHeight = '';
+      const bs = a.selectedObjects().map((o) => a.prep(o)?.bounds).filter(Boolean); if (!bs.length) return;
+      const p = a.view.toScreen(Math.min(...bs.map((b) => b.x0)), Math.min(...bs.map((b) => b.y0))), q = a.view.toScreen(Math.max(...bs.map((b) => b.x1)), Math.max(...bs.map((b) => b.y1)));
+      const side = a.root.querySelector('#inspect:not([hidden])')?.getBoundingClientRect(), beside = side && side.left > W / 2, right = beside ? side.left - 8 : W - 8;
+      const low = Math.min(this.pager.getBoundingClientRect().top, side && !beside ? side.top : H) - 8;
+      const up = p.sy - h - (a.selectedObjects().every((o) => a.types.get(o.type)?.rotate) ? 46 : 14);
+      y = q.sy + 16; // under it, or over it (clear of its turning handle), or over its lower edge
+      if (y + h > low) y = up >= top ? up : low - h;
+      x = clamp((p.sx + q.sx) / 2 - w / 2, x0, Math.max(x0, right - w)); y = clamp(y, top, Math.max(top, low - h));
+    } else {
+      const b = this.rail.querySelector('.btn.on')?.getBoundingClientRect() || rail;
+      const pg = this.pager.getBoundingClientRect(), low = pg.left < x0 + w + 8 ? pg.top - 8 : H - 12;
+      el.style.maxHeight = low - top + 'px'; y = clamp(b.top - 6, top, Math.max(top, low - h));
+    }
+    el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
   }
 
   buildPager() {
@@ -316,7 +353,7 @@ export class UI {
     if (!b) return;
     const a = this.app, t = a.tool, { act, arg } = b.dataset;
     switch (act) {
-      case 'tool': a.setTool(arg); break;
+      case 'tool': if (arg === a.toolId && !a.selection.size) { this.optsShut = !this.optsShut; this.refresh(); } else a.setTool(arg); break;
       case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; this.refresh(); break;
       case 'color': if (t.onColor) t.onColor(arg); else a.style[a.toolId].color = arg; this.refresh(); break;
       case 'width': if (t.onWidth) t.onWidth(+arg); else a.style[a.toolId].w = +arg; this.refresh(); break;

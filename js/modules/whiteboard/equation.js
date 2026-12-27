@@ -51,6 +51,7 @@ function picture(app, o, dark) {
 }
 
 export const equationType = {
+  tapPick: true,
   prepare: (o) => ({ bounds: boxBounds(o, 2) }),
   render(ctx, o, c, app) {
     const e = picture(app, o, ctx.dark);

@@ -3,7 +3,8 @@ import { icons } from '../../core/icons.js';
 import { strokeType } from './stroke.js';
 import { StrokeTool, EraserTool } from './tools.js';
 import { SelectTool } from './select.js';
-import { shapeType, ShapeTool } from './shapes.js';
+import { shapeType, ShapeTool, isClosed } from './shapes.js';
+import { pop } from '../board/pop.js';
 import { textType, TextTool } from './text.js';
 import { LaserTool } from './laser.js';
 import { stickyType, StickyTool, STICKY_COLORS } from './sticky.js';
@@ -40,11 +41,19 @@ export default {
     app.extraSettings.push({ key: 'tidy', label: 'Clean up rough lines, circles and boxes', options: [['hold', 'When I hold still at the end'], ['always', 'Always'], ['off', 'Never']] });
     const oneEq = (o) => o.length === 1 && o[0].type === 'equation';
     app.selectionActions.push({ act: 'eq-edit', label: 'Edit equation', icon: icons.edit, when: oneEq, run: (o) => openEquation(app, o[0]) });
+    // fill of a shape already on the board
+    const closed = (o) => o.type === 'shape' && isClosed(o), FILL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" style="fill:currentColor;fill-opacity:.35"/></svg>';
+    app.selectionActions.push({ act: 'shape-fill', label: 'Fill', icon: FILL, when: (o) => o.length && o.every(closed), run: () => {
+      const sw = (c, l) => `<button class="sw" data-pop="${c}" style="--c:${app.ink(c)}" title="${l}" aria-label="${l}"></button>`;
+      pop(app, 'shape-fill', { title: 'Fill', near: app.root.querySelector('#opts [data-arg=shape-fill]'),
+        html: `<div class="pop-g two"><button class="pop-b" data-pop="none"><span>No fill</span></button><button class="pop-b" data-pop="light"><span>Light</span></button></div><div class="sws">${[...FILL_COLORS.slice(0, -1), ...PEN_COLORS].map((c) => sw(c, `Fill ${c}`)).join('')}</div>`,
+        onClick: (c) => app.updateObjects(app.selectedObjects().filter(closed).map((o) => ({ id: o.id, patch: { fill: c === 'none' ? undefined : c === 'light' ? true : c } }))) });
+    } });
     Object.assign(app.style, {
       pen: { color: PEN_COLORS[0], w: 3 },
       highlighter: { color: HL_COLORS[0], w: 22 },
       eraser: { w: 24 },
-      shapes: { color: PEN_COLORS[1], w: 3, kind: 'arrow', heads: 'end', head: 'fill', dash: 'solid', bend: 'straight', axes: 'l' },
+      shapes: { color: PEN_COLORS[1], w: 3, kind: 'arrow', heads: 'end', head: 'fill', dash: 'solid', bend: 'straight', axes: 'l', fill: 'none' },
       text: { color: PEN_COLORS[0], w: 28 },
       sticky: { color: STICKY_COLORS[0] },
       connector: { color: '#1d1d1f' },

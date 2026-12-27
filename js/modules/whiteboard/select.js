@@ -26,8 +26,21 @@ export class SelectTool {
     return {
       colors: colored.length ? pal : null,
       color: colored.length && colored.every((o) => o.color === colored[0].color) ? colored[0].color : null,
+      ...this.weights(objs),
       actions,
     };
+  }
+
+  // Thickness of what is picked, in five steps; each type has its own sizes.
+  weights(objs) {
+    const l = objs.map((o) => [o, this.app.types.get(o.type)?.weight?.(o)]).filter(([, w]) => w);
+    if (!l.length) return {};
+    const at = l.map(([o, { k, list }]) => list.indexOf(o[k]));
+    return { widths: [0, 1, 2, 3, 4], width: at.every((i) => i === at[0]) ? at[0] : -1 };
+  }
+  onWidth(i) {
+    this.app.updateObjects(this.app.selectedObjects().map((o) => [o, this.app.types.get(o.type)?.weight?.(o)])
+      .filter(([o, w]) => w && o[w.k] !== w.list[i]).map(([o, w]) => ({ id: o.id, patch: { [w.k]: w.list[i] } })));
   }
 
   get loop() { return this.app.settings.get().pick === 'loop'; }
@@ -40,7 +53,7 @@ export class SelectTool {
   onColor(c) {
     this.app.updateObjects(this.app.selectedObjects()
       .filter((o) => 'color' in o && o.color !== c && this.paletteOf(o).includes(c))
-      .map((o) => ({ id: o.id, patch: { color: c } })));
+      .map((o) => ({ id: o.id, patch: { color: c, ...(typeof o.fill === 'string' && o.fill === o.color ? { fill: c } : {}) } })));
   }
 
   onAction(act) {

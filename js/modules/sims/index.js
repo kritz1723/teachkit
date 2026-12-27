@@ -18,7 +18,8 @@ const BTN = [['play', 34], ['reset', 74]], BR = 16, btnY = (s) => s.H - 27;
 export class Sims {
   constructor(app) {
     this.app = app; this.state = new Map(); this.cursor = 'grabbing';
-    app.taps.push((pt) => this.tap(pt));
+    // any tap on a simulation, its Play button included, also brings up its settings
+    app.taps.push((pt) => { const o = this.tap(pt) && this.at(pt); if (o) app.pickUp(o); return !!o; });
     app.grabs.push((pt) => this.take(pt));
     app.reveals.push(() => { const sel = app.selectedObjects(), l = sel.some((o) => o.type === 'sim') ? sel : app.page.objects, o = l.find((q) => q.type === 'sim' && SIMS[q.kind]?.next?.(paramsOf(q), this.rt(q))); if (o) app.invalidate('objects'); return !!o; });
     app.bus.on('note', () => { this.state.clear(); });
@@ -88,6 +89,7 @@ export class Sims {
 }
 
 export const simType = {
+  tapPick: true,
   prepare: (o) => ({ bounds: { x0: o.x - 2, y0: o.y - 2, x1: o.x + o.w + 2, y1: o.y + o.h + 2 } }),
   render(ctx, o, c, app) {
     const s = SIMS[o.kind];

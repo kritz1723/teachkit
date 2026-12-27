@@ -22,6 +22,7 @@ const ux = (o, px) => o.v.x0 + ((px - o.x) / o.w) * (o.v.x1 - o.v.x0);
 const tidy = (v) => +v.toPrecision(10);
 
 export const plotType = {
+  tapPick: true,
   prepare(o) {
     const v = o.v, e = env(o), tall = v.y1 - v.y0, wide = v.x1 - v.x0, curves = [], spots = [], fs = [], vert = [];
     o.eqs.forEach((q, i) => {

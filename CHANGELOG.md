@@ -4,6 +4,21 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Options beside the tool, part eraser, more shapes
+- **Options sit right beside what they belong to**: in a box next to the button of the tool in use (press the
+  button again to put it away; on a small screen it closes when you start drawing), and next to the thing you
+  picked. They fade while the pen is down.
+- **Eraser: Rub out part / Whole stroke.** "Rub out part" takes only what you pass over: ink and lines are
+  divided, shapes, fills, text, stamps and diagram parts lose just that piece. Paint under ink stays when you rub
+  out the ink. One undo per rub. Pictures, simulations, graphs and circuits are not rubbed out in part.
+- New shapes: cylinder, triangle, diamond, parallelogram, star. **Fill** for closed shapes: outline only, light or
+  solid, before drawing or afterwards.
+- **Colour and thickness can be changed after drawing**: pick the thing with Select (or tap a shape with the
+  Shapes tool). For text the same dots set the letter size.
+- **Tap a picture, simulation, graph or diagram with the pen** and it is picked, with its settings open. Dragging
+  still draws on it, and dots made while writing stay dots.
+- For developers: `cut` (optional, older boards unchanged), and the type hooks `cuttable`, `tapPick`, `weight`.
+
 ### Added: bundles for a coming class
 - Home and Insert have My bundles: pick simulations, practicals, derivations, tools, ready-made lesson pages and pages of your own board, put them in order, and give each its minutes and a private note.
 - A bundle has a name, class and day. The next class comes first on Home.
