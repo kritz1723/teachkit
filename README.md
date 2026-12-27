@@ -39,8 +39,6 @@ Each subject is a kit: switch off what you don't teach in Settings.
 
 Use the **Feedback** button in the app. Each message becomes a GitHub issue labelled `feedback` and is archived in [`feedback/`](feedback/). To let people send feedback without a GitHub account, set up the relay once: [`tools/feedback-relay/README.md`](tools/feedback-relay/README.md).
 
-**Toolbar:** press a tool to open its options beside it. **More** (three dots) finds any tool; pin the ones you want to keep on the toolbar. The eraser has two ways: *Rub out part* and *Whole stroke*. Pick anything with Select to change its colour, thickness or fill.
-
 ## Install on Windows (or a phone)
 
 **With a file (Windows):** download [ChalkLab-Setup.exe](https://github.com/kritz1723/teachkit/releases/latest/download/ChalkLab-Setup.exe) and open it. It adds ChalkLab to the Start menu and desktop, using the Chrome or Edge already on the PC. The file is not signed with a paid certificate, so Windows may warn you: choose **More info**, then **Run anyway**. How it is built and tested: `installer/`.
@@ -107,6 +105,8 @@ Google renames these pages now and then; the steps stay the same.
 3. Press **H** to hide the toolbar for a clean view.
 
 ## Controls
+
+**Toolbar:** press a tool to open its options beside it. **More** (three dots) finds any tool; pin the ones you want to keep on the toolbar. The eraser has two ways: *Rub out part* and *Whole stroke*. Pick anything with Select to change its colour, thickness or fill.
 
 | Action | Stylus / mouse | Key |
 |---|---|---|

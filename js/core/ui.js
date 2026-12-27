@@ -364,7 +364,7 @@ export class UI {
       case 'tool': if (arg === a.toolId && !a.selection.size) { this.optsShut = !this.optsShut; this.refresh(); } else a.setTool(arg); break;
       case 'more': this.more.show(this.more.el.hidden); break;
       case 'pinned': this.more.use(arg); break;
-      case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; this.refresh(); break;
+      case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; if (innerWidth <= 900 && a.toolId === 'select') this.optsShut = true; this.refresh(); break; // small screen: out of the way
       case 'color': if (t.onColor) t.onColor(arg); else a.style[a.toolId].color = arg; this.refresh(); break;
       case 'width': if (t.onWidth) t.onWidth(+arg); else a.style[a.toolId].w = +arg; this.refresh(); break;
       case 'fav': a.pens.use(+arg); break;

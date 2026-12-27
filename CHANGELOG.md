@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- On a phone, the Select options close once you choose box or loop, so they do not cover the board.
+
 ### More tools, pins and new tool pictures
 - **More (three dots) at the end of the toolbar**: every tool and everything in Insert in one searchable list. Tap
   to use it; tap its pin to keep it on the toolbar, and move pinned tools up or down. Kept in this browser.
