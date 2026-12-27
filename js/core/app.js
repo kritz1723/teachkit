@@ -14,6 +14,7 @@
 //   snap(o)                    -> {x,y} anchor to keep on the grid while moving
 //   zIndex(o)                  0 = under ink, 1 = normal
 //   weight(o)                  { k, list }: the field that holds its thickness (or letter size), five steps
+//   inUse(o, app)              true while it is being used (a running simulation): no selection frame or options
 //   tapPick                    true: a tap with a pen picks it up (see tapPick below)
 //   cuttable                   true: the eraser may take part of it (core/cut.js)
 //   erasable                   false to protect from the eraser (default true)
@@ -367,6 +368,7 @@ export class App {
     const l = this.page.objects.filter((o) => (o.type === also || this.types.get(o.type)?.tapPick) && !o.locked && !this.hidden.has(o.id) && !this.partly.has(o.id));
     return l.reverse().find((o) => this.types.get(o.type).hitTest(o, pt.x, pt.y, 0, this, 'select')) || null;
   }
+  inUse(o) { return !!this.types.get(o.type)?.inUse?.(o, this); }
   pickUp(o) { if (this.toolId !== 'select') this.setTool('select'); if (this.selection.size !== 1 || !this.selection.has(o.id)) this.select([o.id]); }
   select(ids) { this.selection = this.withGroups(ids); this.bus.emit('ui'); this.invalidate('overlay'); }
   selectedObjects() { return [...this.selection].map((id) => this.byId(id)).filter(Boolean); }
@@ -781,7 +783,7 @@ export class App {
     const boxes = [];
     for (const o of this.selectedObjects()) {
       const b = this.prep(o)?.bounds;
-      if (!b) continue;
+      if (!b || this.inUse(o)) continue; // a running simulation is shown without its frame
       const a = this.view.toScreen(b.x0, b.y0), z = this.view.toScreen(b.x1, b.y1);
       boxes.push({ x: a.sx - 5, y: a.sy - 5, w: z.sx - a.sx + 10, h: z.sy - a.sy + 10, clear: this.hasControls(o) }); // graphs and simulations stay easy to see
     }

@@ -65,7 +65,7 @@ export default {
     app.registerTool(new StrokeTool(app, { id: 'pen', name: 'Pen', about: 'Write and draw', kind: 'pen', label: 'Pen', key: 'p', icon: icons.pen, colors: PEN_COLORS, widths: [1.5, 3, 6] }));
     app.registerTool(new StrokeTool(app, { id: 'highlighter', name: 'Highlighter', about: 'Mark over writing', kind: 'hl', label: 'Highlighter', key: 'l', icon: icons.highlighter, colors: HL_COLORS, widths: [12, 22, 36] }));
     app.registerTool(new EraserTool(app, { id: 'eraser', name: 'Eraser', about: 'Rub out part of a drawing, or the whole stroke', label: 'Eraser (ink, shapes, text)', key: 'e', icon: icons.eraser, widths: [12, 24, 48] }));
-    const shapes = new ShapeTool(app, { id: 'shapes', name: 'Shapes', about: 'Lines, arrows, boxes, circles, cylinder, graph axes', label: 'Shapes and graph axes (Shift keeps them straight)', key: 's', icon: icons.shapes, colors: PEN_COLORS, widths: [1.5, 3, 6] });
+    const shapes = new ShapeTool(app, { id: 'shapes', name: 'Shapes', about: 'Lines, arrows, boxes, circles, 3D shapes, graph axes', label: 'Shapes and graph axes (Shift keeps them straight)', key: 's', icon: icons.shapes, colors: PEN_COLORS, widths: [1.5, 3, 6] });
     app.registerTool(shapes);
     app.bus.on('escape', () => { shapes.bendId = null; app.invalidate('overlay'); });
     app.bus.on('view', () => { if (shapes.bendId && !app.byId(shapes.bendId)) shapes.bendId = null; });

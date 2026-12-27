@@ -23,7 +23,7 @@ export class Sims {
     app.grabs.push((pt) => this.take(pt));
     app.reveals.push(() => { const sel = app.selectedObjects(), l = sel.some((o) => o.type === 'sim') ? sel : app.page.objects, o = l.find((q) => q.type === 'sim' && SIMS[q.kind]?.next?.(paramsOf(q), this.rt(q))); if (o) app.invalidate('objects'); return !!o; });
     app.bus.on('note', () => { this.state.clear(); });
-    app.bus.on('ui', () => this.wake());
+    app.bus.on('ui', () => { this.wake(); app.invalidate('overlay'); });
     app.bus.on('escape', () => { for (const r of this.state.values()) r.on = false; app.invalidate('objects'); });
   }
   rt(o) { let r = this.state.get(o.id); if (!r) this.state.set(o.id, r = { t: 0, on: false }); return r; }
@@ -90,6 +90,7 @@ export class Sims {
 
 export const simType = {
   tapPick: true,
+  inUse: (o, app) => !!app.sims.state.get(o.id)?.on,
   prepare: (o) => ({ bounds: { x0: o.x - 2, y0: o.y - 2, x1: o.x + o.w + 2, y1: o.y + o.h + 2 } }),
   render(ctx, o, c, app) {
     const s = SIMS[o.kind];
