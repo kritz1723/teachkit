@@ -68,6 +68,9 @@ function labelAt(o) {
 }
 let probe;
 export const partType = {
+  tapPick: true,
+  cuttable: true,
+  weight: () => ({ k: 'lw', list: [1.5, 2.5, 4, 6, 9] }),
   prepare(o) {
     const d = PARTS[o.kind], b = boxBounds(o, 3);
     if (!d) return { bounds: b };

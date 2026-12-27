@@ -18,6 +18,7 @@ export const STAMPS = [['tick', 'Tick'], ['cross', 'Cross'], ['star', 'Star'], [
 const cache = new Map(), path = (k) => { if (!cache.has(k)) cache.set(k, new Path2D(D[k].d)); return cache.get(k); };
 
 export const stampType = {
+  cuttable: true,
   prepare: (o) => ({ bounds: boxBounds(o, 1) }),
   render(ctx, o) {
     const d = D[o.kind];

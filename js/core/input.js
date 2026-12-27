@@ -73,7 +73,7 @@ export class Input {
 
   start(e, tool) {
     try { this.el.setPointerCapture(e.pointerId); } catch {}
-    this.active = { id: e.pointerId, tool, type: e.pointerType };
+    this.active = { id: e.pointerId, tool, type: e.pointerType, from: this.point(e), t: performance.now() };
     this.app.activeTool = tool;
     this.app.noteInput(e);
     tool.begin(this.point(e), { type: e.pointerType, shift: e.shiftKey });
@@ -95,7 +95,8 @@ export class Input {
     }
     if (this.active?.id === e.pointerId) {
       const co = e.getCoalescedEvents?.() || [];
-      const tool = this.active.tool;
+      const tool = this.active.tool, at = this.pos(e);
+      if (Math.hypot(at.sx - this.active.from.sx, at.sy - this.active.from.sy) > 5) this.active.moved = true;
       tool.add((co.length ? co : [e]).map((x) => this.point(x)));
       if (tool.predict && e.getPredictedEvents) tool.predict(e.getPredictedEvents().map((x) => this.point(x)));
       this.app.noteInput(e);
@@ -112,8 +113,13 @@ export class Input {
     }
     if (this.pan?.id === e.pointerId) { this.pan = null; this.app.setCursor(null); return; }
     if (this.active?.id === e.pointerId) {
-      const t = this.active.tool;
+      const t = this.active.tool, a = this.active, now = performance.now();
       this.active = null; this.app.activeTool = null;
+      if (t.tapPicks && !a.moved && now - a.t < 400 && now - (this.wrote || 0) > 1200) {
+        const o = this.app.tapPick(a.from, t.picksType);
+        if (o) { t.cancel(); this.app.pickUp(o); if (e.pointerType === 'touch') this.app.setHover(null); return; }
+      }
+      if (t.tapPicks) this.wrote = now;
       t.end(); // pointerup carries pressure 0 for pens, so its point is not added
       if (e.pointerType === 'touch') this.app.setHover(null);
     }

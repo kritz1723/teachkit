@@ -12,6 +12,7 @@ const CAPTION = 18; // world units under the picture for "Book · p. 12"
 export const caption = (o) => { const p = o.src?.page ? `p. ${o.src.page}` : ''; return [o.title, p && !(o.title || '').endsWith(p) ? p : ''].filter(Boolean).join(' · '); };
 
 export const clipType = {
+  tapPick: true,
   ownPaper: true,
   zIndex: () => 0,
   prepare(o) {

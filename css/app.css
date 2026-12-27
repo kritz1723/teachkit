@@ -26,7 +26,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   user-select: none; -webkit-user-select: none; touch-action: pan-y;
 }
 /* Options for the active tool (top centre) and board actions (top right) */
-#opts { left: 50%; top: 64px; right: auto; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+#opts { left: 72px; top: 64px; right: auto; bottom: auto; display: block; width: 168px; padding: 8px; max-height: calc(100% - 76px); overflow-y: auto; scrollbar-width: none; transition: opacity .12s; }
+#opts.picked { display: flex; flex-wrap: wrap; width: max-content; max-width: min(700px, calc(100% - 72px)); padding: 4px; } #opts.picked .og { display: contents; }
+@media (max-width: 900px) { #opts:not(.picked) .hint { display: none; } #opts.picked .sep { display: none; } }
+#opts.busy { opacity: .2; pointer-events: none; }
+#opts:not(.picked) .og { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 2px; }
+#opts:not(.picked) .og .sw { margin: 7px 0; } #opts:not(.picked) .og .fav, #opts:not(.picked) .og .txt { justify-self: center; } #opts:not(.picked) .og .txt { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-start; }
+#opts:not(.picked) .sep { display: block; width: auto; height: 1px; margin: 6px 2px; } #opts:not(.picked) .btn { width: 36px; height: 36px; } #opts:not(.picked) .btn.txt { width: auto; }
+#opts:not(.picked) .hint { grid-column: 1 / -1; white-space: normal; padding: 0 4px; font-size: 13px; line-height: 1.35; } #opts:not(.picked) .cap { grid-column: 1 / -1; justify-self: start; padding: 0 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.sws { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; padding: 10px 4px 4px; justify-items: center; }
 #opts[hidden] { display: none; }
 .og { display: flex; align-items: center; gap: 4px; flex: none; }
 .og .sw { margin: 0 3px; }
@@ -201,9 +209,6 @@ output { color: var(--muted); }
   .sw { width: 20px; height: 20px; }
   #pager { right: 8px; bottom: 8px; }
   #top { right: 8px; top: 8px; }
-}
-@media (max-width: 900px) {
-  #opts { left: 60px; right: 8px; top: auto; bottom: 60px; transform: none; max-width: none; justify-content: flex-start; }
 }
 @media (max-width: 520px) {
   .panel { left: 8px; right: 8px; width: auto; top: 56px; }

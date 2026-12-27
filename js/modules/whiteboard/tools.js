@@ -2,12 +2,14 @@
 import { rdp, roundPts, widthAt } from '../../core/geom.js';
 import { uuid } from '../../core/scene.js';
 import { buildPath, render } from './stroke.js';
-import { shapeType, renderShape } from './shapes.js';
+import { shapeType, renderShape, isLine } from './shapes.js';
+import { rubOf, rubNear, drawCut, splitStroke, splitLine } from '../../core/cut.js';
 import { tidy } from './tidy.js';
 
 const HOLD = 550; // ms held still that turns rough ink into a clean shape
 
 export class StrokeTool {
+  tapPicks = true; // a tap on a picture or simulation picks it up
   constructor(app, def) { Object.assign(this, def); this.app = app; this.pts = null; }
   get st() { return this.app.style[this.id]; }
   get zoom() { return this.app.view.v.zoom; }
@@ -99,46 +101,110 @@ export class StrokeTool {
   cancel() { clearTimeout(this.timer); this.shape = null; this.pts = null; this.pred = []; this.app.setLive(null); }
 }
 
-// Object eraser: removes whole strokes it touches; one undo step per drag.
+// Eraser. "Part": takes only what it passes over; "whole": takes everything it touches. The choice is
+// kept in settings (erase). One undo step per drag.
+const MODES = [
+  { id: 'part', label: 'Rub out only what you pass over', text: 'Rub out part', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-7 5-9 7-9M15 11c1.500 3 3.500 4 6 3"/><circle cx="12.500" cy="8.500" r="3.500" stroke-dasharray="2 2"/></svg>' },
+  { id: 'whole', label: 'Take the whole thing you touch', text: 'Whole stroke', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c4-9 6-9 9-5s5 4 9 1" stroke-dasharray="2 3"/><path d="M15 4l5 5M20 4l-5 5"/></svg>' },
+];
 export class EraserTool {
   constructor(app, def) { Object.assign(this, def); this.app = app; this.ids = null; this.showCursorWhileActive = true; }
   get st() { return this.app.style[this.id]; }
+  get part() { return this.app.settings.get().erase !== 'whole'; }
+  options() { return { kinds: MODES, kind: this.part ? 'part' : 'whole', widths: this.widths, }; }
+  onKind(k) { this.app.settings.set('erase', k); }
   cursorRadius() { return this.st.w / 2; }
   cursorColor() { return '#666'; }
   r() { return this.st.w / 2 / this.app.view.v.zoom; }
 
-  // Paint fills (type.eraseLast) go only when the eraser touched nothing else, so rubbing out
-  // ink drawn over a fill keeps the fill.
-  begin(pt) { this.ids = new Set(); this.under = new Set(); this.prev = pt; this.hit(pt.x, pt.y); }
+  // Paint (a fill, or a filled shape) goes only when the eraser touched nothing else or crossed its
+  // edge, so rubbing out ink drawn over it keeps the paint.
+  begin(pt) { this.byPart = this.part; this.ids = new Set(); this.under = new Set(); this.prev = pt; this.trail = [[pt.x, pt.y]]; this.hit(pt.x, pt.y); this.preview(); }
   add(list) {
     if (!this.ids) return;
     const r = this.r();
     for (const q of list) {
       const p = this.prev, steps = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / (r * 0.5)));
       for (let i = 1; i <= steps; i++) this.hit(p.x + (q.x - p.x) * i / steps, p.y + (q.y - p.y) * i / steps);
+      if (q.x !== p.x || q.y !== p.y) this.trail.push([q.x, q.y]);
       this.prev = q;
+      if (this.byPart) this.app.invalidateArea({ x0: Math.min(p.x, q.x) - r, y0: Math.min(p.y, q.y) - r, x1: Math.max(p.x, q.x) + r, y1: Math.max(p.y, q.y) + r });
     }
+    this.preview();
   }
+  typeOf(o) { return this.app.types.get(o.type); }
+  divides(o) { return this.byPart && (o.type === 'stroke' || !!this.typeOf(o).cuttable); }
   hit(x, y) {
     const app = this.app, r = this.r();
     for (const o of app.page.objects) {
       if (o.locked || this.ids.has(o.id)) continue;
       const c = app.prep(o);
       if (!c) continue;
+      if (this.byPart && this.under.has(o.id) && !this.typeOf(o).inArea(o, x, y)) { this.under.delete(o.id); this.ids.add(o.id); continue; }
       const b = c.bounds;
       if (x + r < b.x0 || x - r > b.x1 || y + r < b.y0 || y - r > b.y1) continue;
-      const t = app.types.get(o.type);
-      if (t.erasable !== false && t.hitTest?.(o, x, y, r, app, 'erase')) {
-        if (t.eraseLast) { this.under.add(o.id); continue; }
-        this.ids.add(o.id); app.hidden.add(o.id); app.invalidateArea(b);
-      }
+      const t = this.typeOf(o);
+      if (t.erasable === false) continue;
+      const paint = this.byPart && !this.under.has(o.id) && t.inArea?.(o, x, y);
+      if (!t.eraseLast && t.hitTest?.(o, x, y, r, app, 'erase')) {
+        this.ids.add(o.id); this.under.delete(o.id);
+        if (!this.divides(o)) app.hidden.add(o.id);
+        app.invalidateArea(b);
+      } else if (paint) (t.inArea(o, ...this.trail[0]) ? this.under : this.ids).add(o.id);
+      else if (!this.byPart && t.eraseLast && t.hitTest(o, x, y, r, app, 'erase')) this.under.add(o.id);
     }
   }
-  end() {
-    const ids = this.ids?.size ? this.ids : this.under;
-    this.ids = null; this.under = null; this.app.hidden.clear();
-    if (ids?.size) this.app.deleteObjects(ids);
-    else this.app.invalidate('objects');
+  taken() { return this.ids.size ? this.ids : this.under; }
+  rub() { return rubOf(this.r(), this.trail); }
+  preview() { // what is touched is drawn without the eraser's path until the pen is lifted
+    if (!this.byPart) return;
+    const app = this.app, rub = this.rub();
+    app.partly.clear();
+    for (const id of this.taken()) {
+      const o = app.byId(id), c = o && this.divides(o) && app.prep(o); if (!c) continue;
+      const near = rubNear(rub, c.bounds);
+      if (near.length) app.partly.set(id, (ctx) => drawCut(ctx, near, () => this.typeOf(o).render(ctx, o, c, app)));
+    }
+    if (this.had !== this.taken()) { this.had = this.taken(); app.invalidate('objects'); }
   }
-  cancel() { this.ids = null; this.app.hidden.clear(); this.app.invalidate('objects'); }
+  end() {
+    const ids = this.taken(), app = this.app;
+    if (this.byPart && ids.size) this.commit(ids);
+    this.clear();
+    if (!this.byPart && ids.size) app.deleteObjects(ids); else app.invalidate('objects');
+  }
+  commit(ids) {
+    const app = this.app, page = app.page.id, rub = this.rub(), gone = new Set(), pieces = new Map(), ups = [];
+    for (const id of ids) {
+      const o = app.byId(id); if (!o) continue;
+      if (!this.divides(o)) { gone.add(id); continue; }
+      const near = rubNear(rub, app.prep(o).bounds); if (!near.length) continue;
+      if (o.type === 'stroke' || isLine(o)) {
+        const left = o.type === 'stroke' ? splitStroke(o, near)?.map((pts) => ({ pts })) : splitLine(o, near);
+        if (!left) continue;
+        gone.add(id); if (left.length) pieces.set(id, left.map((q) => ({ ...structuredClone(o), ...q, id: uuid() })));
+      } else {
+        const cut = [...(o.cut || []), ...near];
+        if (this.blank({ ...o, cut })) gone.add(id); else ups.push({ op: 'update', page, id, before: { cut: o.cut }, after: { cut } });
+      }
+    }
+    const cmds = app.deleteCmds(gone); let at = 0;
+    for (const o of app.page.objects) { // the pieces take the place of what they came from
+      if (!gone.has(o.id)) { at++; continue; }
+      for (const obj of pieces.get(o.id) || []) cmds.push({ op: 'add', page, obj, index: at++ });
+    }
+    cmds.push(...ups);
+    if (cmds.length) app.exec({ op: 'batch', cmds });
+  }
+  blank(o) { // is anything of it still to be seen?
+    const app = this.app, t = this.typeOf(o), c = t.prepare(o, app), b = c.bounds, s = Math.min(1, 240 / Math.max(b.x1 - b.x0, b.y1 - b.y0, 1));
+    const cv = document.createElement('canvas'); cv.width = Math.ceil((b.x1 - b.x0) * s) + 2; cv.height = Math.ceil((b.y1 - b.y0) * s) + 2;
+    const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.setTransform(s, 0, 0, s, 1 - b.x0 * s, 1 - b.y0 * s);
+    t.render(ctx, o, c, app);
+    const px = ctx.getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+    for (let i = 3; i < px.length; i += 4) if (px[i] > 20 && ++n > 3) return false;
+    return true;
+  }
+  clear() { this.ids = this.under = this.had = null; this.app.hidden.clear(); this.app.partly.clear(); }
+  cancel() { this.clear(); this.app.invalidate('objects'); }
 }

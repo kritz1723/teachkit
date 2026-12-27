@@ -8,6 +8,7 @@ import { FONT } from '../../core/editor.js';
 const MAX_SIDE = 1800; // larger photos are made smaller so boards stay quick to save and open
 
 export const imageType = {
+  tapPick: true,
   ownPaper: true,
   zIndex: () => 0,
   prepare: (o) => ({ bounds: boxBounds(o) }),

@@ -7,6 +7,7 @@ const PAD = 12, SIZE = 18, LH = 1.3;
 export const STICKY_COLORS = ['#fff3a3', '#ffd6e0', '#cfe8ff', '#d4f5c9', '#ffe0b8'];
 
 export const stickyType = {
+  tapPick: true,
   prepare(o) { return { bounds: { x0: o.x - 2, y0: o.y - 2, x1: o.x + o.w + 4, y1: o.y + o.h + 6 } }; },
   render(ctx, o) {
     ctx.save();

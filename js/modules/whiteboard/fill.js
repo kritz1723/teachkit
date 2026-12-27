@@ -7,6 +7,7 @@
 import { scaleList, rotateList } from '../../core/xform.js';
 import { uuid } from '../../core/scene.js';
 
+import { isClosed } from './shapes.js';
 export const FILL_COLORS = ['#ffe066', '#74c0fc', '#8ce99a', '#ffa8a8', '#b197fc', '#ffc078', '#dee2e6', '#1d1d1f'];
 
 // ---------- pure raster helpers (tested in tests/fill.test.js) ----------
@@ -157,6 +158,7 @@ function inside(o, x, y) {
 
 export const fillType = {
   zIndex: () => 0, // under ink and shapes
+  cuttable: true, inArea: (o, x, y) => inside(o, x, y),
   colors: FILL_COLORS,
   prepare(o) { return { path: pathOf(o), bounds: boundsOf(o) }; },
   render(ctx, o, c) { ctx.fillStyle = o.color; ctx.fill(c.path, 'evenodd'); },
@@ -190,7 +192,7 @@ export class FillTool {
     const prev = app.objectAt(x, y, 0, 'select', (o) => o.type === 'fill');
     if (prev) { if (prev.color !== color) app.updateObjects([{ id: prev.id, patch: { color } }]); return true; }
     // a rectangle or ellipse round the tap: fill the box itself
-    const box = app.objectAt(x, y, 0, 'select', (o) => o.type === 'shape' && (o.kind === 'rect' || o.kind === 'ellipse'));
+    const box = app.objectAt(x, y, 0, 'select', (o) => o.type === 'shape' && isClosed(o));
     if (box && !this.inkInside(box, x, y)) { app.updateObjects([{ id: box.id, patch: { fill: color } }]); return true; }
     const paths = this.region(x, y);
     if (!paths) return false;

@@ -5,6 +5,8 @@ import { uuid } from '../../core/scene.js';
 const LH = 1.25;
 
 export const textType = {
+  weight: () => ({ k: 'size', list: [18, 28, 36, 44, 64] }),
+  cuttable: true,
   prepare(o) {
     const lines = String(o.text).split('\n');
     const w = Math.max(4, ...lines.map((l) => measure(l, o.size)));
@@ -26,7 +28,7 @@ export const textType = {
       onCommit: (t) => {
         if (!app.byId(o.id)) return;
         if (!t.trim()) app.deleteObjects([o.id]);
-        else if (t !== o.text) app.updateObjects([{ id: o.id, patch: { text: t } }]);
+        else if (t !== o.text) app.updateObjects([{ id: o.id, patch: { text: t, ...(o.cut ? { cut: undefined } : {}) } }]);
       },
     });
   },

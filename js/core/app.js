@@ -13,9 +13,13 @@
 //   ready(o, app)              -> promise once its picture can be drawn (exports wait for it)
 //   snap(o)                    -> {x,y} anchor to keep on the grid while moving
 //   zIndex(o)                  0 = under ink, 1 = normal
+//   weight(o)                  { k, list }: the field that holds its thickness (or letter size), five steps
+//   tapPick                    true: a tap with a pen picks it up (see tapPick below)
+//   cuttable                   true: the eraser may take part of it (core/cut.js)
 //   erasable                   false to protect from the eraser (default true)
 //   migrate(o, fromVersion)
 import { Bus } from './events.js';
+import { withCuts } from './cut.js';
 import { Settings } from './settings.js';
 import { newNote, newPage, uuid } from './scene.js';
 import { History, touchedIds, pageOfCmd, removeCmd } from './history.js';
@@ -88,7 +92,7 @@ export class App {
   get page() { return this.note.pages[this.pageIndex]; }
 
   use(mod) { mod.install(this); if (!this.note.modules.includes(mod.id)) this.note.modules.push(mod.id); return this; }
-  registerType(name, hooks) { this.types.set(name, hooks); }
+  registerType(name, hooks) { this.types.set(name, hooks.cuttable ? withCuts(hooks) : hooks); }
   registerTool(tool) { this.tools.set(tool.id, tool); if (tool.inToolbar !== false) this.toolOrder.push(tool.id); }
 
   // ---- subject kits (Settings > Subject kits) ----
@@ -122,7 +126,7 @@ export class App {
     if (!this.tools.has(id) || !this.kitOn(this.tools.get(id).kit)) return;
     if (id !== 'select' && this.selection.size) this.selection.clear();
     this.tool?.deactivate?.();
-    this.tool = this.tools.get(id); this.toolId = id;
+    this.tool = this.tools.get(id); this.toolId = id; this.bus.emit('tool', id);
     this.setCursor(null);
     this.bus.emit('ui'); this.invalidate('overlay');
   }
@@ -205,9 +209,10 @@ export class App {
   }
 
   // Delete objects plus whatever depends on them (connectors removed, wires detached).
-  deleteObjects(ids) {
+  deleteObjects(ids) { const cmds = this.deleteCmds(ids); if (cmds.length) this.exec({ op: 'batch', cmds }); }
+  deleteCmds(ids) {
     ids = new Set(ids);
-    if (!ids.size) return;
+    if (!ids.size) return [];
     const pid = this.page.id, updates = [];
     for (const o of this.page.objects) {
       if (ids.has(o.id)) continue;
@@ -216,7 +221,7 @@ export class App {
       else if (r) updates.push({ op: 'update', page: pid, id: o.id, before: pick(o, Object.keys(r)), after: r });
     }
     const rm = removeCmd(this.note, pid, ids);
-    this.exec({ op: 'batch', cmds: [...updates, ...(rm.op === 'batch' ? rm.cmds : [rm])] });
+    return [...updates, ...(rm.op === 'batch' ? rm.cmds : [rm])];
   }
 
   // Pictures used by objects (e.g. a clip from a book), kept in the board itself so saved files and
@@ -355,6 +360,14 @@ export class App {
     return { objs, assets };
   }
 
+  // A tap on something that was put on the board (a picture, a simulation, a graph...: types with
+  // `tapPick`) picks it up with the select tool, so its controls show, even while a pen is in use.
+  // Dragging still draws on it, and a dot made while writing stays a dot.
+  tapPick(pt, also) { // also: another type this tool may pick
+    const l = this.page.objects.filter((o) => (o.type === also || this.types.get(o.type)?.tapPick) && !o.locked && !this.hidden.has(o.id) && !this.partly.has(o.id));
+    return l.reverse().find((o) => this.types.get(o.type).hitTest(o, pt.x, pt.y, 0, this, 'select')) || null;
+  }
+  pickUp(o) { if (this.toolId !== 'select') this.setTool('select'); if (this.selection.size !== 1 || !this.selection.has(o.id)) this.select([o.id]); }
   select(ids) { this.selection = this.withGroups(ids); this.bus.emit('ui'); this.invalidate('overlay'); }
   selectedObjects() { return [...this.selection].map((id) => this.byId(id)).filter(Boolean); }
 
@@ -546,7 +559,7 @@ export class App {
   fitTo(b, { pad = 30, max = 1.5, below = 0 } = {}) {
     if (!b) return;
     const { w, h } = this.layers, phone = w <= 900;
-    const left = 70, right = 20, top = phone ? 90 : 96, bottom = (phone ? 190 : 90) + below;
+    const left = w > 1100 ? 250 : 70, right = 20, top = phone ? 90 : 96, bottom = (phone ? 190 : 90) + below;
     const aw = Math.max(100, w - left - right), ah = Math.max(100, h - top - bottom);
     const bw = b.x1 - b.x0 + 2 * pad, bh = b.y1 - b.y0 + 2 * pad;
     const zoom = Math.max(0.3, Math.min(max, aw / bw, ah / bh)), v = this.page.view;
