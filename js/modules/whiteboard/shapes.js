@@ -3,15 +3,15 @@ import { distToSeg } from '../../core/geom.js';
 import { turn, toLocal, toWorld, boxBounds, drawTurned, scaleBox, rotateBox } from '../../core/xform.js';
 import { icons } from '../../core/icons.js';
 import { uuid } from '../../core/scene.js';
+import { isSolid, solid, SOLID_KINDS } from './solids.js';
 
 const headLen = (w) => Math.max(10, w * 4);
 // corners as fractions of the box
 const STAR = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.4 : 1; return [r * Math.cos(a), r * Math.sin(a)]; }).map(([x, y]) => [(x / 0.95106 + 1) / 2, (y + 1) / 1.80902]);
 const CORNERS = { rect: [[0, 0], [1, 0], [1, 1], [0, 1]], triangle: [[0.5, 0], [1, 1], [0, 1]], diamond: [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]], parallelogram: [[0.25, 0], [1, 0], [0.75, 1], [0, 1]], star: STAR };
 const cornersOf = (o) => CORNERS[o.kind].map(([x, y]) => [o.x + x * o.w, o.y + y * o.h]);
-export const isClosed = (o) => o.kind in CORNERS || o.kind === 'ellipse' || o.kind === 'cylinder'; // can be filled
+export const isClosed = (o) => o.kind in CORNERS || o.kind === 'ellipse' || isSolid(o); // can be filled
 const isBox = (o) => isClosed(o) || o.kind === 'axes';
-const rimOf = (o) => Math.min(o.w * 0.17, o.h * 0.3); // half-height of a cylinder's round top
 // graph axes: an L (origin bottom left) or a cross (origin in the middle), arrowheads, x and y labels
 const isAxes = (o) => o.kind === 'axes';
 const axesOrigin = (o) => (o.axes === 'cross' ? [o.x + o.w / 2, o.y + o.h / 2] : [o.x, o.y + o.h]);
@@ -21,6 +21,7 @@ const lw = (o) => (isBox(o) ? o.sw ?? 2 : o.w);
 //   heads: 'end' | 'start' | 'both'   (arrows; default 'end')
 //   head:  'fill' | 'open' | 'mid'    (filled triangle, open V, or arrowheads part-way along)
 //   dash:  'solid' | 'dash' | 'dot'   (any shape)
+//   back:  'dash' | 'none'           (3D shapes: edges behind; missing = an early cylinder, plain and unshaded)
 //   cx, cy: control point of a curved line or arrow (quadratic curve)
 const curved = (o) => !isBox(o) && Number.isFinite(o.cx) && Number.isFinite(o.cy);
 const at = (o, t) => {
@@ -66,11 +67,10 @@ function build(o) {
   if (isBox(o)) {
     if (o.kind === 'rect') path.rect(o.x, o.y, o.w, o.h);
     else if (CORNERS[o.kind]) { cornersOf(o).forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath(); }
-    else if (o.kind === 'cylinder') {
-      const e = rimOf(o), mx = o.x + o.w / 2, rx = o.w / 2;
-      path.moveTo(o.x, o.y + e); path.ellipse(mx, o.y + e, rx, e, 0, Math.PI, Math.PI * 2); path.lineTo(o.x + o.w, o.y + o.h - e);
-      path.ellipse(mx, o.y + o.h - e, rx, e, 0, 0, Math.PI); path.closePath();
-      head.ellipse(mx, o.y + e, rx, e, 0, 0, Math.PI); // front edge of the top
+    else if (isSolid(o)) {
+      const s = solid(o), add = (p, l) => l.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))), back = new Path2D();
+      add(path, s.edge); path.closePath(); s.lines.forEach((l) => add(head, l)); s.back.forEach((l) => add(back, l));
+      return { path, head, back, round: s.round, faces: s.faces.map(([l, shade]) => { const p = new Path2D(); add(p, l); p.closePath(); return [p, shade]; }), open: false };
     } else path.ellipse(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2, 0, 0, Math.PI * 2);
     return { path, head, open: false };
   }
@@ -111,6 +111,19 @@ function bounds(o) {
   return { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad };
 }
 
+// Light from the upper left on a filled 3D shape. Drawn as it is on dark boards too (ctx.dark off).
+function shade(ctx, o, c) {
+  const dark = ctx.dark, k = o.fill === true ? 0.6 : 1, tone = (v) => (v > 0 ? `rgba(0,0,0,${v * k})` : `rgba(255,255,255,${-v * k})`);
+  ctx.save(); ctx.dark = false;
+  if (c.round) {
+    const g = ctx.createLinearGradient(o.x, o.y, o.x + o.w, o.y + (o.kind === 'sphere' ? o.h : 0));
+    for (const [t, v] of [[0, 0.06], [0.3, -0.35], [0.6, 0.02], [1, 0.26]]) g.addColorStop(t, tone(v));
+    ctx.fillStyle = g; ctx.fill(c.path);
+  }
+  for (const [p, v] of c.faces) { ctx.fillStyle = tone(v); ctx.fill(p); }
+  ctx.restore(); ctx.dark = dark;
+}
+
 export function renderShape(ctx, o, c) {
   ctx.save();
   const w = lw(o);
@@ -119,11 +132,15 @@ export function renderShape(ctx, o, c) {
   if (o.fill && isBox(o)) {
     if (typeof o.fill === 'string') { ctx.fillStyle = o.fill; ctx.fill(c.path); ctx.fillStyle = o.color; } // paint fill
     else { ctx.globalAlpha = 0.18; ctx.fill(c.path); ctx.globalAlpha = 1; }
+    if (isSolid(o) && o.back) shade(ctx, o, c);
+  }
+  if (c.back && o.back === 'dash') { // edges behind: thinner and dashed
+    ctx.save(); ctx.lineWidth = Math.max(1, w * 0.6); ctx.globalAlpha = 0.65; ctx.setLineDash([w + 3, w + 4]); ctx.stroke(c.back); ctx.restore();
   }
   if (o.dash === 'dash') ctx.setLineDash([w * 3 + 4, w * 2 + 5]);
   else if (o.dash === 'dot') ctx.setLineDash([0.01, w * 2 + 4]);
   ctx.stroke(c.path);
-  if (o.kind === 'cylinder') ctx.stroke(c.head);
+  if (isSolid(o)) ctx.stroke(c.head);
   ctx.setLineDash([]);
   if (isAxes(o)) {
     ctx.stroke(c.head);
@@ -142,13 +159,11 @@ const ring = (p) => p.map((q, i) => [...q, ...p[(i + 1) % p.length]]);
 const arcOf = (cx, cy, rx, ry, a, b, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const t = a + ((b - a) * i) / n; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; });
 function edgeOf(o) {
   if (CORNERS[o.kind]) return cornersOf(o);
-  const mx = o.x + o.w / 2, rx = o.w / 2, e = rimOf(o);
-  if (o.kind === 'ellipse') return arcOf(mx, o.y + o.h / 2, rx, o.h / 2, 0, Math.PI * 2, 48);
-  return [...arcOf(mx, o.y + e, rx, e, Math.PI, Math.PI * 2), ...arcOf(mx, o.y + o.h - e, rx, e, 0, Math.PI)];
+  return isSolid(o) ? solid(o).edge : arcOf(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2, 0, Math.PI * 2, 48);
 }
 function outline(o) {
   const l = ring(edgeOf(o));
-  if (o.kind === 'cylinder') { const p = arcOf(o.x + o.w / 2, o.y + rimOf(o), o.w / 2, rimOf(o), 0, Math.PI); p.slice(1).forEach((q, i) => l.push([...p[i], ...q])); }
+  if (isSolid(o)) for (const p of solid(o).lines) p.slice(1).forEach((q, i) => l.push([...p[i], ...q]));
   return l;
 }
 function insideShape(o, x, y) {
@@ -214,14 +229,17 @@ export const shapeType = {
 export const SHAPE_KINDS = [
   { id: 'line', label: 'Line', icon: icons.line }, { id: 'arrow', label: 'Arrow', icon: icons.arrow },
   { id: 'rect', label: 'Rectangle', icon: icons.rect }, { id: 'ellipse', label: 'Circle or ellipse', icon: icons.ellipse },
-  ...[['cylinder', 'Cylinder', '<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6v12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500V6"/>'], ['triangle', 'Triangle', '<path d="M12 4.500l8.500 15h-17z"/>'], ['diamond', 'Diamond', '<path d="M12 3.500l8.500 8.500-8.500 8.500L3.500 12z"/>'],
+  ...[['triangle', 'Triangle', '<path d="M12 4.500l8.500 15h-17z"/>'], ['diamond', 'Diamond', '<path d="M12 3.500l8.500 8.500-8.500 8.500L3.500 12z"/>'],
     ['parallelogram', 'Parallelogram', '<path d="M7.500 6h13.500l-4.500 12H3z"/>'], ['star', 'Star', '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6-4.400-4.200 6-.8z"/>']]
     .map(([id, label, d]) => ({ id, label, icon: `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` })),
   { id: 'axes', label: 'Graph axes (x and y)', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16h16M3 5l2-2 2 2M19 17l2 2-2 2"/></svg>' },
+  ...SOLID_KINDS,
 ];
 
 const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const OPTION_ICONS = {
+  'back:dash': ic('<path d="M4 9h11v11H4zM4 9l5-5h11v11l-5 5M15 9l5-5"/><path d="M9 4v11h11M9 15l-5 5" stroke-width="1.300" stroke-dasharray="1.500 2.500"/>'),
+  'back:none': ic('<path d="M4 9h11v11H4zM4 9l5-5h11v11l-5 5M15 9l5-5"/>'),
   'fill:none': ic('<rect x="5" y="5" width="14" height="14" rx="2"/>'),
   'fill:light': ic('<rect x="5" y="5" width="14" height="14" rx="2" style="fill:currentColor;fill-opacity:.25"/>'),
   'fill:solid': ic('<rect x="5" y="5" width="14" height="14" rx="2" style="fill:currentColor"/>'),
@@ -240,6 +258,7 @@ const OPTION_ICONS = {
   'bend:curved': ic('<path d="M4 18C6 8 14 4 20 6"/>'),
 };
 const OPTION_LABELS = {
+  'back:dash': 'Show the edges behind, dashed', 'back:none': 'Hide the edges behind',
   'fill:none': 'Outline only', 'fill:light': 'Light fill', 'fill:solid': 'Solid fill',
   'heads:end': 'Head at the end', 'heads:start': 'Head at the start', 'heads:both': 'Heads at both ends',
   'head:fill': 'Filled head', 'head:open': 'Open head', 'head:mid': 'Head in the middle (current, rays)',
@@ -247,8 +266,8 @@ const OPTION_LABELS = {
   'axes:l': 'Axes as an L (origin bottom left)', 'axes:cross': 'Axes crossing (four quadrants)',
   'bend:straight': 'Straight', 'bend:curved': 'Curved: draw the line, then click or drag where it should bend',
 };
-export const SHAPE_DEFAULTS = { heads: 'end', head: 'fill', dash: 'solid', bend: 'straight', axes: 'l', fill: 'none' };
-const GROUP_LABELS = { fill: 'Fill', heads: 'Arrowhead', head: 'Style of head', dash: 'Line', bend: 'Bend', axes: 'Axes' };
+export const SHAPE_DEFAULTS = { heads: 'end', head: 'fill', dash: 'solid', bend: 'straight', axes: 'l', fill: 'none', back: 'dash' };
+const GROUP_LABELS = { back: 'Edges behind', fill: 'Fill', heads: 'Arrowhead', head: 'Style of head', dash: 'Line', bend: 'Bend', axes: 'Axes' };
 
 export class ShapeTool {
   tapPicks = true; picksType = 'shape'; // a tap on a shape picks it, to change it
@@ -256,8 +275,8 @@ export class ShapeTool {
   get st() { return this.app.style[this.id]; }
   options() {
     const st = this.st, kind = st.kind, line = kind === 'line' || kind === 'arrow';
-    const groups = kind === 'axes' ? ['axes'] : [...(isClosed(st) ? ['fill'] : []), ...(kind === 'arrow' ? ['heads', 'head'] : []), 'dash', ...(line ? ['bend'] : [])];
-    const values = { fill: ['none', 'light', 'solid'], heads: ['end', 'start', 'both'], head: ['fill', 'open', 'mid'], dash: ['solid', 'dash', 'dot'], bend: ['straight', 'curved'], axes: ['l', 'cross'] };
+    const groups = kind === 'axes' ? ['axes'] : [...(isClosed(st) ? ['fill'] : []), ...(isSolid(st) ? ['back'] : []), ...(kind === 'arrow' ? ['heads', 'head'] : []), 'dash', ...(line ? ['bend'] : [])];
+    const values = { back: ['dash', 'none'], fill: ['none', 'light', 'solid'], heads: ['end', 'start', 'both'], head: ['fill', 'open', 'mid'], dash: ['solid', 'dash', 'dot'], bend: ['straight', 'curved'], axes: ['l', 'cross'] };
     const sets = groups.map((g) => ({ label: GROUP_LABELS[g], actions: values[g].map((v) => ({ act: g + ':' + v, label: OPTION_LABELS[g + ':' + v], icon: OPTION_ICONS[g + ':' + v], on: (st[g] || SHAPE_DEFAULTS[g]) === v })) }));
     return { kinds: this.kinds, colors: this.colors, widths: this.widths, sets };
   }
@@ -300,6 +319,7 @@ export class ShapeTool {
     const box = { type: 'shape', kind, x: Math.min(a.x, a.x + dw), y: Math.min(a.y, a.y + dh), w: Math.abs(dw), h: Math.abs(dh), rot: 0, color: st.color, sw: st.w };
     if (kind === 'axes') { if (st.axes === 'cross') box.axes = 'cross'; return box; }
     if (st.dash && st.dash !== 'solid') box.dash = st.dash;
+    if (isSolid(st)) box.back = st.back || 'dash';
     if (st.fill === 'light') box.fill = true; else if (st.fill === 'solid') box.fill = st.color;
     return box;
   }

@@ -38,8 +38,9 @@ export class UI {
     app.bus.on('tool', () => { this.optsShut = false; });
     new ResizeObserver(() => this.placeOpts()).observe(this.opts); addEventListener('resize', () => this.placeOpts());
     addEventListener('pointermove', (e) => { if (!e.buttons) this.opts.classList.remove('busy'); }, true); // a lift that never came
-    // while the pen is down the options step back; on a small screen a tool's options close
-    app.board.addEventListener('pointerdown', (e) => { if (e.button === 2) return; this.opts.classList.add('busy'); if (innerWidth <= 900 && !this.opts.classList.contains('picked')) { this.optsShut = true; this.opts.hidden = true; } }, true);
+    // once a tool is used its options close (press its button to open them again); those of a picked
+    // thing hide while the pen is down
+    app.board.addEventListener('pointerdown', (e) => { if (e.button === 2) return; this.opts.classList.add('busy'); this.optsShut = true; if (!this.opts.classList.contains('picked')) this.opts.hidden = true; }, true);
     for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { this.opts.classList.remove('busy'); requestAnimationFrame(() => this.placeOpts()); }, true);
     app.bus.on('input', () => this.refreshStatus());
     app.bus.on('save', () => this.refreshSave());
@@ -83,7 +84,7 @@ export class UI {
     const o = t.options ? t.options() : { kinds: t.kinds, colors: t.colors, widths: t.widths };
     const parts = [];
     if (a.pens?.now) parts.push(a.pens.html());
-    if (o.kinds) parts.push(o.kinds.map((k) => this.btn('kind', k.icon, k.label, { text: k.text, on: (o.kind ?? st.kind) === k.id, arg: k.id })).join(''));
+    if (o.kinds) parts.push(o.kinds.map((k, i) => (k.group && k.group !== o.kinds[i - 1]?.group ? `<b class="cap">${esc(k.group)}</b>` : '') + this.btn('kind', k.icon, k.label, { text: k.text, on: (o.kind ?? st.kind) === k.id, arg: k.id })).join(''));
     if (o.colors) parts.push(o.colors.map((c) =>
       `<button class="sw${(o.color ?? st.color) === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${a.toolId === 'sticky' || a.toolId === 'cover' ? c : a.ink(c)}" title="Colour" aria-label="Colour ${c}"></button>`).join(''));
     if (o.widths) parts.push(o.widths.map((w, i) =>
@@ -95,7 +96,8 @@ export class UI {
     this.opts.innerHTML = parts.map((p) => `<div class="og">${p}</div>`).join('<span class="sep"></span>');
     const picked = a.toolId === 'select' && a.selection.size > 0;
     this.opts.classList.toggle('picked', picked);
-    this.opts.hidden = !parts.length || ((this.optsShut || !this.more.el.hidden) && !picked);
+    const using = picked && a.selectedObjects().every((o) => a.inUse(o)); // a simulation that is running
+    this.opts.hidden = !parts.length || using || ((this.optsShut || !this.more.el.hidden) && !picked);
     this.placeOpts();
   }
 

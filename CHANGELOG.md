@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### 3D shapes, and options that get out of the way
+- **3D shapes in Shapes**: cube or box, cylinder, cone, sphere, half sphere, cone with its top cut off, pyramid,
+  triangular pyramid, triangular prism. Edges behind are dashed (or hidden); filled ones are shaded.
+- The options box closes as soon as you start using the tool, on every screen. Press the tool to open it again.
+- What you picked keeps its options until you move it; they come back when you let go. A simulation that is
+  running shows without its blue frame and options; its settings stay open.
+- For developers: shape field `back`, type hook `inUse`, geometry in `js/modules/whiteboard/solids.js`.
+
 - On a phone, the Select options close once you choose box or loop, so they do not cover the board.
 
 ### More tools, pins and new tool pictures

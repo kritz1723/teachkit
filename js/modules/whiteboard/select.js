@@ -93,7 +93,7 @@ export class SelectTool {
     const a = this.app;
     if (this.handles()) return null;
     const objs = a.selectedObjects().filter((o) => o.type !== 'connector');
-    if (!objs.length || objs.some((o) => o.locked)) return null;
+    if (!objs.length || objs.some((o) => o.locked || a.inUse(o))) return null;
     const types = objs.map((o) => a.types.get(o.type));
     if (!types.every((t) => t?.scale)) return null;
     const bs = objs.map((o) => a.prep(o).bounds);

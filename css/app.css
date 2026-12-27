@@ -40,7 +40,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #opts { left: 72px; top: 64px; right: auto; bottom: auto; display: block; width: 168px; padding: 8px; max-height: calc(100% - 76px); overflow-y: auto; scrollbar-width: none; transition: opacity .12s; }
 #opts.picked { display: flex; flex-wrap: wrap; width: max-content; max-width: min(700px, calc(100% - 72px)); padding: 4px; } #opts.picked .og { display: contents; }
 @media (max-width: 900px) { #opts:not(.picked) .hint { display: none; } #opts.picked .sep { display: none; } }
-#opts.busy { opacity: .2; pointer-events: none; }
+#opts.busy { opacity: 0; pointer-events: none; }
 #opts:not(.picked) .og { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 2px; }
 #opts:not(.picked) .og .sw { margin: 7px 0; } #opts:not(.picked) .og .fav, #opts:not(.picked) .og .txt { justify-self: center; } #opts:not(.picked) .og .txt { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-start; }
 #opts:not(.picked) .sep { display: block; width: auto; height: 1px; margin: 6px 2px; } #opts:not(.picked) .btn { width: 36px; height: 36px; } #opts:not(.picked) .btn.txt { width: auto; }
