@@ -348,8 +348,8 @@ export default {
     app.registerType('junction', junctionType);
     app.templates.push(...SAMPLES.map((t) => ({ ...t, kit: 'circuits' })));
     app.style.circuit = { kind: 'bulb', rot: 0 };
-    app.registerTool(new SymbolTool(app, { kit: 'circuits', id: 'circuit', label: 'Circuit parts (R rotates)', key: 'q', icon: icons.circuit }));
-    app.registerTool(new WireTool(app, { kit: 'circuits', id: 'wire', label: 'Wire (drag between part ends)', key: 'w', icon: icons.wire }));
+    app.registerTool(new SymbolTool(app, { kit: 'circuits', id: 'circuit', name: 'Circuit parts', about: 'Cell, bulb, switch, resistor: draw a circuit and run it', pinned: false, label: 'Circuit parts (R rotates)', key: 'q', icon: icons.circuit }));
+    app.registerTool(new WireTool(app, { kit: 'circuits', id: 'wire', name: 'Wire', about: 'Join the ends of circuit parts', pinned: false, label: 'Wire (drag between part ends)', key: 'w', icon: icons.wire }));
 
     const syms = (objs) => objs.filter((o) => o.type === 'symbol');
     const rotate = (objs) => app.updateObjects(syms(objs).filter((o) => !o.locked).map((o) => ({ id: o.id, patch: { rot: ((o.rot || 0) + 90) % 360 } })));

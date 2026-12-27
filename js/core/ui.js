@@ -2,6 +2,7 @@
 //   left rail = tools; top centre = options for the active tool; top right = board actions;
 //   bottom right = save state, undo/redo, pages, zoom.
 // A tool can describe its options statically (colors, widths, kinds) or via options().
+import { More, MORE } from './more.js';
 import { subjects, sections, partOptions, matches } from './catalog.js';
 import { icons } from './icons.js';
 import { PAPERS } from './ink.js';
@@ -31,6 +32,7 @@ export class UI {
     this.buildPager();
     this.buildPanel();
     this.buildMenu();
+    this.more = new More(app, this);
     app.bus.on('ui', () => this.refresh());
     app.bus.on('view', () => { this.refreshPager(); this.placeOpts(); });
     app.bus.on('tool', () => { this.optsShut = false; });
@@ -55,10 +57,13 @@ export class UI {
 
   refresh() {
     const a = this.app;
-    this.rail.innerHTML = a.visibleTools.map((id) => {
-      const x = a.tools.get(id);
-      return this.btn('tool', x.icon, x.label, { on: id === a.toolId, arg: id, key: x.key?.toUpperCase() });
-    }).join('');
+    const { items, extra } = this.more.rail(), y = this.rail.scrollTop, one = (id) => {
+      const x = a.tools.get(id), c = a.style[id]?.color;
+      if (!x) { const e = this.more.entry(id); return this.btn('pinned', e.icon, e.label, { arg: id }); }
+      return this.btn('tool', x.icon, x.label, { on: id === a.toolId, arg: id, key: x.key?.toUpperCase() }).replace('<button', `<button${c ? ` style="--tc:${a.ink(c)}"` : ''}`);
+    };
+    this.rail.innerHTML = [...items, ...extra].map(one).join('') + this.btn('more', MORE, 'More tools: find any tool, choose what stays here', { on: !this.more.el.hidden });
+    this.rail.scrollTop = y;
     this.refreshOpts();
     this.top.innerHTML = `
       ${this.btn('menu', icons.board, 'Board: save, open, image, new', { on: !this.menu.hidden })}
@@ -90,7 +95,7 @@ export class UI {
     this.opts.innerHTML = parts.map((p) => `<div class="og">${p}</div>`).join('<span class="sep"></span>');
     const picked = a.toolId === 'select' && a.selection.size > 0;
     this.opts.classList.toggle('picked', picked);
-    this.opts.hidden = !parts.length || (this.optsShut && !picked);
+    this.opts.hidden = !parts.length || ((this.optsShut || !this.more.el.hidden) && !picked);
     this.placeOpts();
   }
 
@@ -348,12 +353,17 @@ export class UI {
       <div class="acts recent">${list.slice(0, 12).map((n) => `<button class="act" data-act="open" data-arg="${esc(n.id)}"><span>${esc(n.title || 'Untitled board')}</span><small>${esc(when(n.updated))}</small></button>`).join('')}</div>` : '';
   }
 
+  closePanels() { this.panel.hidden = this.menu.hidden = this.ins.hidden = true; }
+
   click(e) {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const a = this.app, t = a.tool, { act, arg } = b.dataset;
+    if (act !== 'more') this.more.show(false);
     switch (act) {
       case 'tool': if (arg === a.toolId && !a.selection.size) { this.optsShut = !this.optsShut; this.refresh(); } else a.setTool(arg); break;
+      case 'more': this.more.show(this.more.el.hidden); break;
+      case 'pinned': this.more.use(arg); break;
       case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; this.refresh(); break;
       case 'color': if (t.onColor) t.onColor(arg); else a.style[a.toolId].color = arg; this.refresh(); break;
       case 'width': if (t.onWidth) t.onWidth(+arg); else a.style[a.toolId].w = +arg; this.refresh(); break;

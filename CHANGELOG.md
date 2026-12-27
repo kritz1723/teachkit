@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### More tools, pins and new tool pictures
+- **More (three dots) at the end of the toolbar**: every tool and everything in Insert in one searchable list. Tap
+  to use it; tap its pin to keep it on the toolbar, and move pinned tools up or down. Kept in this browser.
+  "Back to the usual toolbar" undoes it. A tool in use that is not pinned shows on the toolbar while you use it.
+- Connector, laser pointer, circuit parts and wire now start in More. Their keys (C, K, Q, W) still work.
+- **New coloured pictures for the tools**: a pen and a highlighter that show their colour, a pink eraser, a tipping
+  paint can, a yellow note, a bulb for circuits. Drawn for ChalkLab.
+
 ### Options beside the tool, part eraser, more shapes
 - **Options sit right beside what they belong to**: in a box next to the button of the tool in use (press the
   button again to put it away; on a small screen it closes when you start drawing), and next to the thing you

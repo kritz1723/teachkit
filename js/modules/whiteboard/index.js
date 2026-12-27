@@ -62,18 +62,18 @@ export default {
       stamp: { color: PEN_COLORS[3], w: 40, kind: 'tick' },
     });
     app.registerTool(new SelectTool(app, { id: 'select', label: 'Select and move', key: 'v', icon: icons.select, colors: PEN_COLORS }));
-    app.registerTool(new StrokeTool(app, { id: 'pen', kind: 'pen', label: 'Pen', key: 'p', icon: icons.pen, colors: PEN_COLORS, widths: [1.5, 3, 6] }));
-    app.registerTool(new StrokeTool(app, { id: 'highlighter', kind: 'hl', label: 'Highlighter', key: 'l', icon: icons.highlighter, colors: HL_COLORS, widths: [12, 22, 36] }));
-    app.registerTool(new EraserTool(app, { id: 'eraser', label: 'Eraser (ink, shapes, text)', key: 'e', icon: icons.eraser, widths: [12, 24, 48] }));
-    const shapes = new ShapeTool(app, { id: 'shapes', label: 'Shapes and graph axes (Shift keeps them straight)', key: 's', icon: icons.shapes, colors: PEN_COLORS, widths: [1.5, 3, 6] });
+    app.registerTool(new StrokeTool(app, { id: 'pen', name: 'Pen', about: 'Write and draw', kind: 'pen', label: 'Pen', key: 'p', icon: icons.pen, colors: PEN_COLORS, widths: [1.5, 3, 6] }));
+    app.registerTool(new StrokeTool(app, { id: 'highlighter', name: 'Highlighter', about: 'Mark over writing', kind: 'hl', label: 'Highlighter', key: 'l', icon: icons.highlighter, colors: HL_COLORS, widths: [12, 22, 36] }));
+    app.registerTool(new EraserTool(app, { id: 'eraser', name: 'Eraser', about: 'Rub out part of a drawing, or the whole stroke', label: 'Eraser (ink, shapes, text)', key: 'e', icon: icons.eraser, widths: [12, 24, 48] }));
+    const shapes = new ShapeTool(app, { id: 'shapes', name: 'Shapes', about: 'Lines, arrows, boxes, circles, cylinder, graph axes', label: 'Shapes and graph axes (Shift keeps them straight)', key: 's', icon: icons.shapes, colors: PEN_COLORS, widths: [1.5, 3, 6] });
     app.registerTool(shapes);
     app.bus.on('escape', () => { shapes.bendId = null; app.invalidate('overlay'); });
     app.bus.on('view', () => { if (shapes.bendId && !app.byId(shapes.bendId)) shapes.bendId = null; });
-    app.registerTool(new TextTool(app, { id: 'text', label: 'Text', key: 't', icon: icons.text, colors: PEN_COLORS, widths: [18, 28, 44] }));
-    app.registerTool(new FillTool(app, { id: 'fill', label: 'Paint fill (tap inside a closed area)', key: 'b', icon: icons.fill, colors: FILL_COLORS }));
-    app.registerTool(new StickyTool(app, { id: 'sticky', label: 'Sticky note', key: 'n', icon: icons.sticky, colors: STICKY_COLORS }));
-    app.registerTool(new ConnectorTool(app, { id: 'connector', label: 'Connector (drag between notes or boxes)', key: 'c', icon: icons.connector, colors: PEN_COLORS }));
-    app.registerTool(new LaserTool(app, { id: 'laser', label: 'Laser pointer and magic ink', key: 'k', icon: icons.laser, colors: ['#d62828', '#1f5bd8', '#2a9d3a', '#f08c00'] }));
+    app.registerTool(new TextTool(app, { id: 'text', name: 'Text', about: 'Type on the board', label: 'Text', key: 't', icon: icons.text, colors: PEN_COLORS, widths: [18, 28, 44] }));
+    app.registerTool(new FillTool(app, { id: 'fill', name: 'Paint fill', about: 'Pour colour into a closed area', label: 'Paint fill (tap inside a closed area)', key: 'b', icon: icons.fill, colors: FILL_COLORS }));
+    app.registerTool(new StickyTool(app, { id: 'sticky', name: 'Sticky note', about: 'A coloured note to move about', label: 'Sticky note', key: 'n', icon: icons.sticky, colors: STICKY_COLORS }));
+    app.registerTool(new ConnectorTool(app, { id: 'connector', name: 'Connector', about: 'An arrow that stays joined to notes and boxes', pinned: false, label: 'Connector (drag between notes or boxes)', key: 'c', icon: icons.connector, colors: PEN_COLORS }));
+    app.registerTool(new LaserTool(app, { id: 'laser', name: 'Laser pointer', about: 'Point at things; magic ink that fades away', pinned: false, label: 'Laser pointer and magic ink', key: 'k', icon: icons.laser, colors: ['#d62828', '#1f5bd8', '#2a9d3a', '#f08c00'] }));
     app.registerTool(new StampTool(app, { id: 'stamp', label: 'Stamps', icon: STAMP_ICON, colors: PEN_COLORS, widths: [26, 40, 70] }));
     app.setTool('pen');
   },
