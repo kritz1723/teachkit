@@ -16,6 +16,7 @@ export class Inspector {
     el.id = 'inspect'; el.hidden = true; el.setAttribute('aria-label', 'Controls');
     app.root.appendChild(el);
     for (const n of ['ui', 'change']) app.bus.on(n, () => this.refresh());
+    app.bus.on('used', (o) => this.used(o));
     el.addEventListener('input', (e) => this.input(e));
     el.addEventListener('change', (e) => this.commit(e));
     el.addEventListener('focusout', () => setTimeout(() => this.refresh(), 0));
@@ -28,7 +29,7 @@ export class Inspector {
       const b = e.target.closest('[data-in]'), o = this.o;
       if (!b || !o) return;
       this.finish();
-      if (b.dataset.in === 'fold') { this.fold = !this.fold; el.classList.toggle('fold', this.fold); b.setAttribute('aria-expanded', !this.fold); return; }
+      if (b.dataset.in === 'fold') { this.auto = false; this.setFold(!this.fold); return; }
       this.type.action?.(this.app.byId(o.id), b.dataset.in, this.app, this);
       b.blur(); this.refresh();
     });
@@ -36,8 +37,18 @@ export class Inspector {
   get o() { const s = this.app.selectedObjects(); return s.length === 1 && this.app.hasControls(s[0]) ? s[0] : null; }
   get type() { return this.app.types.get(this.o?.type); }
 
+  setFold(f) { this.fold = f; this.el.classList.toggle('fold', f); this.el.querySelector('[data-in=fold]')?.setAttribute('aria-expanded', !f); }
+  // The buttons drawn on a thing were pressed (o), or it was tapped elsewhere (null): fold while covering it.
+  used(o) {
+    if (!o) { if (this.auto) { this.auto = false; this.setFold(false); } return; }
+    if (this.fold || this.el.hidden) return;
+    const v = this.app.view, a = v.toScreen(o.x, o.y), z = v.toScreen(o.x + (o.w || 0), o.y + (o.h || 0)), q = this.app.board.getBoundingClientRect(), r = this.el.getBoundingClientRect();
+    if (a.sx + q.left < r.right && z.sx + q.left > r.left && a.sy + q.top < r.bottom && z.sy + q.top > r.top) { this.auto = o.id; this.setFold(true); }
+  }
+
   refresh() {
     const o = this.o;
+    if (this.auto && this.auto !== o?.id) { this.auto = false; this.setFold(false); }
     if (!o) { if (!this.el.hidden) { this.finish(); this.el.hidden = true; this.sig = null; } return; }
     const c = this.type.controls(o, this.app), sig = JSON.stringify([o.id, c.title, c.rows.map((r) => [r.type, r.k, r.label, r.options, r.list, r.min, r.max, r.unit, r.color, !!r.remove])]);
     this.el.hidden = false;

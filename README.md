@@ -104,6 +104,10 @@ Google renames these pages now and then; the steps stay the same.
 2. In Meet, choose **Present → A tab** and pick the ChalkLab tab.
 3. Press **H** to hide the toolbar for a clean view.
 
+## Tool kits
+
+ChalkLab asks which tool kits you teach with the first time you open it, and which ones a new board uses. Change your usual set from Home, **My tool kits**, and the open board's from **Insert**, Change. Turning a kit off hides its tools only: what is on a board stays. Search in Insert or More also finds tools of kits that are off, and adds the kit when you tap one.
+
 ## Controls
 
 **Toolbar:** press a tool to open its options beside it. **More** (three dots) finds any tool; pin the ones you want to keep on the toolbar. The eraser has two ways: *Rub out part* and *Whole stroke*. Pick anything with Select to change its colour, thickness or fill.

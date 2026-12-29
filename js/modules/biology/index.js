@@ -1,4 +1,5 @@
 // Biology kit: labelled cell, heart and plant pictures, and Punnett squares.
+import { kitIcons } from '../../core/toolicons.js';
 import { addSims, insertSims } from '../sims/index.js';
 import { labelled, isOpen, flip, openNext, inside, box, HIDDEN, revealRow } from '../sims/labels.js';
 import { INK, SOFT, line, text } from '../sims/draw.js';
@@ -54,7 +55,7 @@ const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export default {
   id: 'biology',
   install(app) {
-    app.registerKit({ id: kit, label: 'Biology', about: 'Cells, heart and plants with labels to hide, Punnett squares' });
+    app.registerKit({ id: kit, label: 'Biology', icon: kitIcons.biology, about: 'Cells, heart and plants with labels to hide, Punnett squares' });
     addSims(BIOLOGY);
     insertSims(app, 'Biology', BIOLOGY, {
       animal: i('<path d="M12 3c6 0 9 4 9 9s-4 9-9 9-9-4-9-9 3-9 9-9z"/><circle cx="11" cy="11" r="3.200"/><path d="M15.500 16.500h.01M17 8.500h.01M7 16.500h.01"/>'), plantcell: i('<rect x="3" y="3" width="18" height="18" rx="3"/><rect x="10" y="7" width="8" height="10" rx="3"/><circle cx="6.500" cy="16" r="1.800"/><path d="M6 7h.01"/>'),

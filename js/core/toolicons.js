@@ -18,3 +18,13 @@ export const toolIcons = {
   circuit: s(`<path d="M2 22h7.500M18.500 22H26" stroke="#3b4048" stroke-width="2"/><path d="M14 3a7.500 7.500 0 0 1 4.300 13.600c-.8.700-1.100 1.400-1.100 2.400h-6.400c0-1-.3-1.700-1.100-2.400A7.500 7.500 0 0 1 14 3z" fill="#ffd84d" ${E}/><path d="M11.300 11.500l1.800 2.500 1-3 1 3 1.800-2.500" stroke="#b36b00" stroke-width="1.200"/><path d="M10.500 19h7v4.500a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z" fill="#9aa2ad" ${E}/>`),
   wire: s(`<path d="M5 22c9 1 3-16 18-16" stroke="#d62828" stroke-width="3"/><circle cx="5" cy="22" r="3" fill="#fff" stroke="#3b4048" stroke-width="1.800"/><circle cx="23" cy="6" r="3" fill="#fff" stroke="#3b4048" stroke-width="1.800"/>`),
 };
+// pictures of the tool kits
+export const kitIcons = {
+  physics: s(`<path d="M4 4h20" stroke="#3b4048" stroke-width="2"/><path d="M14 4v15" stroke="#9aa2ad" stroke-width="1.300" stroke-dasharray="2 2"/><path d="M14 4l7.500 14" stroke="#3b4048" stroke-width="1.500"/><circle cx="21.500" cy="19.500" r="4" fill="#e5383b" ${E}/><path d="M5 23a14 14 0 0 0 11 1.500" stroke="#1f5bd8" stroke-width="1.800"/>`),
+  maths: s(`<path d="M4 3v21h21z" fill="#8ec5ff" ${E}/><path d="M8.500 13.500v6h6z" fill="#fff" ${E}/><path d="M15 3.500h9M19.500 -1v9" transform="translate(0 2.500)" stroke="#d62828" stroke-width="2.200"/>`),
+  chemistry: s(`<path d="M11 3v7L4.500 21.500A2.500 2.500 0 0 0 6.700 25h14.600a2.500 2.500 0 0 0 2.200-3.500L17 10V3z" fill="#f4f6f8" ${E}/><path d="M7.800 16h12.400l3.300 5.500a2.500 2.500 0 0 1-2.200 3.500H6.700a2.500 2.500 0 0 1-2.200-3.500z" fill="#35b56a" ${E}/><path d="M9.500 3h9" stroke="#3b4048" stroke-width="2"/><circle cx="12" cy="20" r="1.300" fill="#fff" stroke="none"/><circle cx="16.500" cy="18.500" r="1" fill="#fff" stroke="none"/>`),
+  circuits: toolIcons.circuit,
+  biology: s(`<path d="M24 4C10 3 4 9 5 20c11 2 19-3 19-16z" fill="#4cc26b" ${E}/><path d="M3 25C8 17 13 12 19 8.500M9.500 16l-.5-5M13 12.500l6 1.500" stroke="#1d6b33" stroke-width="1.500"/>`),
+  languages: s(`<path d="M3 5h22v14H13l-6 5.500V19H3z" fill="#ffd84d" ${E}/><path d="M8 15.500l3-7.500 3 7.500M9 13h4M17 12.500a2 2 0 1 0 4 0a2 2 0 1 0-4 0M21 10v5.500" stroke="#3b4048" stroke-width="1.500"/>`),
+  humanities: s(`<circle cx="14" cy="14" r="11" fill="#6db9ff" ${E}/><path d="M8 5.500c4 0 6 1.500 5 4s-4 2-4 4.500 3 2 3 5-2 3.500-4 3A11 11 0 0 1 8 5.500zM19 8c3 0 5 3 5.600 5.500-1 2.500-2 5.500-4.600 6.500-2-1-1-3-2-5s0-6 1-7z" fill="#4cc26b" stroke="none"/><circle cx="14" cy="14" r="11" ${E}/>`),
+};

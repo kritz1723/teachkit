@@ -21,6 +21,7 @@
 //   migrate(o, fromVersion)
 import { Bus } from './events.js';
 import { withCuts } from './cut.js';
+import { boardKits, usualKits } from './kits.js';
 import { Settings } from './settings.js';
 import { newNote, newPage, uuid } from './scene.js';
 import { History, touchedIds, pageOfCmd, removeCmd } from './history.js';
@@ -100,27 +101,39 @@ export class App {
   // A kit is a set of subject tools (Circuits now, more later). Turning one off hides its tools,
   // samples and settings; its parts already on a board stay there and still draw.
   registerKit(kit) { this.kits.push(kit); }
-  kitOn(id) { return !id || !(this.settings.get().kitsOff || []).includes(id); }
-  setKit(id, on) {
-    const off = new Set(this.settings.get().kitsOff || []);
-    if (on) off.delete(id); else off.add(id);
-    this.settings.set('kitsOff', [...off]);
+  get usualKits() { return usualKits(this.kits.map((k) => k.id), this.settings.get().kitsOff); }
+  get activeKits() { return boardKits(this.kits.map((k) => k.id), this.settings.get().kitsOff, this.note?.kits); }
+  kitOn(id) { return !id || this.activeKits.includes(id); }
+  setKit(id, on) { this.setUsualKits(on ? [...this.usualKits, id] : this.usualKits.filter((x) => x !== id)); }
+  setUsualKits(ids) { this.settings.set('kitsOff', this.kits.map((k) => k.id).filter((id) => !ids.includes(id))); this.kitsChanged(); }
+  setBoardKits(ids) { this.note.kits = ids; this.note.updated = Date.now(); this.scheduleSave(200); this.kitsChanged(); this.bus.emit('boards'); }
+  kitsChanged() {
+    this._kits = this.activeKits.join();
     if (!this.kitOn(this.tools.get(this.toolId)?.kit)) this.setTool(this.tools.has('pen') ? 'pen' : this.toolOrder[0]);
-    this.bus.emit('kits', { id, on });
+    this.bus.emit('kits');
     this.bus.emit('ui');
   }
+
   get visibleTools() { return this.toolOrder.filter((id) => this.kitOn(this.tools.get(id).kit)); }
   get visibleInserts() { return this.inserts.filter((t) => this.kitOn(t.kit)); }
-  get visibleTemplates() { return this.templates.filter((t) => this.kitOn(t.kit)); }
+  get visibleTemplates() { return this.templates.filter((t) => !t.kit || this.usualKits.includes(t.kit)); } // they open as boards with the usual kits
 
   // Run one of the Insert tools. Says what it put on the page, if anything.
   useInsert(id) {
     const x = this.inserts.find((q) => q.id === id), page = this.page, had = new Set(page.objects.map((o) => o.id));
     if (!x) return false;
+    this.settings.set('insRecent', [id, ...(this.settings.get().insRecent || []).filter((r) => r !== id)].slice(0, 12));
     x.run(this);
     const added = this.page === page ? page.objects.filter((o) => !had.has(o.id)).map((o) => o.id) : [];
     if (added.length) this.bus.emit('inserted', added);
     return true;
+  }
+
+  // Use a tool whose kit is off on this board: the kit comes on for this board first.
+  useOff(id) {
+    const x = this.inserts.find((q) => q.id === id), kit = x && this.kits.find((k) => k.id === x.kit); if (!x) return;
+    if (kit && !this.kitOn(kit.id)) { this.setBoardKits([...this.activeKits, kit.id]); this.toast(`${kit.label} kit added to this board.`, 3500); }
+    this.useInsert(id);
   }
 
   setTool(id) {
@@ -396,6 +409,7 @@ export class App {
     this.history = new History(note, { onChange: (c, how) => this.changed(c, how) });
     this.pageIndex = 0; this.cache.clear(); this.hidden.clear(); this.partly.clear(); this.selection.clear(); this.live = null; this._index = null;
     this.invalidate('bg', 'objects', 'live', 'overlay');
+    if (this._kits !== this.activeKits.join()) this.kitsChanged();
     this.bus.emit('note'); this.bus.emit('ui'); this.bus.emit('view');
   }
 
@@ -471,6 +485,7 @@ export class App {
     this.usePaper(n);
     if (opts.cls) n.class = opts.cls;
     if (opts.title) n.title = opts.title;
+    if (opts.kits) n.kits = opts.kits;
     this.setNote(n);
     await this.saveNow();
     this.toast(opts.cls ? `New lesson in ${opts.cls}.` : 'New board. Your previous board is still saved in this browser.');

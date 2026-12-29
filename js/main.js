@@ -1,4 +1,5 @@
 // ChalkLab: one app, many modules. Board is Module 1; others plug into it or add a tab.
+import { firstKits } from './core/kits.js';
 import { App } from './core/app.js';
 import { UI } from './core/ui.js';
 import { Inspector } from './core/inspector.js';
@@ -51,5 +52,5 @@ const shell = new Shell(app.root, app)
 new UI(app);
 app.inspector = new Inspector(app); // controls for the selected graph or simulation
 shell.start();
-app.start();         // restores the last board from local storage
+Promise.resolve(app.start()).then(() => firstKits(app));          // restores the last board from local storage
 globalThis.chalklab = globalThis.teachkit = app; // handy for debugging in the console

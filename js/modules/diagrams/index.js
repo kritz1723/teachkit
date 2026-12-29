@@ -1,6 +1,7 @@
 // Diagram parts: ready-drawn pieces for physics and maths diagrams, in two subject kits.
 //   'part' type { x, y, w, h, kind, color, lw, label?, params?, rot? }
 // Parts are drawn from their box, so stretching one keeps its line width. Double tap to label it.
+import { kitIcons } from '../../core/toolicons.js';
 import { boxBounds, drawTurned, scaleBox, rotateBox, toLocal, toWorld, inBox } from '../../core/xform.js';
 import { editText, FONT } from '../../core/editor.js';
 
@@ -163,9 +164,9 @@ export default {
   id: 'diagrams',
   install(app) {
     app.registerType('part', partType);
-    app.registerKit({ id: 'physics', label: 'Physics', about: 'Diagram parts and simulations: forces, lenses, projectile, pendulum, waves' });
-    app.registerKit({ id: 'maths', label: 'Maths', about: 'Graphs of equations, number line, triangles, angles, solids' });
-    app.registerKit({ id: 'chemistry', label: 'Chemistry', about: 'Periodic table, balancing, molar mass, lab equipment, molecules, simulations' });
+    app.registerKit({ id: 'physics', label: 'Physics', icon: kitIcons.physics, about: 'Diagram parts and simulations: forces, lenses, projectile, pendulum, waves' });
+    app.registerKit({ id: 'maths', label: 'Maths', icon: kitIcons.maths, about: 'Graphs of equations, number line, triangles, angles, solids' });
+    app.registerKit({ id: 'chemistry', label: 'Chemistry', icon: kitIcons.chemistry, about: 'Periodic table, balancing, molar mass, lab equipment, molecules, simulations' });
     const groups = { chemistry: 'Lab equipment', physics: 'Physics diagrams', maths: 'Maths diagrams' };
     for (const [kind, d] of Object.entries(PARTS)) {
       let pic;

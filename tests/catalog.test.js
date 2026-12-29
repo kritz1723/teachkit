@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { subjects, sections, matches } from '../js/core/catalog.js';
+import { subjects, sections, matches, kinds, search, offKits } from '../js/core/catalog.js';
 import { SIMS } from '../js/modules/sims/index.js';
 import physics from '../js/modules/physics/index.js';
 import { PARTS_OF, placeIn } from '../js/modules/physics/chapters.js';
@@ -27,4 +27,15 @@ test('every physics tool has a chapter, and every chapter has tools', () => {
   const ids = new Set(PARTS_OF.map((p) => p.id)), used = new Set(PHYS.flatMap((p) => p.parts));
   for (const [k, s] of Object.entries(SIMS)) if (s.kit === 'physics') { const p = placeIn('sim:' + k, s); assert.ok(p.parts.length && p.parts.every((x) => ids.has(x)), k); }
   assert.deepEqual([...ids].filter((x) => !used.has(x)), []); assert.equal(ids.size, 28);
+});
+test('a long chapter shows its first kind and folds the others', () => {
+  const l = [...Array(3)].map((_, i) => ({ id: 's' + i, tag: 'Simulation' })), n = [...Array(11)].map((_, i) => ({ id: 'n' + i, tag: 'Numerical' }));
+  assert.deepEqual(kinds([...l, ...n]).map((k) => [k.label, k.items.length, k.folded]), [['Simulations', 3, false], ['Numericals', 11, true]]);
+  assert.ok(kinds([...l, n[0]]).every((k) => !k.folded));
+});
+test('search finds a chapter by name after the tools that match, and tools of kits that are off', () => {
+  const s = { label: 'Physics', parts: [{ id: '1', label: '14. Waves' }], items: [{ id: 'beats', label: 'Beats', group: 'x', parts: ['1'], order: 1 }, { id: 'w', label: 'Waves', group: 'x', parts: ['1'], order: 2 }, { id: 'z', label: 'Lens', group: 'x', parts: [] }] };
+  assert.deepEqual(search(s, 'waves').map((x) => x.id), ['w', 'beats']);
+  const a = { kits: [{ id: 'p', label: 'P' }, { id: 'q', label: 'Q' }], kitOn: (id) => id === 'p', inserts: [{ id: '1', kit: 'p', label: 'a' }, { id: '2', kit: 'q', label: 'Titration', group: 'g' }], visibleInserts: [] };
+  assert.deepEqual(offKits(a).map((k) => [k.id, search(k, 'titr').length]), [['q', 1]]);
 });

@@ -27,7 +27,7 @@ export function labelled({ kit, label, parts, picture, about, params = {}, rows 
   const boxes = layout(parts), keys = parts.map((_, i) => i), order = [...keys].sort((a, b) => boxes[a][0] - boxes[b][0] || boxes[a][1] - boxes[b][1]), num = order.reduce((m, k, i) => { m[k] = i + 1; return m; }, {});
   return {
     kit, label, hint: 'Tap a part to read about it, or hide the names for a quiz', H: 372, still: true, params: { mode: 'show', ...params }, parts, boxes,
-    controls: (p) => [{ type: 'select', k: 'mode', label: 'Labels', options: MODES }, ...(p.mode === 'quiz' ? [revealRow] : []), ...rows, { type: 'html', k: 'tip', html: p.mode === 'none' ? 'Write your own labels with the pen.' : p.mode === 'quiz' ? 'Tap a yellow box to show its name. The full stop key shows the next one.' : 'Tap a label to read about that part.' }],
+    controls: (p) => [{ type: 'select', k: 'mode', label: 'Labels', options: MODES }, ...(p.mode === 'quiz' ? [revealRow] : []), ...rows, { type: 'html', k: 'tip', html: p.mode === 'none' ? 'Write your own labels with the pen.' : p.mode === 'number' ? 'Ask the class to name each number. Choose Show to check.' : p.mode === 'quiz' ? 'Tap a yellow box to show its name. The full stop key shows the next one.' : 'Tap a label to read about that part.' }],
     tap(p, x, y, rt) {
       if (p.mode === 'none' || p.mode === 'number') return false;
       let k = boxes.findIndex((b) => inside(b, x, y)); if (k < 0) k = parts.findIndex((q) => Math.hypot(q[1] - x, q[2] - y) < 13);

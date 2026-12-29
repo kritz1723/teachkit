@@ -1,4 +1,5 @@
 // Languages kit: mark the words and parts of a sentence, and vocabulary cards to flip.
+import { kitIcons } from '../../core/toolicons.js';
 import { addSims, insertSims } from '../sims/index.js';
 import { isOpen, flip, openNext, inside, box, HIDDEN, revealRow } from '../sims/labels.js';
 import { INK, SOFT, BLUE, line, text } from '../sims/draw.js';
@@ -66,7 +67,7 @@ const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export default {
   id: 'languages',
   install(app) {
-    app.registerKit({ id: kit, label: 'Languages', about: 'Sentence diagrams and vocabulary cards' }); addSims(LANGUAGES);
+    app.registerKit({ id: kit, label: 'Languages', icon: kitIcons.languages, about: 'Sentence diagrams and vocabulary cards' }); addSims(LANGUAGES);
     insertSims(app, 'Languages', LANGUAGES, { sentence: i('<path d="M3 8V5h8v3M13 8V5h8v3M3 13h8M13 13h8"/><rect x="3" y="16.500" width="8" height="4" rx="1"/><rect x="13" y="16.500" width="8" height="4" rx="1"/>'), vocab: i('<rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10M6.500 16l3-6 3 6M7.500 14h4"/>') });
   },
 };

@@ -3,7 +3,8 @@
 //   bottom right = save state, undo/redo, pages, zoom.
 // A tool can describe its options statically (colors, widths, kinds) or via options().
 import { More, MORE } from './more.js';
-import { subjects, sections, partOptions, matches } from './catalog.js';
+import { changeBoard, kitNames, startBoard } from './kits.js';
+import { subjects, sections, partOptions, isLong, howMany, kinds, search, offKits } from './catalog.js';
 import { icons } from './icons.js';
 import { PAPERS } from './ink.js';
 import { buildText } from '../build.js';
@@ -45,7 +46,7 @@ export class UI {
     app.bus.on('input', () => this.refreshStatus());
     app.bus.on('save', () => this.refreshSave());
     app.bus.on('note', () => { this.titleEl.value = app.note.title; });
-    app.bus.on('kits', () => { this.buildPanel(); this.buildMenu(); });
+    app.bus.on('kits', () => { this.buildPanel(); this.buildMenu(); this.titleEl.value = app.note.title; if (!this.ins.hidden) this.showInsert(true); });
     app.bus.on('update', () => this.refreshUpdate());
     app.bus.on('toast', ({ msg, ms }) => this.toast(msg, ms));
     app.bus.on('escape', () => { this.showPanel(false); this.showMenu(false); this.showInsert(false); r.querySelector('#editor').hidden = true; });
@@ -182,8 +183,9 @@ export class UI {
       <label class="row"><span>Finger draws</span><select id="s-touch">
         <option value="auto">Until a pen is used</option><option value="always">Always</option><option value="never">Never</option></select></label>
       <label class="row"><span>Low-latency ink<small>Experimental. Turn off if the board goes black.</small></span><input type="checkbox" id="s-lowlat"${s.lowLatency ? ' checked' : ''}></label>
-      ${this.app.kits.length ? `<h3>Subject kits</h3><p class="tip">Choose the subject tools on your board. Parts already on a board stay there.</p>
-      ${this.app.kits.map((k) => `<label class="row"><span>${esc(k.label)}<small>${esc(k.about || '')}</small></span><input type="checkbox" data-kit="${esc(k.id)}"${this.app.kitOn(k.id) ? ' checked' : ''}></label>`).join('')}` : ''}
+      ${this.app.kits.length ? `<h3>My tool kits</h3><p class="tip">Your usual set. A board can have its own: Insert, then Kits.</p>
+      ${this.app.kits.map((k) => `<label class="row"><span>${esc(k.label)}<small>${esc(k.about || '')}</small></span><input type="checkbox" data-kit="${esc(k.id)}"${this.app.usualKits.includes(k.id) ? ' checked' : ''}></label>`).join('')}
+      <label class="row"><span>Ask which kits for each new board</span><input type="checkbox" id="s-askkits"${s.askKits !== false ? ' checked' : ''}></label>` : ''}
       ${this.app.extraSettings.filter((x) => this.app.kitOn(x.kit)).map((x) => `<label class="row"><span>${esc(x.label)}</span><select data-extra="${esc(x.key)}">${x.options.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>`).join('')}
       <div class="status" id="s-status">Move your pen over the board to test it.</div>
       <p class="tip">Pen tablet on Windows drawing with no pressure? Turn on <b>Windows Ink</b> in the tablet's settings (Wacom: Tablet Properties, Mapping), then reload.</p>
@@ -201,11 +203,12 @@ export class UI {
     $('s-barrel').addEventListener('change', (e) => set('barrel', e.target.value));
     $('s-touch').addEventListener('change', (e) => set('touchDraw', e.target.value));
     $('s-lowlat').addEventListener('change', (e) => { set('lowLatency', e.target.checked); this.toast('Reload the page to apply low-latency ink.', 4000); });
+    $('s-askkits')?.addEventListener('change', (e) => set('askKits', e.target.checked));
     for (const box of this.panel.querySelectorAll('[data-kit]')) {
       box.addEventListener('change', () => {
         const k = this.app.kits.find((x) => x.id === box.dataset.kit);
         this.app.setKit(k.id, box.checked);
-        this.toast(box.checked ? `${k.label} kit is on.` : `${k.label} kit is off. Its parts already on a board stay there.`, 3000);
+        this.toast(this.app.note.kits ? 'Saved. The open board keeps its own kits; change them from Insert.' : box.checked ? `${k.label} kit is on.` : `${k.label} kit is off. Its parts already on a board stay there.`, 3000);
       });
     }
     for (const x of this.app.extraSettings.filter((x) => this.app.kitOn(x.kit))) {
@@ -228,6 +231,7 @@ export class UI {
     this.menu.innerHTML = `
       <h2>Board</h2>
       <label class="row col"><span>Name</span><input type="text" id="board-title" maxlength="120" autocomplete="off"></label>
+      ${this.app.kits.length ? `<button class="kits-now" data-act="kits"><span>Kits: ${esc(kitNames(this.app))}</span><b>Change</b></button>` : ''}
       <label class="row"><span>Class</span><select id="board-class" aria-label="Class of this board"></select></label>
       <label class="row"><span>Subject</span><input type="text" id="board-subject" list="board-subjects" maxlength="60" autocomplete="off" placeholder="Physics"></label>
       <datalist id="board-subjects"></datalist>
@@ -288,42 +292,48 @@ export class UI {
   }
 
   // Insert panel: everything modules offer in app.inserts, by group.
-  showInsert(show) {
+  // Opens where you were: the last subject, and in a subject with chapters the last chapter.
+  showInsert(show, subject) {
     this.ins.hidden = !show;
     if (show) {
       this.panel.hidden = this.menu.hidden = true;
       const list = subjects(this.app);
-      this.insSubject = '';
-      this.ins.innerHTML = `<h2>Insert</h2><div class="ins-top"><input type="search" class="find" id="ins-find" placeholder="Search: map, timer, waves…" aria-label="Search the tools" autocomplete="off">
+      this.insSubject = subject ?? this.app.settings.get().insSubject ?? '';
+      if (!list.some((s) => s.id === this.insSubject)) this.insSubject = '';
+      this.ins.innerHTML = `<h2>Insert</h2>${this.app.kits.length ? `<button class="kits-now" data-act="kits"><span>Kits: ${esc(kitNames(this.app))}</span><b>Change</b></button>` : ''}<div class="ins-top"><input type="search" class="find" id="ins-find" placeholder="Search: map, timer, waves…" aria-label="Search the tools" autocomplete="off">
         <div class="ins-jump">${[{ id: '', label: 'All' }, ...list].map((s) => `<button data-act="inssub" data-arg="${esc(s.id)}">${esc(s.label)}</button>`).join('')}</div></div>
-        ${this.app.insertToggles.map((t) => `<label class="ins-tick"><input type="checkbox" data-set="${esc(t.key)}"${this.app.settings.get()[t.key] ? ' checked' : ''}><span>${esc(t.label)}</span></label>`).join('')}
-        <label class="ins-part" hidden><span></span><select id="ins-part"></select></label>
-        ${list.map((s) => sections(s).map((g) => {
-          const grid = `<div class="ins-grid">${g.items.map((x) => `<button class="ins" data-act="ins" data-arg="${esc(x.id)}" title="${esc(x.hint ? `${x.label}: ${x.hint}` : x.label)}">${x.icon}<span>${esc(x.label)}</span>${s.parts && x.tag ? `<small>${esc(x.tag)}</small>` : ''}</button>`).join('')}</div>`;
-          return s.parts ? `<details data-sub="${esc(s.id)}" data-part="${esc(g.id)}"><summary><b>${esc(g.label)}</b><small>${esc([list.length > 1 ? s.label : '', g.group].filter(Boolean).join(', '))} · ${g.items.length}</small></summary>${grid}</details>`
-            : `<section data-sub="${esc(s.id)}"><h3>${esc(g.label === 'Add' ? 'Write' : g.label)}</h3>${grid}</section>`;
-        }).join('')).join('')}
-        <p class="tip" id="ins-none" hidden>Nothing found. Try another word, or check that the subject is on in Settings.</p>`;
+        <div id="ins-body"></div>
+        ${this.app.insertToggles.map((t) => `<label class="ins-tick"><input type="checkbox" data-set="${esc(t.key)}"${this.app.settings.get()[t.key] ? ' checked' : ''}><span>${esc(t.label)}</span></label>`).join('')}`;
       this.insFilter();
     }
     this.refresh();
   }
 
-  // Show one subject, or what matches the search (which looks in every subject).
+  // One subject, all of them, or what matches the search (which looks in every subject, kits that are off too).
   insFilter() {
-    const q = this.ins.querySelector('#ins-find').value.trim(), names = new Map(subjects(this.app).map((s) => [s.id, s])), sub = q ? '' : this.insSubject, by = names.get(sub), sel = this.ins.querySelector('#ins-part');
-    const part = by?.parts ? this.app.settings.get().insPart || '' : ''; // the chapter you are teaching stays chosen
-    sel.closest('label').hidden = !by?.parts;
-    if (by?.parts) { sel.previousElementSibling.textContent = by.partName; sel.innerHTML = `<option value="">All</option>${partOptions(sections(by), part, esc)}`; }
-    let any = false;
-    for (const sec of this.ins.querySelectorAll('[data-sub]')) {
-      const s = names.get(sec.dataset.sub); let n = 0;
-      for (const b of sec.querySelectorAll('.ins')) { const ok = (!sub || sub === s.id) && matches(s.items.find((x) => x.id === b.dataset.arg), s.label, q); b.hidden = !ok; if (ok) n++; }
-      sec.hidden = !n || (!!part && sec.dataset.part !== part); any ||= !sec.hidden;
-      if (sec.dataset.part) sec.open = !!q || !!part;
+    const q = this.ins.querySelector('#ins-find').value.trim(), list = subjects(this.app), sub = q ? '' : this.insSubject, by = list.find((s) => s.id === sub), set = this.app.settings.get();
+    const grid = (items, act = 'ins', tag = false) => `<div class="ins-grid">${items.map((x) => `<button class="ins" data-act="${act}" data-arg="${esc(x.id)}" title="${esc(x.hint ? `${x.label}: ${x.hint}` : x.label)}">${x.icon}<span>${esc(x.label)}</span>${tag && x.tag ? `<small>${esc(x.tag)}</small>` : ''}</button>`).join('')}</div>`;
+    const sec = (h, html, s) => `<section${s ? ` data-sub="${esc(s.id)}"` : ''}><h3>${esc(h)}</h3>${html}</section>`;
+    const plain = (s) => sections(s).map((g) => sec(g.label === 'Add' ? 'Write' : g.label, grid(g.items), s)).join('');
+    const row = (act, arg, label, about) => `<button class="ins-row" data-act="${act}" data-arg="${esc(arg)}"><span><b>${esc(label)}</b><small>${esc(about)}</small></span>${icons.arrowRight}</button>`;
+    let html = '';
+    if (q) {
+      const off = offKits(this.app).map((s) => [s, search(s, q)]).filter(([, l]) => l.length);
+      html = list.map((s) => [s, search(s, q)]).filter(([, l]) => l.length).map(([s, l]) => sec(s.label, grid(l, 'ins', true), s)).join('') || `<p class="tip" id="ins-none">Nothing found${off.length ? ' in the kits on this board' : '. Try another word'}.</p>`;
+      if (off.length) html += `<h2 class="ins-off">In other kits</h2><p class="tip">Tap one to use it. Its kit is added to this board.</p>${off.map(([s, l]) => sec(s.label, grid(l.slice(0, 12), 'insoff', true), s)).join('')}`;
+    } else if (by?.parts) {
+      const all = sections(by), groups = [...new Set(all.map((p) => p.group).filter(Boolean))], part = all.find((p) => p.id === set.insPart), group = part?.group || (groups.includes(set.insGroup) ? set.insGroup : groups[0]), mine = all.filter((p) => !p.group || p.group === group);
+      html = `${groups.length > 1 ? `<div class="ins-groups" role="group">${groups.map((g) => `<button data-act="insgroup" data-arg="${esc(g)}" aria-pressed="${g === group}"${g === group ? ' class="on"' : ''}>${esc(g)}</button>`).join('')}</div>` : ''}
+        ${part ? `<label class="ins-part"><span>${esc(by.partName)}</span><select id="ins-part"><option value="">All of ${esc(group)}</option>${partOptions(mine, part.id, esc)}</select></label>
+          ${kinds(part.items).map((k) => (k.folded ? `<details data-sub="${esc(by.id)}"><summary><b>${esc(k.label)}</b><small>${k.items.length}</small></summary>${grid(k.items)}</details>` : sec(k.label, grid(k.items), by))).join('')}`
+    : `<div class="ins-rows">${mine.map((p) => row('inspart', p.id, p.label, `${p.items.length} tools`)).join('')}</div>`}`;
+    } else if (by) html = plain(by);
+    else {
+      const last = (set.insRecent || []).map((id) => this.app.visibleInserts.find((x) => x.id === id)).filter(Boolean).slice(0, 3), long = list.filter(isLong);
+      html = (last.length ? sec('Used last', grid(last)) : '') + (long.length ? `<div class="ins-rows">${long.map((s) => row('inssub', s.id, s.label, howMany(s))).join('')}</div>` : '') + list.filter((s) => !isLong(s)).map(plain).join('');
     }
-    this.ins.querySelector('#ins-none').hidden = any;
-    for (const b of this.ins.querySelectorAll('[data-act=inssub]')) { const on = b.dataset.arg === sub; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    this.ins.querySelector('#ins-body').innerHTML = html;
+    for (const b of this.ins.querySelectorAll('.ins-jump [data-act=inssub]')) { const on = b.dataset.arg === sub; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     this.ins.scrollTop = 0;
   }
 
@@ -376,7 +386,10 @@ export class UI {
       case 'action': t.onAction?.(arg); this.refresh(); break;
       case 'pdf': this.showMenu(false); openPdfDialog(a); break;
       case 'insert': this.showInsert(this.ins.hidden); break;
-      case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject = arg; this.insFilter(); break;
+      case 'inssub': this.ins.querySelector('#ins-find').value = ''; this.insSubject = arg; a.settings.set('insSubject', arg); this.insFilter(); break;
+      case 'insgroup': a.settings.set('insGroup', arg); a.settings.set('insPart', ''); this.insFilter(); break;
+      case 'inspart': a.settings.set('insPart', arg); this.insFilter(); break;
+      case 'insoff': this.showInsert(false); a.useOff(arg); break;
       case 'ins': {
         this.showInsert(false); a.useInsert(arg);
         break;
@@ -391,7 +404,8 @@ export class UI {
       case 'export': a.exportFile(); break;
       case 'import': this.fileEl.click(); break;
       case 'png': a.exportPNG(); break;
-      case 'new': a.newBoard().then(() => this.showMenu(false)); break;
+      case 'new': startBoard(a).then((ok) => { if (ok) this.showMenu(false); }); break;
+      case 'kits': changeBoard(a); break;
       case 'plan': this.showMenu(false); a.lessonPlans.save(); break;
       case 'summary': this.showMenu(false); a.lessonSummary(); break;
       case 'template': a.openTemplate(arg).then(() => this.showMenu(false)); break;

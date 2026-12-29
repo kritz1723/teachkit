@@ -54,6 +54,6 @@ const WHERE = {}; for (const [ch, l] of Object.entries(TOOLS)) for (const id of 
 const ROLES = { lab: ['Practical', 2], derive: ['Derivation', 3], numerical: ['Numerical', 4] };
 // s: the simulation itself, when it is one; practicals, derivations and numericals say their own chapter
 export function placeIn(id, s) {
-  const [tag, order] = ROLES[s?.role] || (id.startsWith('part:') ? ['Drawing', 5] : ['Simulation', 1]);
+  const [tag, order] = ROLES[s?.role] || (id.startsWith('part:') ? ['Drawing', 1.5] : ['Simulation', 1]);
   return { parts: s?.ch ? [`${s.cls}-${s.ch}`] : WHERE[id] || [], tag, order };
 }

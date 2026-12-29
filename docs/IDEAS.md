@@ -17,7 +17,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Install as an app (website install) | Install help for Android, iPhone, in-app browsers |
 | Material tab: PDF books, reader, contents, search | M3. Books stay on the device |
 | Clips and marks from books onto the board; jump back to the page | M4 |
-| Board and Circuits as separate modules; **Subject kits** setting | Circuits on/off |
+| Board and Circuits as separate modules; **Tool kits** (first called Subject kits) | Circuits on/off |
 | For teachers of any subject | Wording across the app |
 | More arrows: heads either end, open/mid heads, dashed/dotted | |
 | Curved lines, Paint style (draw, then click to bend); bend handle | |

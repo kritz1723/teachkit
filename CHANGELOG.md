@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Tool kits: the first time you open ChalkLab it asks which tool kits you teach with. Change them any time from Home, My tool kits.
+- Starting a board asks which kits it uses, with your usual ones already chosen. Tick "stop asking" to always use your usual set. A new lesson in a class keeps the kits of the lesson before it.
+- Insert and More say which kits are on the open board, with Change beside them. What is already drawn always stays.
+- Physics is streamlined: one row in Insert and More, then Class 11 or 12, then the chapter, with simulations and drawings first and long lists folded. Insert opens where you last were and shows the tools you used last.
+- Search finds a chapter by its name, and tools in kits that are not on this board: tap one to add its kit and use it.
+- Pressing a simulation's own buttons (Next step, Take reading, Play) no longer leaves its settings covering it. Tap beside the buttons to bring them back.
+- Fixed: the stretched wire question no longer hangs more than the wire could hold; the tip for "Numbers only" on labelled pictures.
+- docs/TOOL-KITS.md: what each subject could get next, for the owner to choose from.
+
 ### 3D shapes, and options that get out of the way
 - **3D shapes in Shapes**: cube or box, cylinder, cone, sphere, half sphere, cone with its top cut off, pyramid,
   triangular pyramid, triangular prism. Edges behind are dashed (or hidden); filled ones are shaded.

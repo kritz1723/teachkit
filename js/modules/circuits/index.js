@@ -1,5 +1,6 @@
 // Circuits module: symbol, wire and junction types; place-symbol and wire tools; value editor;
 // rotate/flip; "Check circuit" (netlist). Wires attach to terminals and stay attached when parts move.
+import { kitIcons } from '../../core/toolicons.js';
 import { icons } from '../../core/icons.js';
 import { uuid } from '../../core/scene.js';
 import { distToSeg } from '../../core/geom.js';
@@ -321,9 +322,9 @@ function openEditor(o, app) {
 export default {
   id: 'circuits',
   install(app) {
-    app.registerKit({ id: 'circuits', label: 'Circuits', about: 'Circuit parts, wires and Simulate (physics, electronics).' });
+    app.registerKit({ id: 'circuits', label: 'Circuits', icon: kitIcons.circuits, about: 'Circuit parts, wires and Simulate (physics, electronics).' });
     app.sim = new Simulator(app);
-    app.bus.on('kits', ({ id, on }) => { if (id === 'circuits' && !on) app.sim.stop(); });
+    app.bus.on('kits', () => { if (!app.kitOn('circuits')) app.sim.stop(); });
     addCircuitAction({
       act: 'simulate',
       button: (a) => (a.sim.active ? { act: 'simulate', label: 'Stop simulation', icon: icons.stop, text: 'Stop', on: true } : { act: 'simulate', label: 'Simulate this circuit', icon: icons.play, text: 'Simulate' }),

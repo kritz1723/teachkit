@@ -1,5 +1,6 @@
 // Home: where ChalkLab opens. Continue the last board, start a new one, reopen recent boards
 // (with previews), start from a sample, jump to a module. "Open ChalkLab on" chooses Home or the board.
+import { changeBoard, changeUsual, kitNames, startBoard } from '../../core/kits.js';
 import { icons } from '../../core/icons.js';
 import { buildText } from '../../build.js';
 import { classes, lessonsOf, askNewClass } from '../../shell/classes.js';
@@ -67,7 +68,7 @@ class HomeView {
     if (cls && !names.includes(cls)) cls = '';
     this.all = all; this.names = names; this.cls = cls;
     // redraw only when something shown has changed, so a tap never lands on a page being replaced
-    const sig = JSON.stringify([cur.id, cur.title, cur.updated, cur.class, app.thumbsSaved, all.map((n) => [n.id, n.title, n.updated, n.cls, n.subject, n.tags]), names, cls, app.settings.get().openOn, app.settings.get().kitsOff, app.templates.map((t) => t.id), app.homeCards.map((c, i) => c.html(all, i))]);
+    const sig = JSON.stringify([cur.id, cur.title, cur.updated, cur.class, app.thumbsSaved, all.map((n) => [n.id, n.title, n.updated, n.cls, n.subject, n.tags]), names, cls, app.settings.get().openOn, app.settings.get().kitsOff, app.activeKits, app.templates.map((t) => t.id), app.homeCards.map((c, i) => c.html(all, i))]);
     if (sig === this.sig && this.el.firstElementChild) return;
     this.sig = sig;
     const old = this.urls; this.urls = [];
@@ -93,7 +94,7 @@ class HomeView {
         </section>`;
     const tabs = this.shell.tabs.filter((t) => t.id !== 'home');
     const kitsOn = app.kits.filter((k) => app.kitOn(k.id)).map((k) => k.label);
-    const about = (id) => (MODULE_INFO[id] || '') + (id === 'board' && app.kits.length ? ` Subject kits: ${kitsOn.length ? kitsOn.join(', ') : 'none'} (Settings).` : '');
+    const about = (id) => (MODULE_INFO[id] || '') + (id === 'board' && app.kits.length ? ` Tool kits: ${kitsOn.length ? kitsOn.join(', ') : 'none'}.` : '');
     const samples = app.visibleTemplates.filter((t) => !t.plan);
     const openOn = app.settings.get().openOn || 'home';
     this.el.innerHTML = `
@@ -116,6 +117,7 @@ class HomeView {
           <div class="quick">
             <button class="quick-btn" data-home="new">${icons.plus}<span>New board</span></button>
             <button class="quick-btn" data-home="tools">${icons.insert}<span>Tools by subject</span></button>
+            <button class="quick-btn" data-home="kits">${icons.shapes}<span>My tool kits</span></button>
             <button class="quick-btn" data-home="file">${icons.folder}<span>Open a board file</span></button>
             <div id="home-install"></div>
           </div>
@@ -123,7 +125,7 @@ class HomeView {
 
         ${app.homeCards.map((c, i) => c.html(all, i)).join('')}
         ${boardsSection}
-        <section class="tools"><h2>Tools for your lesson</h2><p class="tip">Tap one to put it on your open board. On the board they are all under <strong>Insert</strong>.</p><div id="home-tools">${this.tools()}</div></section>
+        <section class="tools"><h2>Tools for your lesson</h2><p class="tip">Tap one to put it on your open board. On the board they are all under <strong>Insert</strong>.</p><button class="kits-now" data-home="board-kits"><span>Kits on the open board: ${esc(kitNames(app))}</span><b>Change</b></button><div id="home-tools">${this.tools()}</div></section>
 
         ${this.readyLessons(cls)}
         <section><h2>Start from a lesson plan</h2>${cls ? `<p class="tip">The new lesson goes in ${esc(cls)}.</p>` : ''}<div class="grid small">${app.visibleTemplates.filter((t) => t.plan && !t.ready).map((t) => `
@@ -235,7 +237,8 @@ class HomeView {
     const app = this.app, id = b.dataset.id;
     switch (b.dataset.home) {
       case 'continue': this.shell.show('board'); break;
-      case 'new': await app.newBoard(); this.shell.show('board'); break;
+      case 'new': if (await startBoard(app)) this.shell.show('board'); break;
+      case 'kits': await changeUsual(app); break;
       case 'file': this.fileEl.click(); break;
       case 'open': await app.openBoard(id); this.shell.show('board'); break;
       case 'sample': if (await app.openTemplate(id)) this.shell.show('board'); break;
@@ -251,7 +254,9 @@ class HomeView {
       case 'all': this.showAll = true; this.renderResults(); break;
       case 'cls': this.query = ''; this.showAll = false; this.sig = null; app.settings.set('homeClass', id); this.refresh(); break;
       case 'cls-new': { const c = askNewClass(app); if (c) { app.settings.set('homeClass', c); this.refresh(); } break; }
-      case 'lesson-new': { const c = app.settings.get().homeClass, n = lessonsOf(await app.storage.listNotes(), c).length + 1; await app.newBoard({ cls: c, title: `Lesson ${n}` }); this.shell.show('board'); break; }
+      case 'board-kits': await changeBoard(app); break;
+      case 'lesson-new': { const c = app.settings.get().homeClass, l = lessonsOf(await app.storage.listNotes(), c), kits = l.length ? (await app.storage.loadNote(l.at(-1).id))?.kits : null; // a class keeps the kits of its last lesson
+        if (await startBoard(app, { cls: c, title: `Lesson ${l.length + 1}`, ...(kits ? { kits } : {}) })) this.shell.show('board'); break; }
       case 'prep': app.prepLesson?.({ cls: app.settings.get().homeClass }); break;
       case 'dup': { const copy = await app.duplicateBoard(id); if (copy) app.toast(`Made a copy: "${copy.title}". Change its class with the menu on its card.`, 5000); break; }
       case 'cls-rename': {
