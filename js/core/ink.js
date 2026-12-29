@@ -9,6 +9,12 @@ export const PAPERS = {
 export const isDark = (page) => !!page?.paper && Object.hasOwn(PAPERS, page.paper);
 export const paperColor = (page) => (PAPERS[page?.paper] || PAPERS['']).color;
 
+// Darker inks, offered after the bright ones wherever a colour is picked.
+export const DARK_COLORS = ['#14306b', '#7a1626', '#14532d', '#6b3a12', '#44197a', '#4b5563'];
+export const COLOR_NAMES = { '#1d1d1f': 'Black', '#1f5bd8': 'Blue', '#d62828': 'Red', '#2a9d3a': 'Green', '#f08c00': 'Orange', '#7b3fe4': 'Purple', '#14306b': 'Navy', '#7a1626': 'Maroon', '#14532d': 'Dark green', '#6b3a12': 'Brown', '#44197a': 'Dark purple', '#4b5563': 'Dark grey' };
+// black or white writing, whichever reads on this paper
+export const inkOn = (c) => { const q = readColor(c); return q && (q[0] * 299 + q[1] * 587 + q[2] * 114) / 1000 < 128 ? '#ffffff' : '#1d1d1f'; };
+
 const NAMED = { white: [255, 255, 255, 1], black: [0, 0, 0, 1] };
 export function readColor(s) {
   s = String(s).trim().toLowerCase();

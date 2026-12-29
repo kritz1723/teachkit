@@ -13,9 +13,10 @@ import { imageType, installImages } from './image.js';
 import { equationType, openEquation } from './equation.js';
 import { Measure, MEASURES } from './measure.js';
 import { stampType, StampTool, STAMP_ICON } from './stamps.js';
+import { DARK_COLORS, COLOR_NAMES } from '../../core/ink.js';
 import { fillType, FillTool, FILL_COLORS } from './fill.js';
 
-export const PEN_COLORS = ['#1d1d1f', '#1f5bd8', '#d62828', '#2a9d3a', '#f08c00', '#7b3fe4'];
+export const PEN_COLORS = ['#1d1d1f', '#1f5bd8', '#d62828', '#2a9d3a', '#f08c00', '#7b3fe4', ...DARK_COLORS];
 const HL_COLORS = ['#ffd60a', '#7ee15a', '#ff7eb6', '#5ac8fa'];
 
 export default {
@@ -46,7 +47,7 @@ export default {
     app.selectionActions.push({ act: 'shape-fill', label: 'Fill', icon: FILL, when: (o) => o.length && o.every(closed), run: () => {
       const sw = (c, l) => `<button class="sw" data-pop="${c}" style="--c:${app.ink(c)}" title="${l}" aria-label="${l}"></button>`;
       pop(app, 'shape-fill', { title: 'Fill', near: app.root.querySelector('#opts [data-arg=shape-fill]'),
-        html: `<div class="pop-g two"><button class="pop-b" data-pop="none"><span>No fill</span></button><button class="pop-b" data-pop="light"><span>Light</span></button></div><div class="sws">${[...FILL_COLORS.slice(0, -1), ...PEN_COLORS].map((c) => sw(c, `Fill ${c}`)).join('')}</div>`,
+        html: `<div class="pop-g two"><button class="pop-b" data-pop="none"><span>No fill</span></button><button class="pop-b" data-pop="light"><span>Light</span></button></div><div class="sws">${[...new Set([...FILL_COLORS, ...PEN_COLORS])].map((c) => sw(c, `Fill ${COLOR_NAMES[c] || c}`)).join('')}</div>`,
         onClick: (c) => app.updateObjects(app.selectedObjects().filter(closed).map((o) => ({ id: o.id, patch: { fill: c === 'none' ? undefined : c === 'light' ? true : c } }))) });
     } });
     Object.assign(app.style, {

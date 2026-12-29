@@ -5,10 +5,11 @@
 //     shapes, text…), small gaps in hand-drawn lines are bridged, and the area is stored as a
 //     'fill' object: outlines in board units, drawn even-odd so holes (islands) stay empty.
 import { scaleList, rotateList } from '../../core/xform.js';
+import { DARK_COLORS } from '../../core/ink.js';
 import { uuid } from '../../core/scene.js';
 
 import { isClosed } from './shapes.js';
-export const FILL_COLORS = ['#ffe066', '#74c0fc', '#8ce99a', '#ffa8a8', '#b197fc', '#ffc078', '#dee2e6', '#1d1d1f'];
+export const FILL_COLORS = ['#ffe066', '#74c0fc', '#8ce99a', '#ffa8a8', '#b197fc', '#ffc078', '#dee2e6', '#1d1d1f', ...DARK_COLORS];
 
 // ---------- pure raster helpers (tested in tests/fill.test.js) ----------
 
