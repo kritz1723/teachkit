@@ -52,8 +52,9 @@ const TOOLS = {
 };
 const WHERE = {}; for (const [ch, l] of Object.entries(TOOLS)) for (const id of l.split(' ')) (WHERE[id] ||= []).push(ch);
 const ROLES = { lab: ['Practical', 2], derive: ['Derivation', 3], numerical: ['Numerical', 4] };
+const ALSO = { 'sim:dv_gen': ['12-7'] }; // a derivation that two chapters need
 // s: the simulation itself, when it is one; practicals, derivations and numericals say their own chapter
 export function placeIn(id, s) {
   const [tag, order] = ROLES[s?.role] || (id.startsWith('part:') ? ['Drawing', 1.5] : ['Simulation', 1]);
-  return { parts: s?.ch ? [`${s.cls}-${s.ch}`] : WHERE[id] || [], tag, order };
+  return { parts: s?.ch ? [`${s.cls}-${s.ch}`, ...(ALSO[id] || [])] : WHERE[id] || [], tag, order };
 }
