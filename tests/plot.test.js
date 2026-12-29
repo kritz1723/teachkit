@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEquation } from '../js/modules/graphs/expr.js';
+import { readPoints, togglePoint, tableXs, MOST } from '../js/modules/graphs/points.js';
 import { sample, zeros, contour, niceStep, show } from '../js/modules/graphs/curves.js';
 const at = (s, x, p = {}) => parseEquation(s).f({ x, ...p }), near = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m}: ${a} not ${b}`);
 
@@ -37,3 +38,13 @@ test('a circle is a closed ring at the right distance', () => {
   const ends = new Map(); for (const q of s.flat()) { const k = q.map((v) => v.toFixed(6)).join(); ends.set(k, (ends.get(k) || 0) + 1); } assert.ok([...ends.values()].every((n) => n === 2));
 });
 test('ticks and labels', () => { assert.equal(niceStep(20, 10), 2); assert.equal(niceStep(1, 10), 0.1); assert.equal(show(-1.73205), '−1.732'); assert.equal(show(1e-17), '0'); });
+test('points as people type them', () => {
+  const p = (s) => readPoints(s).pts; assert.deepEqual(p('2, 5\n(−1, 3)\nA (0.5, 1/2)\n3 4'), [[2, 5, ''], [-1, 3, ''], [0.5, 0.5, 'A'], [3, 4, '']]);
+  assert.deepEqual(p('A(1,2), B(3,4) and C(5,-6)'), [[1, 2, 'A'], [3, 4, 'B'], [5, -6, 'C']]); assert.deepEqual(p('A = (1, 2); 3,4'), [[1, 2, 'A'], [3, 4, '']]);
+  assert.equal(readPoints('1, 2\nhello\n3, 4').bad, 'hello'); assert.equal(p('1, 2\nhello\n3, 4').length, 2); assert.equal(readPoints('1,').bad, '1,'); assert.equal(readPoints('1, 1/0').pts.length, 0); assert.deepEqual(readPoints(null), { pts: [], bad: '' });
+  assert.equal(p(Array(500).fill('1, 2').join('\n')).length, MOST);
+});
+test('tapping adds a point and takes it away; the table never grows too wide', () => {
+  const at = (x, y) => (q) => q[0] === x && q[1] === y, a = togglePoint('A (1, 2)', 3, -4, at(3, -4)); assert.equal(a, 'A (1, 2)\n3, -4'); assert.equal(togglePoint(a, 3, -4, at(3, -4)), 'A (1, 2)');
+  assert.deepEqual(tableXs({ from: -1, to: 1, step: 0.5 }), [-1, -0.5, 0, 0.5, 1]); assert.equal(tableXs({ from: 0, to: 900, step: 1 }).length, 13); assert.deepEqual(tableXs({ from: 2, to: 2, step: 0 }), [2]);
+});
