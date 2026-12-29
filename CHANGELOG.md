@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Physics: numericals for the four chapters that had none: **Error in a density** (Class 11, units), **A short bar magnet**, **An electromagnetic wave**, **Doping silicon** and **A diode with a resistor** (Class 12). New numbers each time, worked step by step.
+- Physics: clearer wording on cooling and flow in a pipe, "Self-inductance of a solenoid" is named as such, and the AC generator derivation is also listed under Alternating current.
+
 - **Kirchhoff's rules on your own circuit** (Class 12, current electricity). Draw a circuit with parts and wires, press **Kirchhoff** beside Simulate, and a sheet beside it marks the junctions, currents and loops and writes one equation at a time, then the currents. Tap a current's arrow to turn it round and see the minus sign. Works with cells, batteries, resistors, bulbs, ammeters and closed switches, up to eight currents.
 - New sample circuit: Two batteries, three resistors.
 

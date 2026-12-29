@@ -63,7 +63,7 @@ const lift = sim({
 // ---- flow in a pipe ----
 export function pipeFlow(p) { const v1 = p.Q / p.a1 / 0.1, v2 = p.Q / p.a2 / 0.1, P1 = 30; return { v1, v2, P1, P2: P1 + 0.5 * (v1 * v1 - v2 * v2) - G * p.dh }; } // litres/s, cm² → m/s; pressures in kPa above the air's
 const bernoulli = sim({
-  label: 'Flow in a pipe', hint: 'Water speeds up where the pipe narrows, and its pressure drops', H: 400, params: { Q: 4, a1: 20, a2: 10, dh: 0 },
+  label: 'Flow in a pipe', hint: 'Water speeds up where the pipe narrows. In a level pipe its pressure drops there', H: 400, params: { Q: 4, a1: 20, a2: 10, dh: 0 },
   rows: [range('Q', 'Flow', 1, 8, 0.5, 'litres/s'), range('a1', 'Wide part', 15, 30, 1, 'cm²'), range('a2', 'Narrow part', 8, 30, 1, 'cm²'), range('dh', 'Second part higher by', 0, 1.5, 0.1, 'm')],
   end: () => 30, rate: () => 0.5,
   draw(c, p, t) {
@@ -139,7 +139,7 @@ const heating = sim({
 // ---- Newton's law of cooling ----
 export const coolT = (p, t) => p.Ts + (p.T0 - p.Ts) * Math.exp(-p.k * t); // minutes
 const cooling = sim({
-  label: 'Cooling of hot water', hint: 'The hotter it is, the faster it cools', params: { T0: 90, Ts: 25, k: 0.06, log: false },
+  label: 'Cooling of hot water', hint: 'The hotter it is than the room, the faster it cools', params: { T0: 90, Ts: 25, k: 0.06, log: false },
   rows: [range('T0', 'Start temperature', 40, 100, 1, '°C'), range('Ts', 'Room', 0, 35, 1, '°C'), range('k', 'Cup lets heat out', 0.02, 0.15, 0.01, '/min'), check('log', 'Plot ln(T − Tₛ): a straight line')],
   end: () => 60, rate: () => 5,
   draw(c, p, t) {
