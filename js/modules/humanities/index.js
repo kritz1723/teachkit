@@ -1,4 +1,5 @@
 // History and geography kit: a timeline from typed dates, and maps of the world.
+import { kitIcons } from '../../core/toolicons.js';
 import { addSims, insertSims } from '../sims/index.js';
 import { isOpen, flip, openNext, inside, box, HIDDEN, revealRow } from '../sims/labels.js';
 import { INK, SOFT, BLUE, RED, GREEN, line, text, dot } from '../sims/draw.js';
@@ -108,7 +109,7 @@ const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export default {
   id: 'humanities',
   install(app) {
-    app.registerKit({ id: kit, label: 'History and geography', about: 'Timelines from your dates, maps with names to hide and a find-the-country quiz' });
+    app.registerKit({ id: kit, label: 'History and geography', icon: kitIcons.humanities, about: 'Timelines from your dates, maps with names to hide and a find-the-country quiz' });
     map.redraw = () => app.invalidate('objects'); addSims(HUMANITIES);
     insertSims(app, 'History and geography', HUMANITIES, { timeline: i('<path d="M2 12h20M6 12V7M12 12v5M18 12V7"/><circle cx="6" cy="5.500" r="1.600"/><circle cx="12" cy="18.500" r="1.600"/><circle cx="18" cy="5.500" r="1.600"/>'), map: i('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.500 3 3.500 15 0 18M12 3c-3.500 3-3.500 15 0 18"/>') });
   },

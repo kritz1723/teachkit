@@ -1,6 +1,7 @@
 // The toolbar and its "More" box. Teachers choose what stays on the toolbar by pinning it: any tool, and
 // anything in Insert ('ins:<id>'). The choice and its order are kept in settings (pins; null = the usual set).
-import { subjects, matches } from './catalog.js';
+import { subjects, matches, search, isLong, howMany, offKits } from './catalog.js';
+import { changeBoard, kitNames } from './kits.js';
 
 export const INS = 'ins:';
 export function togglePin(pins, id) { return pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id]; }
@@ -20,6 +21,7 @@ export function railItems(pins, tools, inserts, active) {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const PIN = svg('<path d="M9 3.500h6M10 3.500v6l-3 3.500v1.500h10V13l-3-3.500v-6M12 14.500V21"/>'), UP = svg('<path d="M6 14l6-6 6 6"/>'), DOWN = svg('<path d="M6 10l6 6 6-6"/>');
+const NEXT = svg('<path d="M9 6l6 6-6 6"/>');
 export const MORE = svg('<circle cx="5" cy="12" r="1.500" fill="currentColor"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/><circle cx="19" cy="12" r="1.500" fill="currentColor"/>');
 
 export class More {
@@ -49,7 +51,7 @@ export class More {
     this.el.hidden = !on;
     if (on) {
       this.ui.closePanels();
-      this.el.innerHTML = '<div class="mo-top"><input type="search" class="find" placeholder="Search tools: fill, timer, pendulum…" aria-label="Search the tools" autocomplete="off"><button class="btn" data-mo="close" aria-label="Close" title="Close">' + svg('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></div><p class="tip">Tap a tool to use it. Tap its pin to keep it on the toolbar.</p><div class="mo-list"></div>';
+      this.el.innerHTML = '<div class="mo-top"><input type="search" class="find" placeholder="Search tools: fill, timer, pendulum…" aria-label="Search the tools" autocomplete="off"><button class="btn" data-mo="close" aria-label="Close" title="Close">' + svg('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></div><p class="tip">Tap a tool to use it. Tap its pin to keep it on the toolbar.</p><button class="kits-now" data-mo="kits"><span></span><b>Change</b></button><div class="mo-list"></div>';
       this.list();
       if (matchMedia('(hover: hover)').matches) this.el.querySelector('input').focus();
     }
@@ -57,6 +59,7 @@ export class More {
   }
   list() {
     if (this.el.hidden) return;
+    const kb = this.el.querySelector('.kits-now'); kb.hidden = !this.app.kits.length; kb.firstChild.textContent = 'Kits: ' + kitNames(this.app);
     const q = this.el.querySelector('input').value.trim(), pins = this.pins, on = this.rail().items.filter((id) => id !== 'select'), box = this.el.querySelector('.mo-list'), at = document.activeElement?.closest?.('#more [data-mo]')?.dataset;
     const row = (x, i) => {
       const p = pins.includes(x.id);
@@ -64,11 +67,12 @@ export class More {
         <button class="btn mo-pin${p ? ' on' : ''}" data-mo="pin" data-id="${esc(x.id)}" aria-pressed="${p}" aria-label="${p ? `Take ${esc(x.label)} off the toolbar` : `Pin ${esc(x.label)} to the toolbar`}" title="${p ? 'Take off the toolbar' : 'Pin to the toolbar'}">${PIN}</button></li>`;
     };
     const sec = (h, l, order) => (l.length ? `<h3>${esc(h)}</h3><ul>${l.map((x, i) => row(x, order ? i : null)).join('')}</ul>` : '');
+    const offSec = (s, l) => (l.length ? `<h3>${esc(s.label)}, not on this board yet</h3><ul>${l.map((x) => `<li><button class="mo-use" data-mo="off" data-id="${esc(x.id)}"><i>${x.icon}</i><span><b>${esc(x.label)}</b><small>Tap to add the kit and use it</small></span></button></li>`).join('')}</ul>` : '');
     const tools = this.tools.filter((t) => t.id !== 'select').map((t) => this.entry(t.id)), subs = subjects(this.app), y = box.scrollTop;
-    const html = q ? sec('Tools', tools.filter((x) => matches(x, 'tool', q))) + subs.map((s) => sec(s.label, s.items.filter((x) => matches(x, s.label, q)).map((x) => this.entry(INS + x.id)))).join('')
+    const html = q ? sec('Tools', tools.filter((x) => matches(x, 'tool', q))) + subs.map((s) => sec(s.label, search(s, q).map((x) => this.entry(INS + x.id)))).join('') + offKits(this.app).map((s) => offSec(s, search(s, q).slice(0, 12))).join('')
       : sec('On your toolbar', on.map((id) => this.entry(id)), true) + `<button class="act" data-mo="usual"${this.app.settings.get().pins ? '' : ' hidden'}>Back to the usual toolbar</button>`
-        + sec('More tools', tools.filter((x) => !pins.includes(x.id))) + subs.map((s) => sec(s.label, s.items.filter((x) => !pins.includes(INS + x.id)).map((x) => this.entry(INS + x.id)))).join('');
-    box.innerHTML = html || '<p class="tip">Nothing found. Try another word, or check that the subject is on in Settings.</p>';
+        + sec('More tools', tools.filter((x) => !pins.includes(x.id))) + (subs.some(isLong) ? `<h3>Subjects</h3><ul>${subs.filter(isLong).map((s) => `<li><button class="mo-use mo-sub" data-mo="sub" data-id="${esc(s.id)}"><i>${this.app.kits.find((k) => k.id === s.id)?.icon || ''}</i><span><b>${esc(s.label)}</b><small>${esc(howMany(s))}</small></span>${NEXT}</button></li>`).join('')}</ul>` : '') + subs.filter((s) => !isLong(s)).map((s) => sec(s.label, s.items.filter((x) => !pins.includes(INS + x.id)).map((x) => this.entry(INS + x.id)))).join('');
+    box.innerHTML = html || '<p class="tip">Nothing found. Try another word.</p>';
     box.scrollTop = q ? 0 : y;
     if (at?.id) box.querySelector(`[data-mo="${at.mo}"][data-id="${CSS.escape(at.id)}"]`)?.focus({ preventScroll: at.mo === 'pin' }); // keep the keyboard's place
   }
@@ -76,6 +80,9 @@ export class More {
     const b = e.target.closest('[data-mo]'); if (!b) return;
     const { mo, id } = b.dataset;
     if (mo === 'close') this.show(false);
+    else if (mo === 'kits') changeBoard(this.app);
+    else if (mo === 'sub') { this.show(false); this.ui.showInsert(true, id); }
+    else if (mo === 'off') { this.show(false); this.app.useOff(id); }
     else if (mo === 'use') { this.show(false); this.use(id); }
     else if (mo === 'pin') this.pins = togglePin(this.pins, id);
     else if (mo === 'usual') this.pins = null;

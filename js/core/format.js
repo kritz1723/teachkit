@@ -24,6 +24,7 @@ function normalise(n, from, typeHooks) {
   const now = Date.now();
   const out = {
     v: FORMAT_VERSION, id: n.id || uuid(), title: n.title || 'Untitled board', subject: n.subject || '',
+    ...(Array.isArray(n.kits) ? { kits: n.kits.filter((k) => typeof k === 'string') } : {}), // tool kits chosen for this board; missing = the teacher's usual set
     class: typeof n.class === 'string' ? n.class : '', // which class the lesson belongs to ('' = none); optional, older boards have none
     tags: Array.isArray(n.tags) ? n.tags : [], created: n.created || now, updated: n.updated || now,
     modules: Array.isArray(n.modules) ? n.modules : ['whiteboard'], assets: n.assets || {},

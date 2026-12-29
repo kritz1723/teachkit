@@ -1,6 +1,8 @@
 // Device/input settings, kept apart from notes (changing them never touches a saved board).
 const KEY = 'teachkit.settings.v1'; // name kept from the TeachKit days so settings stay
 export const DEFAULTS = {
+  kitsPicked: false,  // the first-time question about tool kits has been answered
+  askKits: true,      // ask which tool kits on every new board
   pins: null, // what stays on the toolbar, in order; null = the usual set (core/more.js)
   pressure: true,     // use pen pressure for width
   smoothing: 0.5,     // 0..1 ink smoothing
