@@ -76,4 +76,16 @@ export const SAMPLES = [
         wire([J3], [V, 'a']), wire([J4], [V, 'b'])];
     },
   },
+  {
+    id: 'two-batteries',
+    title: 'Two batteries, three resistors',
+    tool: 'wire',
+    hint: 'Made for Kirchhoff’s rules: press Kirchhoff to mark the currents and write the equations.',
+    build() {
+      const E1 = sym('battery', 'E1', 100, 260, 90, { V: 15 }), E2 = sym('battery', 'E2', 540, 260, 90, { V: 11 }), R1 = sym('resistor', 'R1', 200, 100, 0, { R: 3 }), R2 = sym('resistor', 'R2', 440, 100, 0, { R: 2 }), R3 = sym('resistor', 'R3', 320, 260, 90, { R: 3 });
+      const T = junction(320, 100), D = junction(320, 420);
+      return [E1, E2, R1, R2, R3, T, D,
+        wire([E1, '+'], [R1, 'a'], 'v'), wire([R1, 'b'], [T]), wire([T], [R2, 'a']), wire([R2, 'b'], [E2, '+']), wire([T], [R3, 'a']), wire([R3, 'b'], [D]), wire([E1, '-'], [D], 'v'), wire([E2, '-'], [D], 'v')];
+    },
+  },
 ];

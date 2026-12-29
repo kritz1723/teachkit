@@ -44,6 +44,7 @@ export const TOPICS = [
   ['Capacitor', 'sim:capacitor sim:dv_cap sim:nm_cap'],
   ['Ohm’s law and V–I curves', 'sim:vicurve sim:lab_ohm'],
   ['Cell and internal resistance', 'sim:cell sim:dv_cells sim:nm_cell'],
+  ['Kirchhoff’s rules', 'sim:kirch', 'kirchhoff kirchoff junction loop rule KCL KVL two batteries'],
   ['Wheatstone and metre bridge', 'sim:wheat sim:lab_bridge sim:dv_wheat'],
   ['Dipole', 'sim:dipole sim:dv_dipole sim:dv_dptorque sim:dv_dppot'],
   ['Potential map', 'sim:potential'],

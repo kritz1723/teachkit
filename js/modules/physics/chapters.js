@@ -37,7 +37,7 @@ const TOOLS = {
   '11-14': 'sim:waves sim:standing sim:beats sim:pulse',
   '12-1': 'sim:efield sim:coulomb sim:dipole sim:gauss',
   '12-2': 'sim:potential sim:capacitor',
-  '12-3': 'sim:drift sim:vicurve sim:cell sim:wheat',
+  '12-3': 'sim:kirch sim:drift sim:vicurve sim:cell sim:wheat',
   '12-4': 'sim:bfield sim:bforce sim:loopfield sim:parwires sim:motor sim:galvo',
   '12-5': 'sim:bfield sim:magmat',
   '12-6': 'sim:induction sim:rails sim:generator',

@@ -54,7 +54,7 @@ function drawSteps(c, steps, r, p, live, x, y0, w) {
 }
 const eyeAt = (steps, r, x, y0, w, px, py) => steps.findIndex((_, i) => i < (r.n || 0) && Math.abs(px - (x + w - 8)) < EYE && Math.abs(py - (y0 + i * ROW + EQY)) < EYE);
 export const press = (list, y, px, py) => (py >= y - 3 && py <= y + 31 ? list.find((b) => px >= b[2] && px <= b[2] + b[3])?.[0] : null);
-function act(k, p, r, all) {
+export function act(k, p, r, all) {
   if (k === 'next') forward(p, r, all); else if (k === 'back') { if (r.wait) r.wait = false; else set(r, Math.max(0, (r.n || 0) - 1)); } else if (k === 'all') set(r, all); else if (k === 'none') set(r, 0);
   return true;
 }
