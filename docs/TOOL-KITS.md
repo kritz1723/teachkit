@@ -18,7 +18,7 @@ From six subject reviews on 2026-12-29 (physics, maths, chemistry, biology, lang
 |---|---|---|
 | Physics | Free-body diagram builder; Kirchhoff's rules on a drawn circuit; centre of mass and moment of inertia (**all built, 2026-12-29**) | Errors, significant figures and dimensions; numericals for the 4 chapters with none; combining resistors and capacitors; glass slab; four practicals (**all built, 2026-12-29**) |
 | Maths | Points and table on a graph; unit circle; heights and distances; fraction bars; worked steps (**all built, 2026-12-29**) | Slope and area; algebra tiles; inequalities; nets of solids; moving shapes; grouped data; Venn diagram |
-| Chemistry | Ready apparatus set-ups; organic drawing; numericals that change; dot and cross; 3D molecule shapes | Cells and electrolysis; rate of reaction; titration practical; equilibrium; periodic trends; redox steps; orbital boxes |
+| Chemistry | **All built (2026-12-29):** ready apparatus set-ups; organic drawing; numericals that change; dot and cross; 3D molecule shapes | Cells and electrolysis; rate of reaction; titration practical; equilibrium; periodic trends; redox steps; orbital boxes |
 | Biology | Cell division; more crosses; digestive system; kidneys and nephron; neuron and reflex arc; photosynthesis lab | Osmosis; double circulation; breathing; DNA to protein; pedigree; food web; leaf section; enzyme graphs; reproduction |
 | Languages | Sort and match (every subject); fill the gaps; writing lines | Verb table; letter tiles; essay plan |
 | History and geography | Sort and match; fill the gaps | India states map; pins and routes; climate graph; latitude and time zones; contours; landforms |

@@ -1,5 +1,5 @@
 // Classroom tools: covers to reveal, spotlight, replay, lesson summary, and (class.js) a timer, a name picker and teams.
-import { Covers, coverType, CoverTool, coverSelection, COVER_ICON, COVER_COLORS } from './cover.js';
+import { Covers, coverType, CoverTool, coverSelection, coverWords, wordsIn, WORDS_ICON, COVER_ICON, COVER_COLORS } from './cover.js';
 import { installClassTools } from './class.js';
 import { Spotlight, SPOT_ICON } from './spotlight.js';
 import { Replay, REPLAY_ICON, DRAW_ICON } from './replay.js';
@@ -21,6 +21,7 @@ export default {
     app.insertToggles.push({ key: 'drawIn', label: 'Draw it line by line as it goes on the board' });
     app.bus.on('inserted', (ids) => { if (app.settings.get().drawIn) app.replay.draw(ids); });
     app.selectionActions.push({ act: 'cover', label: 'Cover this', icon: COVER_ICON, when: (o) => o.some((q) => q.type !== 'cover'), run: coverSelection });
+    app.selectionActions.push({ act: 'cover-words', label: 'Cover the words', icon: WORDS_ICON, when: (o) => o.length > 2 && !o.some((q) => q.type === 'cover') && wordsIn(o).length > 1 && o.some((q) => q.type !== 'text'), run: coverWords });
     installClassTools(app);
     app.spotlight = new Spotlight(app); app.replay = new Replay(app); app.lessonSummary = () => openSummary(app);
     app.studentView = new StudentView(app); app.notes = new Notes(app); app.studentCopy = () => openStudentCopy(app);

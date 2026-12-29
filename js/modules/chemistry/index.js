@@ -9,6 +9,7 @@ import { installMolecules } from './molecule.js';
 import { CHEM_SIMS } from './sims.js';
 import { BONDS } from './dotcross.js';
 import { CHEM_NUMS } from './numericals.js';
+import { installSetups } from './setups.js';
 import { SHAPES } from './shapes3d.js';
 import { addSims, insertSims } from '../sims/index.js';
 import { icons } from '../../core/icons.js';
@@ -137,6 +138,7 @@ export default {
     const add = (id, label, icon, run, hint) => app.inserts.push({ id, group: 'Chemistry', kit: 'chemistry', label, hint, icon, run: () => run(app) });
     add('ptable', 'Periodic table', ICONS.table, () => openTable(app), 'All 118 elements: tap one for its facts, or put it on the board'); add('balance', 'Balance an equation', ICONS.balance, openBalance, 'Type an equation and get it balanced'); add('molar', 'Molar mass', ICONS.mass, openMass, 'Type a formula and see the working');
     installMolecules(app, icons.eraser);
+    installSetups(app);
     addSims({ ...CHEM_SIMS, ...BONDS, ...SHAPES, ...CHEM_NUMS });
     const steps = i('<path d="M4 5h9M4 10h13M4 15h7"/><path d="m14 18 2.500 2.500L21 15"/>'); insertSims(app, 'Chemistry numericals', CHEM_NUMS, Object.fromEntries(Object.keys(CHEM_NUMS).map((k) => [k, steps])));
     insertSims(app, 'Bonding and shapes', { ...BONDS, ...SHAPES }, {
