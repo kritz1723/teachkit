@@ -127,6 +127,7 @@ ChalkLab asks which tool kits you teach with the first time you open it, and whi
 | Rotate / flip selected parts | | R / F |
 | Open a sample circuit | Board menu > Sample circuits, or add `?sample=bulb` (or `battery`, `series`, `parallel`) to the address | |
 | Simulate a circuit (tap a switch to flip it; arrow button: current or electron flow) | Simulate in the circuit tools | Esc stops |
+| Kirchhoff's rules on your circuit (currents, loops and equations, step by step) | Kirchhoff in the circuit tools, or Insert, Physics | . shows the next step |
 | Laser pointer | move | K |
 | Copy, cut, paste, duplicate (also to another page or board) | Select tool, then the buttons | Ctrl+C, X, V, D |
 | Lock in place / unlock | Select tool, padlock | Ctrl+L |

@@ -265,7 +265,7 @@ class WireTool {
 const actionHooks = []; // the simulator adds its button here
 export function addCircuitAction(a) { actionHooks.push(a); }
 function circuitActions(app) {
-  return [{ act: 'check', label: 'Check circuit', icon: icons.check, text: 'Check' }, ...actionHooks.map((h) => h.button(app))];
+  return [{ act: 'check', label: 'Check circuit', icon: icons.check, text: 'Check' }, ...[...actionHooks].sort((a, b) => !!a.last - !!b.last).map((h) => h.button(app)).filter(Boolean)];
 }
 function runCircuitAction(app, act) {
   if (act === 'check') return checkCircuit(app);

@@ -1,10 +1,11 @@
 # Handoff to Claude Code (ChalkLab, formerly TeachKit)
 
-Date: 2026-12-24
+Date: 2026-12-29
 
 **Latest (toolbar and eraser):** options box placed by `UI.placeOpts`; part eraser in `js/core/cut.js` (`cut` on objects, `cuttable` types); `tapPick` (pen tap picks pictures and simulations) and `weight` (thickness after drawing) type hooks; More box and pins in `js/core/more.js` (setting `pins`); tool pictures in `js/core/toolicons.js`. Still to try on a real pen tablet.
 
 ## Status
+- **Physics first release (2026-12-29)**: topic cards (`js/modules/physics/topics.js`; every new tool needs a card and a chapter, a test checks), `bodies11.js` (free-body diagram, centre of mass, moment of inertia), `kirchhoff.js` (pure `kirchhoff()` and `working()`; the sheet stores its own copy of the circuit in `params.c`, re-read on request). Other subjects' first items in `docs/TOOL-KITS.md` wait for the owner.
 - **Physics lessons (2026-12-24)**: `js/modules/physics/` has a ready-made lesson for all 28 CBSE chapters (Class 11 and 12) and 59 new simulations of our own (owner: nothing embedded from other sites, no copied art or code). `lessonkit.js` lays pages out from short lists; `simkit.js` holds the shared drawing helpers; `chapters.js` holds the titles and links to the official NCERT files (book button > This lesson). Equation sizes are measured beforehand in `eqsizes.js`: a changed or new equation must be measured again with `texToSvg` (a unit test fails if one is missing). The owner has not yet reviewed the lessons.
 - **Newest (2026-12-23), all built and live**: covers, class tools, graph plotter, physics and chemistry simulations, chemistry kit, question bank with exit quiz and lesson plans (`modules/lessons/`), more physics and maths, and kits for biology, history and geography, and languages. How they fit together: ARCHITECTURE, "Objects with controls". Not tried yet with a real pen tablet.
 - **Feedback**: in-app form (`js/shell/feedback.js`) -> relay (`tools/feedback-relay/Code.gs`, Google Apps Script with a fine-grained token, Issues only) -> GitHub issue (labels `feedback` + `idea|problem|new|praise`) -> `.github/workflows/feedback.yml` saves `feedback/<year>/<n>.md` on main (bot commit; Pages deploy ignores `feedback/**`). `RELAY` is empty until the owner deploys the script; meanwhile the form opens a prefilled issue (`.github/ISSUE_TEMPLATE/feedback.yml`).

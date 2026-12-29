@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Kirchhoff's rules on your own circuit** (Class 12, current electricity). Draw a circuit with parts and wires, press **Kirchhoff** beside Simulate, and a sheet beside it marks the junctions, currents and loops and writes one equation at a time, then the currents. Tap a current's arrow to turn it round and see the minus sign. Works with cells, batteries, resistors, bulbs, ammeters and closed switches, up to eight currents.
+- New sample circuit: Two batteries, three resistors.
+
 - Physics: **Free-body diagram** (Class 11, laws of motion). Pick a situation (slope, rope, two strings, lift, wall, or your own forces), tap the forces that act, then show components and the net force. Each situation has one wrong force that says why it does not belong.
 - Physics: **Centre of mass** (drag two to four weights; hide the answer and let the class guess) and **Moment of inertia** (five shapes, the axis through the centre, along a diameter, or moved aside; the same torque turns each one).
 
