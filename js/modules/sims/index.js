@@ -1,7 +1,7 @@
 // Simulations on the board. 'sim' type { x, y, w, h, kind, params }. Time and play or pause are never
 // saved: a board opens with every simulation at its start.
 //   SIMS[kind] = { kit, label, H, params, rows | controls(p), draw(ctx, p, t, live, rt), still?, end?(p), rate?(p),
-//                  grips?(p, t) -> [[name, x, y]], drag?(p, name, x, y) -> params, step?(rt, p, dt), act?(rt, p, name) -> nothing or params to change,
+//                  grips?(p, t) -> [[name, x, y]], drag?(p, name, x, y) -> params, hold?(p, x, y) -> [name, x, y] to drag from anywhere, step?(rt, p, dt), act?(rt, p, name) -> nothing or params to change,
 //                  tap?(p, x, y, rt) -> true, or params to change, if handled; ready?() -> promise, next?(p, rt) -> showed one more hidden thing (full stop key) }
 import { scaleBox, inBox } from '../../core/xform.js';
 import { FONT } from '../../core/editor.js';
@@ -62,8 +62,8 @@ export class Sims {
   // dragging something inside a simulation: works with any tool
   take(pt) {
     const o = !this.busy() && this.at(pt), s = o && SIMS[o.kind];
-    if (!s?.grips) return null;
-    const [x, y, k] = this.local(o, pt), g = s.grips(paramsOf(o), this.rt(o).t).find((q) => Math.hypot(q[1] - x, q[2] - y) <= Math.max(15, (15 / this.app.view.v.zoom) * k));
+    if (!s?.grips && !s?.hold) return null;
+    const [x, y, k] = this.local(o, pt), g = s.hold?.(paramsOf(o), x, y) || s.grips?.(paramsOf(o), this.rt(o).t).find((q) => Math.hypot(q[1] - x, q[2] - y) <= Math.max(15, (15 / this.app.view.v.zoom) * k));
     if (!g) return null;
     this.g = { id: o.id, k: g[0], dx: g[1] - x, dy: g[2] - y };
     return this;
