@@ -4,8 +4,8 @@
 //         graph(rows, s) -> { x, y, xl, yl, pts, fit?(X) }, need, result(rows, s) -> [lines], auto(s) -> [settings] })
 //   s = { ...params, real: hidden values, e(k): a small steady error for these settings, -1 to 1, t, live, n: rows so far }
 // Readings are saved in params.rows, so they undo, save and print. `seed` fixes the hidden values and the errors.
-import { text, line, dot, SOFT, BLUE, INK, RED, GREEN, sim, range, check, acts, graph, clamp, snap } from './simkit.js';
-import { maker, button, press } from './steps.js';
+import { text, line, dot, SOFT, BLUE, INK, RED, GREEN, sim, range, check, acts, graph, clamp, snap } from '../sims/simkit.js';
+import { maker, button, press } from '../sims/steps.js';
 
 export const MAX = 8, newSeed = () => 1 + Math.floor(Math.random() * 99999);
 const PIC = 56, KY = 271, TY = 322, RY = 552, H = 652, SX = 196, SW = 262;

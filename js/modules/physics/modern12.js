@@ -1,5 +1,5 @@
 // Class 12, chapters 10 to 14: wavefronts, slits, photoelectric effect, atoms, nuclei, semiconductors.
-import { sim, range, check, select, acts, foot, graph, bar, poly, clamp, snap, once, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD } from './simkit.js';
+import { sim, range, check, select, acts, foot, graph, bar, poly, clamp, snap, once, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD } from '../sims/simkit.js';
 import { RGB, snell } from './light12.js';
 const PI = Math.PI, HC = 1239.84, rnd = (i) => { const z = Math.sin(i * 91.7 + 3.1) * 43758.5; return z - Math.floor(z); };
 

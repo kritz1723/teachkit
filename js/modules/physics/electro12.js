@@ -1,5 +1,5 @@
 // Class 12, chapters 1 to 3: Coulomb, dipole, Gauss, potential, capacitor, drift, V–I, cell, bridge.
-import { sim, range, check, select, acts, foot, graph, ground, turned, clamp, snap, once, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD } from './simkit.js';
+import { sim, range, check, select, acts, foot, graph, ground, turned, clamp, snap, once, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD } from '../sims/simkit.js';
 const PI = Math.PI, K = 8.99e9, charge = (c, x, y, q, r = 16) => { dot(c, x, y, r, q > 0 ? '#f08a80' : q < 0 ? '#8fb4ff' : '#d5dae1', INK, 2); text(c, q > 0 ? '+' : q < 0 ? '−' : '0', x, y, { size: r * 1.35, bold: true, align: 'center' }); };
 
 // ---- Coulomb's law with three charges on a line ----

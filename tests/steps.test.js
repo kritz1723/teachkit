@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STEPPED } from '../js/modules/physics/index.js';
-import { maker } from '../js/modules/physics/steps.js';
+import { maker } from '../js/modules/sims/steps.js';
 import { s } from '../js/modules/physics/numbers.js';
 const nums = Object.entries(STEPPED).filter(([, q]) => q.role === 'numerical'), last = (k, seed) => STEPPED[k].of(seed);
 const ask = (k, seed) => last(k, seed).ask.join(' ').replaceAll('\u00a0', ' ');

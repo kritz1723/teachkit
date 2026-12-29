@@ -8,6 +8,7 @@ import { FONT } from '../../core/editor.js';
 import { PHYSICS } from './motion.js';
 import { FIELDS } from './fields.js';
 import { THERMO } from './thermo.js';
+import { useApp } from './steps.js';
 import { THERMO_LESSON } from './thermolesson.js';
 
 export const SIMS = { ...PHYSICS, ...FIELDS, ...THERMO };
@@ -156,7 +157,7 @@ const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export default {
   id: 'sims',
   install(app) {
-    app.sims = new Sims(app);
+    app.sims = new Sims(app); useApp(app);
     app.registerType('sim', simType);
     insertSims(app, 'Physics simulations', { ...PHYSICS, ...FIELDS }, {
       collision: i('<rect x="2" y="8" width="7" height="7" rx="1"/><rect x="15" y="8" width="7" height="7" rx="1"/><path d="M2 19h20M10.500 6l1.500 2 1.500-2M12 3v2"/>'), circle: i('<circle cx="12" cy="12" r="8.500"/><path d="M12 12l6-6"/><circle cx="18" cy="6" r="2"/>'), efield: i('<circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="12" r="2.500"/><path d="M8.500 12h7M7.500 10c2-5 7-5 9 0M7.500 14c2 5 7 5 9 0"/>'),

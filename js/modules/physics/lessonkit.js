@@ -1,5 +1,6 @@
 // Ready-made lessons written as short lists. Text wraps and pages lay themselves out.
 //   note lines: '# heading'   '$ equation'   '- small grey text'   anything else is a paragraph
+import { wrap } from '../sims/simkit.js';
 import { uuid } from '../../core/scene.js';
 import { SIMS } from '../sims/index.js';
 import { EQ } from './eqsizes.js';
@@ -7,12 +8,7 @@ const INK = '#1d1d1f', SOFT = '#6b7480', BLUE = '#1f5bd8', LINE = '#9aa4b2', LH 
 const text = (t, x, y, size = 20, color = INK) => ({ id: uuid(), type: 'text', x, y, text: t, size, color });
 const box = (x, y, w, h, fill) => ({ id: uuid(), type: 'shape', kind: 'rect', x, y, w, h, rot: 0, color: LINE, sw: 2, fill });
 const cover = (x, y, w, h) => ({ id: uuid(), type: 'cover', x, y, w, h, color: '#d9dee6' });
-export function wrap(t, w, size) { // near enough: letters are about half as wide as they are tall
-  const max = w / (size * 0.51), out = [];
-  for (const part of t.replace(/(\d) (?=[A-Za-zµΩ°])/g, '$1\u00a0').replace(/ × 10(?=[⁻⁰¹²³⁴⁵⁶⁷⁸⁹])/g, '\u00a0×\u00a010').split('\n')) { // a number stays with its unit
-    let l = ''; for (const q of part.split(' ')) { if (l && (l + ' ' + q).length > max) { out.push(l); l = q; } else l = l ? l + ' ' + q : q; } out.push(l); }
-  return out;
-}
+export { wrap }; // moved to ../sims/simkit.js
 export const seen = new Set(); // equations used, for measuring them (tools/eqsizes)
 function eq(tex, x, y, w, size) { seen.add(tex); const [ew, eh] = EQ[tex] || [10, 1.6], s = Math.min(size, w / ew); return { id: uuid(), type: 'equation', x, y, w: +(ew * s).toFixed(2), h: +(eh * s).toFixed(2), tex, size: s, color: INK }; }
 export function flow(list, x, y, w) {

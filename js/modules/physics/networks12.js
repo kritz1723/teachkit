@@ -1,6 +1,6 @@
 // Combining resistors or capacitors a step at a time (Class 12, chapters 2 and 3), and a glass slab (chapter 9).
-import { text, line, arrow, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, n, sim, range, select, foot, clamp, RAD } from './simkit.js';
-import { stepSheet } from './stepsheet.js';
+import { text, line, arrow, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, n, sim, range, select, foot, clamp, RAD } from '../sims/simkit.js';
+import { stepSheet } from '../sims/stepsheet.js';
 
 const LOW = '₀₁₂₃₄₅₆₇₈₉', low = (s) => String(s).replace(/\d/g, (d) => LOW[d]);
 const NETS = { s3: ['In series', ['s', 1, 2, 3]], p3: ['In parallel', ['p', 1, 2, 3]], sp: ['One, then two side by side', ['s', 1, ['p', 2, 3]]], ps: ['Two in a row, beside a third', ['p', ['s', 1, 2], 3]], mix: ['Four, mixed', ['s', 1, ['p', 2, ['s', 3, 4]]]] };

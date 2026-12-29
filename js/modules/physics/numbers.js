@@ -1,6 +1,6 @@
 // Numericals whose numbers change. pick() chooses sensible values, ask() is the question, work() the
 // full working. s() shows three significant figures; answers are worked out before any rounding.
-import { numerical as Q } from './steps.js';
+import { numerical as Q } from '../sims/steps.js';
 const an = (v) => (/^(8|11|18|8\d)$/.test(String(v)) ? 'An' : 'A'); // An 8 g bullet
 const T = String.raw, RAD = Math.PI / 180;
 export function s(v, d = 3) { // a number for LaTeX

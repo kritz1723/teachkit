@@ -1,6 +1,6 @@
 // Class 12 derivations. Diagrams are drawn in a box about 190 wide and 200 tall.
-import { derivation as D } from './steps.js';
-import { line, arrow, text, dot, poly, turned, INK, SOFT, BLUE, RED, GREEN, ORANGE, PALE } from './simkit.js';
+import { derivation as D } from '../sims/steps.js';
+import { line, arrow, text, dot, poly, turned, INK, SOFT, BLUE, RED, GREEN, ORANGE, PALE } from '../sims/simkit.js';
 const T = String.raw, L = (c, t, x, y, color = INK, o = {}) => text(c, t, x, y, { size: 14, color, ...o }), M = { align: 'center' };
 const circ = (c, x, y, r, color = INK, w = 2, fill) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); if (fill) { c.fillStyle = fill; c.fill(); } if (color) { c.strokeStyle = color; c.lineWidth = w; c.stroke(); } };
 const oval = (c, x, y, a, b, color = INK, w = 2, fill) => { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, Math.PI * 2); if (fill) { c.fillStyle = fill; c.fill(); } c.strokeStyle = color; c.lineWidth = w; c.stroke(); };

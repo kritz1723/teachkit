@@ -1,7 +1,7 @@
 // Measuring (Class 11, chapter 1): how errors combine, which figures count, and whether a formula balances.
-import { text, line, dot, INK, SOFT, BLUE, RED, GREEN, ORANGE, n, sim, range, select, acts } from './simkit.js';
-import { stepSheet } from './stepsheet.js';
-import { button, press, maker } from './steps.js';
+import { text, line, dot, INK, SOFT, BLUE, RED, GREEN, ORANGE, n, sim, range, select, acts } from '../sims/simkit.js';
+import { stepSheet } from '../sims/stepsheet.js';
+import { button, press, maker } from '../sims/steps.js';
 
 const UP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }, up = (v) => String(v).replace(/./g, (d) => UP[d] || d);
 

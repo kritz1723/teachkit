@@ -1,10 +1,10 @@
 // Panels that show their working one line at a time: derivations (a diagram beside the steps) and
 // numericals (a problem whose numbers can be changed). Both are simulations without a clock ('still').
 //   steps: [[why, LaTeX], ...]. How many are showing is never saved, like covers.
-import { text, line, SOFT, BLUE, INK, GREEN, sim, check, acts } from './simkit.js';
+import { text, line, SOFT, BLUE, INK, GREEN, sim, check, acts } from '../sims/simkit.js';
 import { loadPicture } from '../../core/pictures.js';
 import { texToSvg } from '../whiteboard/equation.js';
-import { wrap } from './lessonkit.js';
+import { wrap } from './simkit.js';
 
 let app = null;
 export const useApp = (a) => { app = a; };
@@ -92,7 +92,7 @@ export function numerical(q) {
   const N = of(1).steps.length, TOP = 46 + 100, H = TOP + N * ROW + FOOT, X = 20, W = 526, B = [['new', 'New numbers', 16, 112], ['next', 'Next step', 134, 92], ['back', 'Back', 232, 56], ['all', 'Show all', 294, 78], ['none', 'Hide all', 378, 76]];
   const fresh = (p, r) => { if (r.seed !== p.seed) { if (r.seed !== undefined) set(r, 0); r.seed = p.seed; } }, roll = (p) => { let s; do s = 1 + Math.floor(Math.random() * 99999); while (s === p.seed); return { seed: s }; };
   return sim({
-    H, still: true, label: q.title, hint: `Class ${q.cls}, new numbers each time`, params: { seed: 1, ask: false }, cls: q.cls, ch: q.ch, of, role: 'numerical',
+    ...(q.kit && { kit: q.kit }), H, still: true, label: q.title, hint: q.hint || `Class ${q.cls}, new numbers each time`, params: { seed: 1, ask: false }, cls: q.cls, ch: q.ch, of, role: 'numerical',
     controls: () => [acts('new', [['do:new', 'New numbers']]), ASK, acts('steps', [['do:next', 'Next step'], ['do:back', 'Back'], ['do:all', 'Show all'], ['do:none', 'Hide all']])],
     draw(c, p, t, live, r) {
       fresh(p, r); const v = of(p.seed), n = r.n || 0;
