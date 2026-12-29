@@ -5,7 +5,7 @@ export const VERBS = { Simulation: 'See it', Drawing: 'Draw it', Practical: 'Do 
 export const TOPICS = [
   ['Motion graphs', 'sim:motion1d sim:dv_motion sim:nm_stop'],
   ['Projectile', 'sim:projectile sim:dv_proj sim:nm_proj'],
-  ['Force drawings', 'part:force part:block part:incline part:pulley part:ground'],
+  ['Free-body diagram', 'sim:fbd part:force part:block part:incline part:pulley part:ground', 'FBD force drawings normal tension'],
   ['Friction on a slope', 'sim:friction sim:nm_incline', 'inclined plane'],
   ['Circular motion', 'sim:circle sim:vcircle sim:dv_centri'],
   ['Work, energy and power', 'sim:etrack sim:dv_wet sim:nm_pump'],
@@ -15,6 +15,8 @@ export const TOPICS = [
   ['Vectors', 'sim:vectors'],
   ['Car on a bend', 'sim:road sim:dv_bank sim:nm_bank'],
   ['Two blocks over a pulley', 'sim:nm_pulley', 'Atwood tension'],
+  ['Centre of mass', 'sim:commass', 'balance point center of mass'],
+  ['Moment of inertia', 'sim:inertia', 'radius of gyration parallel axis perpendicular'],
   ['Rolling race', 'sim:rolling', 'moment of inertia'],
   ['Balance a beam', 'sim:balance', 'moments torque'],
   ['Torque and spin', 'sim:spin sim:dv_angmom sim:nm_wheel', 'angular momentum'],
