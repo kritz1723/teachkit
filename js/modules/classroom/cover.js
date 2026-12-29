@@ -3,6 +3,7 @@
 // Which covers are open is never saved: every board opens with all of them closed, and opening one
 // is not an undo step.
 import { icons } from '../../core/icons.js';
+import { DARK_COLORS, inkOn } from '../../core/ink.js';
 import { uuid } from '../../core/scene.js';
 import { scaleBox } from '../../core/xform.js';
 import { FONT } from '../../core/editor.js';
@@ -10,7 +11,7 @@ import { FONT } from '../../core/editor.js';
 const s = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const COVER_ICON = s('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 10a2.200 2.200 0 1 1 2.800 2.100c-.6.2-.8.6-.8 1.100M12 15.500v.01"/>');
 const EYE = s('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>');
-export const COVER_COLORS = ['#d9dee6', '#ffe08a', '#bcd7ff', '#c8ecc0', '#ffc9d6'];
+export const COVER_COLORS = ['#d9dee6', '#ffe08a', '#bcd7ff', '#c8ecc0', '#ffc9d6', ...DARK_COLORS];
 const TAB = 26; // the little tab left on an open cover, in screen pixels
 
 export class Covers {
@@ -87,7 +88,7 @@ export const coverType = {
       ctx.fillStyle = o.color; ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.roundRect(o.x, o.y, o.w, o.h, Math.min(8, o.w / 4, o.h / 4)); ctx.fill(); ctx.stroke();
       const f = Math.min(30, o.h * 0.6, o.w * 0.6);
-      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.font = `600 ${f}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = inkOn(o.color) === '#ffffff' ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.35)'; ctx.font = `600 ${f}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('?', o.x + o.w / 2, o.y + o.h / 2 + f * 0.05);
     }
     ctx.restore();

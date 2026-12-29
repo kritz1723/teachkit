@@ -1,10 +1,11 @@
 // 'sticky' type { x, y, w, h, text, color }: ports n/e/s/w. Tap with the sticky tool to add one.
 import { editText, wrap, FONT } from '../../core/editor.js';
+import { DARK_COLORS, inkOn } from '../../core/ink.js';
 import { uuid } from '../../core/scene.js';
 import { scaleBox } from '../../core/xform.js';
 
 const PAD = 12, SIZE = 18, LH = 1.3;
-export const STICKY_COLORS = ['#fff3a3', '#ffd6e0', '#cfe8ff', '#d4f5c9', '#ffe0b8'];
+export const STICKY_COLORS = ['#fff3a3', '#ffd6e0', '#cfe8ff', '#d4f5c9', '#ffe0b8', ...DARK_COLORS];
 
 export const stickyType = {
   tapPick: true,
@@ -16,7 +17,7 @@ export const stickyType = {
     ctx.restore();
     ctx.save();
     ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
-    ctx.fillStyle = '#1d1d1f'; ctx.font = `${SIZE}px ${FONT}`; ctx.textBaseline = 'top';
+    ctx.fillStyle = inkOn(o.color); ctx.font = `${SIZE}px ${FONT}`; ctx.textBaseline = 'top';
     wrap(o.text, SIZE, o.w - PAD * 2).forEach((l, i) => ctx.fillText(l, o.x + PAD, o.y + PAD + i * SIZE * LH));
     ctx.restore();
   },
@@ -33,7 +34,7 @@ export const stickyType = {
   },
   edit(o, app) {
     editText(app, {
-      x: o.x, y: o.y, w: o.w, h: o.h, pad: PAD, bg: o.color, text: o.text, size: SIZE, color: '#1d1d1f', hideId: o.id,
+      x: o.x, y: o.y, w: o.w, h: o.h, pad: PAD, bg: o.color, text: o.text, size: SIZE, color: inkOn(o.color), hideId: o.id,
       onCommit: (t) => { if (app.byId(o.id) && t !== o.text) app.updateObjects([{ id: o.id, patch: { text: t } }]); },
     });
   },

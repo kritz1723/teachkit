@@ -6,7 +6,7 @@ import { More, MORE } from './more.js';
 import { changeBoard, kitNames, startBoard } from './kits.js';
 import { subjects, sections, partOptions, isLong, howMany, topicsOf, topicCards, search, offKits } from './catalog.js';
 import { icons } from './icons.js';
-import { PAPERS } from './ink.js';
+import { PAPERS, COLOR_NAMES } from './ink.js';
 import { buildText } from '../build.js';
 import { classes, askNewClass } from '../shell/classes.js';
 import { parseTags } from '../shell/library.js';
@@ -87,7 +87,7 @@ export class UI {
     if (a.pens?.now) parts.push(a.pens.html());
     if (o.kinds) parts.push(o.kinds.map((k, i) => (k.group && k.group !== o.kinds[i - 1]?.group ? `<b class="cap">${esc(k.group)}</b>` : '') + this.btn('kind', k.icon, k.label, { text: k.text, on: (o.kind ?? st.kind) === k.id, arg: k.id })).join(''));
     if (o.colors) parts.push(o.colors.map((c) =>
-      `<button class="sw${(o.color ?? st.color) === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${a.toolId === 'sticky' || a.toolId === 'cover' ? c : a.ink(c)}" title="Colour" aria-label="Colour ${c}"></button>`).join(''));
+      `<button class="sw${(o.color ?? st.color) === c ? ' on' : ''}" data-act="color" data-arg="${c}" style="--c:${a.toolId === 'sticky' || a.toolId === 'cover' ? c : a.ink(c)}" title="${COLOR_NAMES[c] || 'Colour'}" aria-label="${COLOR_NAMES[c] || 'Colour ' + c}"></button>`).join(''));
     if (o.widths) parts.push(o.widths.map((w, i) =>
       `<button class="wd${(o.width ?? st.w) === w ? ' on' : ''}" data-act="width" data-arg="${w}" title="Thickness ${i + 1}" aria-label="Thickness ${i + 1}"><i style="--d:${4 + i * (o.widths.length > 3 ? 4 : 6)}px"></i></button>`).join(''));
     const acts = (l) => l.map((x) => this.btn('action', x.icon || '', x.label, { arg: x.act, text: x.text, on: x.on })).join('');

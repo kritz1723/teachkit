@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Six **dark colours** (navy, maroon, dark green, brown, dark purple, dark grey) wherever a colour is picked: pen, shapes, text, fill, sticky notes, connectors, stamps, covers and inserted parts. Writing on a dark sticky note turns white.
+
 - Chemistry: 17 **ready apparatus set-ups** with labels, such as distillation, titration, collecting gases and electrolysis. Each is made of ordinary parts in one group, so pieces can be refilled, ungrouped and moved, or drawn step by step. Nine new parts, including a distilling flask, fractionating column and gas jar.
 - Board: **Cover the words** puts a cover on every label of the selected diagram, for a quick quiz.
 - Board: a selected group shows one frame instead of one round every piece.
