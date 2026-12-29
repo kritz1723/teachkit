@@ -4,7 +4,7 @@
 // `parts: [ids]`, a `tag` (what sort of tool) and an `order` inside the part.
 const GROUPS = { 'My bundles': 'bundles', Add: 'basics', Measure: 'basics', 'In class': 'class' };
 export function subjects(app, list = app.visibleInserts) {
-  const all = [{ id: 'bundles', label: 'My bundles' }, { id: 'class', label: 'In class' }, ...app.kits.map((k) => ({ id: k.id, label: k.label, parts: k.parts, partName: k.partName })), { id: 'basics', label: 'Write and measure' }];
+  const all = [{ id: 'bundles', label: 'My bundles' }, { id: 'class', label: 'In class' }, ...app.kits.map((k) => ({ id: k.id, label: k.label, parts: k.parts, partName: k.partName, topics: k.topics, verbs: k.verbs })), { id: 'basics', label: 'Write and measure' }];
   const of = (x) => x.kit || GROUPS[x.group] || 'basics', items = [...list].sort((a, b) => !a.hint - !b.hint); // explained tools first, then ready-drawn parts
   return all.map((s) => ({ ...s, items: items.filter((x) => of(x) === s.id) })).filter((s) => s.items.length);
 }
@@ -24,16 +24,32 @@ export function matches(x, subject, query) {
 // A subject long enough to need its own page: shown as one row where everything is listed together.
 export const isLong = (s) => !!s.parts || s.items.length > 20;
 export const howMany = (s) => (s.parts ? `${sections(s).filter((p) => p.id !== 'other').length} ${(s.partName || 'part').toLowerCase()}s` : `${s.items.length} tools`);
-// The tools of one chapter by what they are (their tag), simulations and drawings as they come. When there
-// are many, only the first kinds (up to 9 tools) are open.
-export function kinds(items, many = 12) {
-  const tags = [...new Set(items.map((x) => x.tag || ''))];
-  let shown = 0;
-  return tags.map((t) => { const l = items.filter((x) => (x.tag || '') === t), folded = shown > 0 && items.length > many && shown + l.length > 9; if (!folded) shown += l.length; return { label: t ? t + 's' : 'Tools', items: l, folded }; });
+// Tools as cards, one for each topic of the kit (kit.topics: [{ label, tools: [ids], words? }], kit.verbs: { tag:
+// what to press }). A card has every tool of its topic, wherever it is listed; a tool with no topic gets its own.
+export function topicsOf(s, items) {
+  const ids = new Map(s.items.map((x) => [x.id, x])), used = new Set(), out = [];
+  for (const x of items) {
+    if (used.has(x.id)) continue;
+    const t = s.topics?.find((q) => q.tools.includes(x.id)), l = t ? t.tools.map((id) => ids.get(id)).filter(Boolean) : [x];
+    l.forEach((q) => used.add(q.id));
+    const tags = [...new Set(l.map((q) => q.tag || ''))].sort((a, b) => Math.min(...l.filter((q) => (q.tag || '') === a).map((q) => q.order ?? 0)) - Math.min(...l.filter((q) => (q.tag || '') === b).map((q) => q.order ?? 0)));
+    out.push({ label: t?.label || x.label, icon: l[0].icon, ways: tags.map((tag) => ({ verb: s.verbs?.[tag] || 'Use it', items: l.filter((q) => (q.tag || '') === tag) })) });
+  }
+  return out;
 }
-// What a search finds in a subject: tools that match themselves first, then those of a part (chapter) that does.
+// One way with one tool is a button that says what it does; with several, each tool is named beside it.
+export function topicCards(s, items, attrs, esc) {
+  const btn = (x, label) => `<button class="t-b" ${attrs(x.id)} title="${esc(x.hint ? `${x.label}: ${x.hint}` : x.label)}">${esc(label)}</button>`;
+  return `<div class="topics">${topicsOf(s, items).map((t) => {
+    const one = t.ways.filter((w) => w.items.length === 1), many = t.ways.filter((w) => w.items.length > 1);
+    return `<div class="topic" role="group" aria-label="${esc(t.label)}"><h4>${t.icon}<span>${esc(t.label)}</span></h4>${one.length ? `<div class="t-w">${one.map((w) => btn(w.items[0], w.verb)).join('')}</div>` : ''}${many.map((w) => `<div class="t-w"><small>${esc(w.verb)}</small>${w.items.map((x) => btn(x, x.label)).join('')}</div>`).join('')}</div>`;
+  }).join('')}</div>`;
+}
+// What a search finds in a subject: tools that match themselves or by their topic first, then those of a part (chapter) that does.
 export function search(s, query) {
-  const own = s.items.filter((x) => matches(x, s.label, query)), names = new Map((s.parts || []).map((p) => [p.id, p.label]));
+  const names = new Map((s.parts || []).map((p) => [p.id, p.label]));
+  const near = (x) => (s.topics || []).some((t) => t.tools.includes(x.id) && matches({ label: t.label, group: '', hint: t.words }, s.label, query));
+  const own = s.items.filter((x) => matches(x, s.label, query) || near(x));
   const rest = s.parts ? s.items.filter((x) => !own.includes(x) && x.parts?.some((p) => matches({ label: names.get(p) || '', group: '' }, s.label, query))) : [];
   const by = (l) => [...l].sort((a, b) => (a.order ?? 0) % 1000 - (b.order ?? 0) % 1000);
   return [...by(own), ...by(rest)];

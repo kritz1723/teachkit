@@ -4,7 +4,7 @@
 // A tool can describe its options statically (colors, widths, kinds) or via options().
 import { More, MORE } from './more.js';
 import { changeBoard, kitNames, startBoard } from './kits.js';
-import { subjects, sections, partOptions, isLong, howMany, kinds, search, offKits } from './catalog.js';
+import { subjects, sections, partOptions, isLong, howMany, topicsOf, topicCards, search, offKits } from './catalog.js';
 import { icons } from './icons.js';
 import { PAPERS } from './ink.js';
 import { buildText } from '../build.js';
@@ -325,8 +325,8 @@ export class UI {
       const all = sections(by), groups = [...new Set(all.map((p) => p.group).filter(Boolean))], part = all.find((p) => p.id === set.insPart), group = part?.group || (groups.includes(set.insGroup) ? set.insGroup : groups[0]), mine = all.filter((p) => !p.group || p.group === group);
       html = `${groups.length > 1 ? `<div class="ins-groups" role="group">${groups.map((g) => `<button data-act="insgroup" data-arg="${esc(g)}" aria-pressed="${g === group}"${g === group ? ' class="on"' : ''}>${esc(g)}</button>`).join('')}</div>` : ''}
         ${part ? `<label class="ins-part"><span>${esc(by.partName)}</span><select id="ins-part"><option value="">All of ${esc(group)}</option>${partOptions(mine, part.id, esc)}</select></label>
-          ${kinds(part.items).map((k) => (k.folded ? `<details data-sub="${esc(by.id)}"><summary><b>${esc(k.label)}</b><small>${k.items.length}</small></summary>${grid(k.items)}</details>` : sec(k.label, grid(k.items), by))).join('')}`
-    : `<div class="ins-rows">${mine.map((p) => row('inspart', p.id, p.label, `${p.items.length} tools`)).join('')}</div>`}`;
+          ${topicCards(by, part.items, (id) => `data-act="ins" data-arg="${esc(id)}"`, esc)}`
+    : `<div class="ins-rows">${mine.map((p) => row('inspart', p.id, p.label, by.topics ? topicsOf(by, p.items).map((t) => t.label).join(', ') : `${p.items.length} tools`)).join('')}</div>`}`;
     } else if (by) html = plain(by);
     else {
       const last = (set.insRecent || []).map((id) => this.app.visibleInserts.find((x) => x.id === id)).filter(Boolean).slice(0, 3), long = list.filter(isLong);

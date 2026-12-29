@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { subjects, sections, matches, kinds, search, offKits } from '../js/core/catalog.js';
+import { subjects, sections, matches, topicsOf, search, offKits } from '../js/core/catalog.js';
 import { SIMS } from '../js/modules/sims/index.js';
+import { TOPICS } from '../js/modules/physics/topics.js';
+import { PARTS } from '../js/modules/diagrams/index.js';
 import physics from '../js/modules/physics/index.js';
 import { PARTS_OF, placeIn } from '../js/modules/physics/chapters.js';
 physics.install({ inserts: [], templates: [], bookLinks: [] });
@@ -28,10 +30,13 @@ test('every physics tool has a chapter, and every chapter has tools', () => {
   for (const [k, s] of Object.entries(SIMS)) if (s.kit === 'physics') { const p = placeIn('sim:' + k, s); assert.ok(p.parts.length && p.parts.every((x) => ids.has(x)), k); }
   assert.deepEqual([...ids].filter((x) => !used.has(x)), []); assert.equal(ids.size, 28);
 });
-test('a long chapter shows its first kind and folds the others', () => {
-  const l = [...Array(3)].map((_, i) => ({ id: 's' + i, tag: 'Simulation' })), n = [...Array(11)].map((_, i) => ({ id: 'n' + i, tag: 'Numerical' }));
-  assert.deepEqual(kinds([...l, ...n]).map((k) => [k.label, k.items.length, k.folded]), [['Simulations', 3, false], ['Numericals', 11, true]]);
-  assert.ok(kinds([...l, n[0]]).every((k) => !k.folded));
+test('every physics tool is on exactly one topic card, and every card has tools that exist', () => {
+  const ids = [...Object.entries(SIMS).filter(([, s]) => s.kit === 'physics').map(([k]) => 'sim:' + k), ...Object.entries(PARTS).filter(([, d]) => d.kit === 'physics').map(([k]) => 'part:' + k)];
+  assert.deepEqual(TOPICS.flatMap((t) => t.tools).sort(), ids.sort());
+});
+test('a card groups its tools by what they are for; loose tools get a card of their own', () => {
+  const it = (id, tag, order) => ({ id, label: id, tag, order }), s = { items: [it('a', 'Simulation', 1), it('b', 'Numerical', 4), it('c', '', 0)], topics: [{ label: 'T', tools: ['a', 'b'] }], verbs: { Simulation: 'See it', Numerical: 'Solve one' } };
+  assert.deepEqual(topicsOf(s, [s.items[1], s.items[2], s.items[0]]).map((t) => [t.label, t.ways.map((w) => [w.verb, w.items.length])]), [['T', [['See it', 1], ['Solve one', 1]]], ['c', [['Use it', 1]]]]);
 });
 test('search finds a chapter by name after the tools that match, and tools of kits that are off', () => {
   const s = { label: 'Physics', parts: [{ id: '1', label: '14. Waves' }], items: [{ id: 'beats', label: 'Beats', group: 'x', parts: ['1'], order: 1 }, { id: 'w', label: 'Waves', group: 'x', parts: ['1'], order: 2 }, { id: 'z', label: 'Lens', group: 'x', parts: [] }] };

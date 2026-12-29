@@ -8,7 +8,7 @@ From six subject reviews on 2026-12-29 (physics, maths, chemistry, biology, lang
 - Physics (172 tools) is one row in Insert and More, then Class 11 or 12, then the chapter. Search also finds tools in kits that are off.
 
 ## Packaging (next, not built)
-1. **Physics topic cards.** One card per topic with See it, Do the practical, Derive it, Solve one: 172 tools become 71 cards, in seven areas: Motion and forces 16, Matter and heat 12, Oscillations and waves 6, Electricity 9, Magnetism and AC 12, Light 8, Atoms and electronics 8. Tool ids do not change.
+1. Done: Physics topic cards (`js/modules/physics/topics.js`, kept inside the chapters). Every new Physics tool needs a place there and in `chapters.js`.
 2. **A tool in more than one kit** (`also`): vectors in Maths, chart in Geography, gas in a box in Chemistry. Needed before new kits.
 3. **New kits start off** for teachers who already chose. Today a new kit would switch itself on, because settings keep the ones turned off.
 4. Offer a kit only from about 6 tools, with at least 2 of its own.
