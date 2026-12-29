@@ -74,6 +74,14 @@ Every push to `main` runs the tests and deploys the site with `.github/workflows
 One-time setup: in the repo, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 The site is then at `https://kritz1723.github.io/teachkit/`, which also works on a phone for testing.
 
+### Cloudflare Pages (a site limited to approved teachers)
+
+1. In Cloudflare, make a Pages project from this repo. Build command `bash scripts/build-site.sh`, output folder `_site`, environment variable `OFFLINE_DAYS` = `14`.
+2. Add the custom domain to the project.
+3. In Zero Trust > Access, allow only the approved email addresses, on the custom domain **and** on the project's `pages.dev` address (and its previews). Without both, the app stays open to anyone with the other link.
+4. Add the new address to **Authorised JavaScript origins** in the Google client (see Google Drive above).
+5. Boards do not follow a change of address: use **Back up all boards** on the old one and **Restore a backup** on the new one.
+
 ## Pen tablets (Wacom, XP-Pen, Huion) on Windows
 
 Chrome only gets pen pressure when **Windows Ink** is on in the tablet driver (Wacom: Tablet Properties → Mapping → Use Windows Ink).

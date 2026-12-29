@@ -7,6 +7,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Chemistry: **Structure from a name**: type butan-2-ol, cis-but-2-ene, ethyl ethanoate or aspirin and get the structure, with its name below (covered if you like).
 - Molecules can be shown as lines only (skeletal) or as groups (CH₃, CH₂, OH), as well as letters and balls.
 - Fixed in Chemistry: atoms can carry a charge, so ammonium is no longer marked wrong (ammonium, hydronium, hydroxide, nitrate, carbonate, sulfate and ethanoate ions are ready-made). Ammonia is written NH₃, not H₃N. Cyclohexane and cyclopentane show all their hydrogens in the formula, evenly spaced.
+- Home: **Back up all boards** and **Restore a backup**. One file holds your boards, classes, question bank, lesson plans and bundles, so they can move to another device or web address. Restoring never replaces a newer board. Books and student names are not in the file.
+- Inside: the site copy is now made by `scripts/build-site.sh`, for GitHub Pages and for Cloudflare Pages. With `OFFLINE_DAYS` set, the offline copy stops opening after that many days without reaching the site. The Windows installer is offered only on the GitHub Pages address, which is the one it opens.
 
 - Maths: **Fraction bars** (compare, same value, add, take away, multiply and divide, with pieces you can tap) and thirteen sets of **Worked steps** with new numbers each time: equations, pairs of equations, quadratics three ways, HCF and LCM, progressions, compound interest, distance and mid-point, surds, mean from a table, tangents and areas. For an equation or the quadratic formula you can type your own.
 
