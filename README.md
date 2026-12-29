@@ -19,7 +19,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 | Physics simulations | Projectile, lenses and mirrors, pendulum, spring, waves, collisions, circular motion, electric and magnetic fields |
 | Heat and engines | Internal energy, work done by a gas, isothermal and adiabatic, Carnot's engine |
 | Biology | Cells, heart, flower and plant with labels to hide and reveal; Punnett squares |
-| Chemistry | Periodic table, balancing equations, molar mass, drawing molecules and ions, organic structures from their names |
+| Chemistry | Periodic table, balancing equations, molar mass, drawing molecules and ions, organic structures from their names, 17 ready apparatus set-ups with labels |
 | Draw it step by step | Any diagram, graph, circuit or simulation draws itself line by line, with Next step; a simulation then starts |
 | Bundles | Pick tools, ready-made pages and your own pages for a coming class, with order, minutes and private notes; make the lesson board in one press |
 | Physics practicals | 14 CBSE experiments with readings, a table, a graph and the result with its error |

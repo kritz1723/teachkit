@@ -129,3 +129,13 @@ export function coverSelection(objs, app) {
   app.select([o.id]);
   app.toast('Covered. Take the pen and tap it, or press Reveal next, to show it.', 4000);
 }
+
+// A cover on each piece of writing in the selection: a labelled diagram becomes a quiz. Single signs (+, −, V) stay.
+export const wordsIn = (objs) => objs.filter((o) => o.type === 'text' && o.text.trim().length > 1);
+export function coverWords(objs, app) {
+  const list = wordsIn(objs).map((o) => { const b = app.prep(o).bounds; return { id: uuid(), type: 'cover', x: Math.round(b.x0 - 5), y: Math.round(b.y0 - 2), w: Math.round(b.x1 - b.x0 + 10), h: Math.round(b.y1 - b.y0 + 4), color: app.style.cover.color, ...(o.group ? { group: o.group } : {}) }; });
+  if (!list.length) return;
+  app.exec({ op: 'batch', cmds: list.map((obj) => ({ op: 'add', page: app.page.id, obj })) }); app.select([]);
+  app.toast('Every label is covered. Take the pen and tap one, or press Reveal next, to show it.', 4500);
+}
+export const WORDS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="9" height="5" rx="1" fill="currentColor"/><rect x="12" y="15" width="9" height="5" rx="1" fill="currentColor"/><path d="M15 6.500h6M3 17.500h6M7 9l5 6"/></svg>';

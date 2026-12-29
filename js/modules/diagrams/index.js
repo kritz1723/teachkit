@@ -118,9 +118,9 @@ export const partType = {
   // glassware: how full, and with what
   controls(o) {
     const p = o.params;
-    return p?.level === undefined ? null : { title: PARTS[o.kind].label, rows: [{ type: 'range', k: 'level', label: 'How full', value: Math.round(p.level * 100), min: 0, max: 100, step: 1, unit: '%' }, { type: 'select', k: 'col', label: 'Liquid', value: p.col, options: LIQUIDS }] };
+    return p?.level === undefined ? null : { title: PARTS[o.kind].label, rows: [{ type: 'range', k: 'level', label: 'How full', value: Math.round(p.level * 100), min: 0, max: 100, step: 1, unit: '%' }, { type: 'select', k: 'col', label: p.low ? 'Top layer' : 'Liquid', value: p.col, options: LIQUIDS }, ...(p.low ? [{ type: 'range', k: 'low', label: 'Bottom layer', value: Math.round(p.low * 100), min: 1, max: 100, step: 1, unit: '%' }, { type: 'select', k: 'colLow', label: 'Bottom liquid', value: p.colLow, options: LIQUIDS }] : [])] };
   },
-  control: (o, k, v) => ({ params: { ...o.params, [k]: k === 'level' ? Math.min(1, Math.max(0, v / 100)) : v } }),
+  control: (o, k, v) => ({ params: { ...o.params, [k]: k === 'level' || k === 'low' ? Math.min(1, Math.max(0, v / 100)) : v } }),
   migrate: (o) => (PARTS[o.kind]?.params ? { ...o, params: { ...PARTS[o.kind].params, ...(o.params || {}) } } : o),
 };
 
@@ -166,7 +166,7 @@ export default {
     app.registerType('part', partType);
     app.registerKit({ id: 'physics', label: 'Physics', icon: kitIcons.physics, about: 'Diagram parts and simulations: forces, lenses, projectile, pendulum, waves' });
     app.registerKit({ id: 'maths', label: 'Maths', icon: kitIcons.maths, about: 'Graphs of equations, number line, triangles, angles, solids' });
-    app.registerKit({ id: 'chemistry', label: 'Chemistry', icon: kitIcons.chemistry, about: 'Periodic table, balancing, molar mass, lab equipment, molecules, simulations' });
+    app.registerKit({ id: 'chemistry', label: 'Chemistry', icon: kitIcons.chemistry, about: 'Periodic table, balancing, molar mass, apparatus set-ups, organic structures, bonding, 3D molecules, numericals, simulations' });
     const groups = { chemistry: 'Lab equipment', physics: 'Physics diagrams', maths: 'Maths diagrams' };
     for (const [kind, d] of Object.entries(PARTS)) {
       let pic;

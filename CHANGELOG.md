@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Chemistry: 17 **ready apparatus set-ups** with labels, such as distillation, titration, collecting gases and electrolysis. Each is made of ordinary parts in one group, so pieces can be refilled, ungrouped and moved, or drawn step by step. Nine new parts, including a distilling flask, fractionating column and gas jar.
+- Board: **Cover the words** puts a cover on every label of the selected diagram, for a quick quiz.
+- Board: a selected group shows one frame instead of one round every piece.
+
 - Chemistry: **Dot and cross diagram**, one step at a time, for 20 substances: sharing electrons, giving them away, and the coordinate bond in ammonium.
 - Chemistry: **Molecules in 3D**: 19 molecules you turn by dragging, with shape, bond angle and lone pairs, as balls and sticks or wedges and dashes. "Ask the class" hides the shape until you press the button.
 - Chemistry: 17 **numericals** with new numbers each time, from moles and limiting reagent to pH, Gibbs energy, rates, the Nernst equation and electrolysis.

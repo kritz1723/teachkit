@@ -795,12 +795,15 @@ export class App {
   // Selected things: each gets a blue tint, a solid outline and corner marks, so it is plain
   // which ones are picked; several get a dashed box round the lot with a count.
   drawSelection(ctx) {
-    const boxes = [];
+    const boxes = [], groups = new Map(); // a group shows one frame, not one per piece
     for (const o of this.selectedObjects()) {
       const b = this.prep(o)?.bounds;
       if (!b || this.inUse(o)) continue; // a running simulation is shown without its frame
       const a = this.view.toScreen(b.x0, b.y0), z = this.view.toScreen(b.x1, b.y1);
-      boxes.push({ x: a.sx - 5, y: a.sy - 5, w: z.sx - a.sx + 10, h: z.sy - a.sy + 10, clear: this.hasControls(o) }); // graphs and simulations stay easy to see
+      const r = { x: a.sx - 5, y: a.sy - 5, w: z.sx - a.sx + 10, h: z.sy - a.sy + 10, clear: this.hasControls(o) }, g = o.group && groups.get(o.group);
+      if (g) { const x1 = Math.max(g.x + g.w, r.x + r.w), y1 = Math.max(g.y + g.h, r.y + r.h); g.x = Math.min(g.x, r.x); g.y = Math.min(g.y, r.y); g.w = x1 - g.x; g.h = y1 - g.y; g.clear = true; continue; }
+      if (o.group) groups.set(o.group, r);
+      boxes.push(r); // graphs and simulations stay easy to see
     }
     if (!boxes.length) return;
     ctx.save();
