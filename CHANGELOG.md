@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Chemistry: **Structure from a name**: type butan-2-ol, cis-but-2-ene, ethyl ethanoate or aspirin and get the structure, with its name below (covered if you like).
+- Molecules can be shown as lines only (skeletal) or as groups (CH₃, CH₂, OH), as well as letters and balls.
+- Fixed in Chemistry: atoms can carry a charge, so ammonium is no longer marked wrong (ammonium, hydronium, hydroxide, nitrate, carbonate, sulfate and ethanoate ions are ready-made). Ammonia is written NH₃, not H₃N. Cyclohexane and cyclopentane show all their hydrogens in the formula, evenly spaced.
+
 - Maths: **Fraction bars** (compare, same value, add, take away, multiply and divide, with pieces you can tap) and thirteen sets of **Worked steps** with new numbers each time: equations, pairs of equations, quadratics three ways, HCF and LCM, progressions, compound interest, distance and mid-point, surds, mean from a table, tangents and areas. For an equation or the quadratic formula you can type your own.
 
 - Maths: **Unit circle** (drag the point or press play: sin, cos and tan as lengths, exact values, radians, signs in each quadrant and the graph beside it) and **Heights and distances** (five kinds of question, drawn to scale and worked one line at a time).

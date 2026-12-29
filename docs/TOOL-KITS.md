@@ -28,7 +28,6 @@ From six subject reviews on 2026-12-29 (physics, maths, chemistry, biology, lang
 
 ## Faults found
 - **Map of India**: the outline in use shows Gilgit, Muzaffarabad and Aksai Chin outside India, which is not India's official outline. The warning is only in the side panel. Proposed: a border choice (India official, or international) saved on each map, with the choice written on the map. Needs the owner's choice of source and a legal check.
-- Molecules have no charge, so ammonium is marked wrong. The cyclohexane and five-carbon rings show C6 and C5 until "Fill in hydrogens" is pressed.
 - The plant cell lacks endoplasmic reticulum and Golgi body. The heart should say that blue is only a colour code. "AO x BO" is refused by the Punnett square.
-- Names to clear up: two "Triangle", "Compass construction" beside "Compass", "Five-carbon ring", "Vocabulary cards" (works for any subject).
-- Fixed: a numerical hung too much weight on a thin wire; "Numbers only" on labelled pictures promised a tap that did nothing.
+- Names to clear up: two "Triangle", "Compass construction" beside "Compass", "Vocabulary cards" (works for any subject).
+- Fixed: molecules had no charge, rings showed no hydrogens, ammonia read H3N; a numerical hung too much weight on a thin wire; "Numbers only" on labelled pictures promised a tap that did nothing.
