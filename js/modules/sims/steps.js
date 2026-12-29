@@ -98,7 +98,7 @@ export function numerical(q) {
     controls: (p) => [acts('new', [['do:new', 'New numbers']]), ...(q.own ? [{ type: 'text', k: 'own', label: 'Or type your own', placeholder: `Or type your own: ${q.own.placeholder}`, error: wrong(p.own?.trim()) }] : []), ASK, acts('steps', [['do:next', 'Next step'], ['do:back', 'Back'], ['do:all', 'Show all'], ['do:none', 'Hide all']])],
     draw(c, p, t, live, r) {
       fresh(p, r); const v = mine(p), n = r.n || 0;
-      text(c, q.title, 16, 24, { size: 18, bold: true, color: BLUE }); if (!q.kit) text(c, 'Worked out in full, shown to 3 figures', 544, 26, { size: 11.5, color: SOFT, align: 'right' });
+      text(c, q.title, 16, 24, { size: 18, bold: true, color: BLUE }); if (!q.kit || q.rough) text(c, 'Worked out in full, shown to 3 figures', 544, 26, { size: 11.5, color: SOFT, align: 'right' });
       c.beginPath(); c.roundRect(12, 44, 536, 92, 8); c.fillStyle = '#eef4ff'; c.fill();
       v.ask.forEach((l, i) => text(c, l, 22, (v.big ? 64 : 60) + i * (v.big ? 26 : 20), { size: v.big ? 20 : 15.5, max: 516 }));
       drawSteps(c, v.steps, r, p, live, X, TOP, W);

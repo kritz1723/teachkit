@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Chemistry: **Dot and cross diagram**, one step at a time, for 20 substances: sharing electrons, giving them away, and the coordinate bond in ammonium.
+- Chemistry: **Molecules in 3D**: 19 molecules you turn by dragging, with shape, bond angle and lone pairs, as balls and sticks or wedges and dashes. "Ask the class" hides the shape until you press the button.
+- Chemistry: 17 **numericals** with new numbers each time, from moles and limiting reagent to pH, Gibbs energy, rates, the Nernst equation and electrolysis.
+
 - Chemistry: **Structure from a name**: type butan-2-ol, cis-but-2-ene, ethyl ethanoate or aspirin and get the structure, with its name below (covered if you like).
 - Molecules can be shown as lines only (skeletal) or as groups (CH₃, CH₂, OH), as well as letters and balls.
 - Fixed in Chemistry: atoms can carry a charge, so ammonium is no longer marked wrong (ammonium, hydronium, hydroxide, nitrate, carbonate, sulfate and ethanoate ions are ready-made). Ammonia is written NH₃, not H₃N. Cyclohexane and cyclopentane show all their hydrogens in the formula, evenly spaced.

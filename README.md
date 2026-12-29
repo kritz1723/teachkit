@@ -25,7 +25,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 | Physics practicals | 14 CBSE experiments with readings, a table, a graph and the result with its error |
 | Physics derivations | 42 board-exam derivations, one line at a time beside a diagram, with the reason for each step |
 | Physics numericals | 32 problems with new numbers each time, and the full working |
-| Chemistry simulations | Solid, liquid and gas; titration; atoms and ions |
+| Chemistry simulations | Solid, liquid and gas; titration; atoms and ions; dot and cross diagrams; molecules in 3D; 17 numericals with new numbers each time |
 | History and geography | Timelines from your dates; maps with capitals, colouring in and a quiz |
 | Languages | Sentence diagrams, vocabulary cards |
 
