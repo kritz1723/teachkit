@@ -84,31 +84,33 @@ export function derivation(d) {
   });
 }
 
-// ---- numericals: q = { cls, ch, title, pick(R) -> v, ask(v) -> text, work(v) -> steps } ----
+// ---- numericals: q = { cls, ch, title, pick(R) -> v, ask(v) -> text, work(v) -> steps, kit?, hint?,
+//   own?: { placeholder, read(text) -> v, or throws an Error with words for the teacher } } ---- `own` lets a problem be typed.
 // the same seed always gives the same numbers, so a saved board and its PDF agree
 export function maker(seed) { let a = (seed * 2654435761) >>> 0; const r = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return { num: (lo, hi, step = 1) => +(lo + step * Math.floor(r() * (Math.round((hi - lo) / step) + 1))).toFixed(6), one: (l) => l[Math.floor(r() * l.length)] }; }
 export function numerical(q) {
-  const of = (() => { let k = null, v = null; return (seed) => { if (k !== seed) { k = seed; const n = q.pick(maker(seed)); v = { ask: wrap(q.ask(n).replaceAll(' = ', '\u00a0=\u00a0'), 530, 15.5), steps: q.work(n) }; } return v; }; })();
+  const of = (() => { let k = null, v = null; return (seed, own = '') => { const key = own ? `${seed}|${own}` : seed; if (k !== key) { k = key; let n; try { n = own && q.own ? q.own.read(own) : null; } catch { n = null; } n ||= q.pick(maker(seed)); const t = q.ask(n).replaceAll(' = ', '\u00a0=\u00a0'), big = q.kit ? wrap(t, 530, 20) : []; v = { big: big.length > 0 && big.length < 4, ask: big.length && big.length < 4 ? big : wrap(t, 530, 15.5), steps: q.work(n) }; } return v; }; })();
   const N = of(1).steps.length, TOP = 46 + 100, H = TOP + N * ROW + FOOT, X = 20, W = 526, B = [['new', 'New numbers', 16, 112], ['next', 'Next step', 134, 92], ['back', 'Back', 232, 56], ['all', 'Show all', 294, 78], ['none', 'Hide all', 378, 76]];
-  const fresh = (p, r) => { if (r.seed !== p.seed) { if (r.seed !== undefined) set(r, 0); r.seed = p.seed; } }, roll = (p) => { let s; do s = 1 + Math.floor(Math.random() * 99999); while (s === p.seed); return { seed: s }; };
+  const wrong = (t) => { try { if (t) q.own.read(t); return ''; } catch (e) { return e.message; } }, mine = (p) => of(p.seed, p.own?.trim());
+  const fresh = (p, r) => { const k = `${p.seed}|${p.own || ''}`; if (r.key !== k) { if (r.key !== undefined) set(r, 0); r.key = k; } }, roll = (p) => { let s; do s = 1 + Math.floor(Math.random() * 99999); while (s === p.seed); return { seed: s, ...(q.own && { own: '' }) }; };
   return sim({
-    ...(q.kit && { kit: q.kit }), H, still: true, label: q.title, hint: q.hint || `Class ${q.cls}, new numbers each time`, params: { seed: 1, ask: false }, cls: q.cls, ch: q.ch, of, role: 'numerical',
-    controls: () => [acts('new', [['do:new', 'New numbers']]), ASK, acts('steps', [['do:next', 'Next step'], ['do:back', 'Back'], ['do:all', 'Show all'], ['do:none', 'Hide all']])],
+    ...(q.kit && { kit: q.kit }), H, still: true, label: q.title, hint: q.hint || `Class ${q.cls}, new numbers each time`, params: { seed: 1, ask: false, ...(q.own && { own: '' }) }, cls: q.cls, ch: q.ch, of, role: 'numerical',
+    controls: (p) => [acts('new', [['do:new', 'New numbers']]), ...(q.own ? [{ type: 'text', k: 'own', label: 'Or type your own', placeholder: `Or type your own: ${q.own.placeholder}`, error: wrong(p.own?.trim()) }] : []), ASK, acts('steps', [['do:next', 'Next step'], ['do:back', 'Back'], ['do:all', 'Show all'], ['do:none', 'Hide all']])],
     draw(c, p, t, live, r) {
-      fresh(p, r); const v = of(p.seed), n = r.n || 0;
-      text(c, q.title, 16, 24, { size: 18, bold: true, color: BLUE }); text(c, 'Worked out in full, shown to 3 figures', 544, 26, { size: 11.5, color: SOFT, align: 'right' });
+      fresh(p, r); const v = mine(p), n = r.n || 0;
+      text(c, q.title, 16, 24, { size: 18, bold: true, color: BLUE }); if (!q.kit) text(c, 'Worked out in full, shown to 3 figures', 544, 26, { size: 11.5, color: SOFT, align: 'right' });
       c.beginPath(); c.roundRect(12, 44, 536, 92, 8); c.fillStyle = '#eef4ff'; c.fill();
-      v.ask.forEach((l, i) => text(c, l, 22, 60 + i * 20, { size: 15.5, max: 516 }));
+      v.ask.forEach((l, i) => text(c, l, 22, (v.big ? 64 : 60) + i * (v.big ? 26 : 20), { size: v.big ? 20 : 15.5, max: 516 }));
       drawSteps(c, v.steps, r, p, live, X, TOP, W);
       if (live) { for (const b of B) button(c, b, H - 38, b[0] === 'next', b[0] === 'new' ? false : b[0] === 'next' || b[0] === 'all' ? n >= N : !n && !r.wait); text(c, `${n} / ${N}`, 544, H - 23, { size: 13, color: SOFT, align: 'right' }); }
     },
     next: (p, r) => { fresh(p, r); return forward(p, r, N); },
     tap(p, x, y, r) {
       fresh(p, r); const k = press(B, H - 38, x, y); if (k === 'new') return roll(p); if (k) return act(k, p, r, N);
-      const e = eyeAt(of(p.seed).steps, r, X, TOP, W, x, y); if (e >= 0) { (r.hid ??= {})[e] = !r.hid[e]; return true; }
+      const e = eyeAt(mine(p).steps, r, X, TOP, W, x, y); if (e >= 0) { (r.hid ??= {})[e] = !r.hid[e]; return true; }
       return false;
     },
     act: (r, p, k) => { fresh(p, r); if (k === 'new') return roll(p); act(k, p, r, N); },
-    ready: (p) => loadAll(of(p?.seed ?? 1).steps),
+    ready: (p) => loadAll(of(p?.seed ?? 1, p?.own?.trim()).steps),
   });
 }

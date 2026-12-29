@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Maths: **Fraction bars** (compare, same value, add, take away, multiply and divide, with pieces you can tap) and thirteen sets of **Worked steps** with new numbers each time: equations, pairs of equations, quadratics three ways, HCF and LCM, progressions, compound interest, distance and mid-point, surds, mean from a table, tangents and areas. For an equation or the quadratic formula you can type your own.
+
 - Maths: **Unit circle** (drag the point or press play: sin, cos and tan as lengths, exact values, radians, signs in each quadrant and the graph beside it) and **Heights and distances** (five kinds of question, drawn to scale and worked one line at a time).
 - Inside: the shared simulation helpers moved from the Physics folder to `js/modules/sims/`, so every subject can use them.
 
