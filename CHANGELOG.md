@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Physics, Class 11 units: **Combining errors** (add, take away, multiply, divide or a power, with bars that show the worst case), **Significant figures** (tap a number to see which figures count, then rounded) and **Does the formula balance?** (twelve formulas, right and wrong, checked by dimensions one term at a time).
+- Physics, Class 12: **Combine resistors or capacitors** (series, parallel and mixed, joined one step at a time, then the voltage and current or charge of each part) and **Glass slab and apparent depth** (side shift of a ray, and a coin that looks raised).
+
 - Physics: numericals for the four chapters that had none: **Error in a density** (Class 11, units), **A short bar magnet**, **An electromagnetic wave**, **Doping silicon** and **A diode with a resistor** (Class 12). New numbers each time, worked step by step.
 - Physics: clearer wording on cooling and flow in a pipe, "Self-inductance of a solenoid" is named as such, and the AC generator derivation is also listed under Alternating current.
 
