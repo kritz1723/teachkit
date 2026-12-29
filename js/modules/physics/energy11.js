@@ -1,5 +1,5 @@
 // Class 11, chapters 5 to 7: energy on a track, vertical circle, rolling, balance, spinning, orbits, g.
-import { sim, range, check, select, acts, foot, graph, bar, ground, turned, clamp, snap, once, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD, G } from './simkit.js';
+import { sim, range, check, select, acts, foot, graph, bar, ground, turned, clamp, snap, once, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD, G } from '../sims/simkit.js';
 const PI = Math.PI;
 const at = (path, t) => { const i = clamp(t / path.dt, 0, path.pts.length - 1), a = Math.floor(i), b = Math.min(a + 1, path.pts.length - 1), f = i - a, A = path.pts[a], B = path.pts[b]; return A.map((v, k) => v + (B[k] - v) * f); };
 

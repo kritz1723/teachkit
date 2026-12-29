@@ -1,5 +1,5 @@
 // Class 12, chapters 8 and 9: electromagnetic waves, the spectrum, refraction, prism, microscope and telescope.
-import { sim, range, check, select, acts, foot, graph, poly, turned, clamp, snap, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD } from './simkit.js';
+import { sim, range, check, select, acts, foot, graph, poly, turned, clamp, snap, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD } from '../sims/simkit.js';
 const PI = Math.PI;
 export const RGB = (nm) => { const s = nm < 440 ? [(440 - nm) / 60, 0, 1] : nm < 490 ? [0, (nm - 440) / 50, 1] : nm < 510 ? [0, 1, (510 - nm) / 20] : nm < 580 ? [(nm - 510) / 70, 1, 0] : nm < 645 ? [1, (645 - nm) / 65, 0] : [1, 0, 0]; return `rgb(${s.map((v) => Math.round(clamp(v, 0, 1) * 255))})`; };
 

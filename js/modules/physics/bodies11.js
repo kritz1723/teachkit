@@ -1,6 +1,6 @@
 // Free-body diagrams, centre of mass and moment of inertia (Class 11, chapters 4 and 6).
-import { text, line, arrow, dot, grip, n, INK, SOFT, BLUE, RED, GREEN, ORANGE, sim, range, check, select, acts, foot, clamp, snap, RAD, G, PURPLE, poly, ground, turned } from './simkit.js';
-import { button, press } from './steps.js';
+import { text, line, arrow, dot, grip, n, INK, SOFT, BLUE, RED, GREEN, ORANGE, sim, range, check, select, acts, foot, clamp, snap, RAD, G, PURPLE, poly, ground, turned } from '../sims/simkit.js';
+import { button, press } from '../sims/steps.js';
 
 // ---- free-body diagram ----
 const CASES = { slope: 'Block on a slope', rope: 'Pulled by a rope', hang: 'Hung by two strings', lift: 'Person in a lift', wall: 'Pressed on a wall', own: 'Your own forces' };

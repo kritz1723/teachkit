@@ -1,3 +1,4 @@
+import { exact, radians, solve, TRIG } from '../js/modules/maths/trig.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { triangle, triangleName, wholeAngles, circles, dist, angleAt, foot, BUILDS } from '../js/modules/maths/geo.js';
@@ -26,4 +27,14 @@ test('averages', () => {
 });
 test('chance adds up and matches', () => {
   const p = { a: 1, b: 2, c: 0, d: 1 }; for (const [, f] of Object.values(CHANCE)) { const l = f(p); near(l.reduce((a, q) => a + q[1], 0), 1); let i = 0; const c = l.map(() => 0); for (; i < 20000; i++) c[roll(l, () => (i + 0.5) / 20000)]++; l.forEach((q, k) => near(c[k] / 20000, q[1], 1e-3)); }
+});
+test('unit circle: exact values agree with the real ones', () => {
+  const num = (s) => { const g = s.replace('−', '-').replace(/√(\d)/g, (_, d) => Math.sqrt(+d)), [a, b] = g.split('/'); return +a / (b ? +b : 1); };
+  for (let d = 0; d <= 360; d++) for (const f of ['sin', 'cos', 'tan']) { const e = exact(f, d); if (e === null) continue; if (e === '') { assert.ok(f === 'tan' && d % 180 === 90); continue; } assert.ok(Math.abs(num(e) - Math[f]((d * Math.PI) / 180)) < 1e-9, `${f} ${d} ${e}`); }
+  assert.equal(exact('sin', 20), null); assert.equal(radians(120), '2π/3'); assert.equal(radians(180), 'π'); assert.equal(radians(360), '2π'); assert.equal(radians(1), 'π/180');
+});
+test('heights and distances', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} not ${b}`), r = Math.sqrt(3);
+  near(solve({ kind: 'up', d: 28.5, a: 45, e: 1.5 }).h, 30); near(solve({ kind: 'down', h: 75, a: 30 }).d, 75 * r); near(solve({ kind: 'two', w: 20, a: 30, b: 60 }).h, 10 * r); near(solve({ kind: 'two', w: 20, a: 30, b: 60 }).d, 10); near(solve({ kind: 'flag', f: 5, a: 30, b: 60 }).h, 2.5); near(solve({ kind: 'sun', h: 10 * r, s: 10 }).a, 60);
+  const p0 = TRIG.heights.params; for (const kind of ['up', 'down', 'two', 'flag', 'sun']) for (let a = 10; a <= 65; a += 5) for (const b of [15, 40, 75]) { const p = { ...p0, kind, a, b }; Object.assign(p, TRIG.heights.fix(p, 'a')); if (kind === 'two' || kind === 'flag') assert.ok(p.b >= p.a + 5); for (const [w, e] of TRIG.heights.lines(p)) assert.ok(!/NaN|undefined|Infinity|--/.test(w + e), w + e); }
 });

@@ -22,7 +22,6 @@ import { DERIVE11 } from './derive11.js';
 import { DERIVE12 } from './derive12.js';
 import { NUMBERS11, NUMBERS12 } from './numbers.js';
 import { LABS11, LABS12 } from './labs.js';
-import { useApp } from './steps.js';
 import { KIRCH12, useCircuits } from './kirchhoff.js';
 import { addCircuitAction, symbolType } from '../circuits/index.js';
 import { boards } from './lessonkit.js';
@@ -61,7 +60,7 @@ function besideCircuit(app, item) {
 export default {
   id: 'physics',
   install(app) {
-    useApp(app); useCircuits(app, symbolType);
+    useCircuits(app, symbolType);
     for (const [group, list, icon] of GROUPS) { for (const k in list) if (SIMS[k]) throw new Error('two simulations named ' + k); addSims(list); insertSims(app, group, list, all(list, icon)); }
     const kirch = app.inserts.find((x) => x.id === 'sim:kirch'); kirch.run = () => besideCircuit(app, kirch);
     addCircuitAction({ act: 'kirchhoff', last: true, button: (a) => a.kitOn('physics') && { act: 'kirchhoff', label: 'Mark currents and loops, and write Kirchhoff’s equations', icon: STEPS, text: 'Kirchhoff' }, run: () => kirch.run() });

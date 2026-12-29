@@ -1,7 +1,7 @@
-// Shared by the physics simulations: control rows, graphs, a footer line, and paths worked out once.
-import { SOFT, BLUE, INK, n, line, text } from '../sims/draw.js';
+// Shared by the simulations of every subject: control rows, graphs, a footer line, and paths worked out once.
+import { SOFT, BLUE, INK, n, line, text } from './draw.js';
 import { niceStep } from '../graphs/curves.js';
-export * from '../sims/draw.js';
+export * from './draw.js';
 export { niceStep };
 export const RAD = Math.PI / 180, G = 9.8, PURPLE = '#7a4fc9';
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), snap = (v, s) => +(Math.round(v / s) * s).toFixed(4);
@@ -35,3 +35,16 @@ export const turned = (c, x, y, a, fn) => { c.save(); c.translate(x, y); c.rotat
 const memo = new Map();
 export function once(name, p, make) { const k = name + JSON.stringify(p); if (!memo.has(k)) { if (memo.size > 40) memo.delete(memo.keys().next().value); memo.set(k, make(p)); } return memo.get(k); }
 export function coil(c, x0, x1, y, r = 9, turns = 9, color = INK) { const pts = [[x0, y]], m = turns * 2, d = (x1 - x0) / (m + 1); for (let i = 1; i <= m; i++) pts.push([x0 + d * (i + 0), y + (i % 2 ? -r : r)]); pts.push([x1, y]); line(c, pts, color, 2); }
+export function wrap(t, w, size) { // near enough: letters are about half as wide as they are tall
+  const max = w / (size * 0.51), out = [];
+  for (const part of t.replace(/(\d) (?=[A-Za-zµΩ°])/g, '$1\u00a0').replace(/ × 10(?=[⁻⁰¹²³⁴⁵⁶⁷⁸⁹])/g, '\u00a0×\u00a010').split('\n')) { // a number stays with its unit
+    let l = ''; for (const q of part.split(' ')) { if (l && (l + ' ' + q).length > max) { out.push(l); l = q; } else l = l ? l + ' ' + q : q; } out.push(l); }
+  return out;
+}
+// a line of text in which {3/4} is a fraction with a bar; shrunk to fit max
+export function rich(c, s, x, y, { size = 16, max = 340, ...o } = {}) {
+  const parts = String(s).split(/(\{[^{}/]+\/[^{}/]+\})/).filter(Boolean).map((q) => (q[0] === '{' ? q.slice(1, -1).split('/') : q)), f = size * 0.86;
+  const wide = (t, z) => { text(c, '', 0, 0, { ...o, size: z }); return c.measureText(t).width; }, w = parts.map((q) => (Array.isArray(q) ? Math.max(wide(q[0], f), wide(q[1], f)) + 6 : wide(q, size))), k = Math.min(1, max / (w.reduce((a, b) => a + b, 0) || 1));
+  c.save(); c.translate(x, y); c.scale(k, k); let at = 0;
+  parts.forEach((q, i) => { if (Array.isArray(q)) { const m = at + w[i] / 2; text(c, q[0], m, -f * 0.62, { ...o, size: f, align: 'center' }); text(c, q[1], m, f * 0.68, { ...o, size: f, align: 'center' }); line(c, [[at + 1.5, 0], [at + w[i] - 1.5, 0]], o.color || INK, 1.5); } else text(c, q, at, 0, { ...o, size }); at += w[i]; }); c.restore();
+}

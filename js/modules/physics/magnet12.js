@@ -1,5 +1,5 @@
 // Class 12, chapters 4 to 7: loop, parallel wires, motor, meters, magnetic materials, induction, AC.
-import { sim, range, check, select, acts, foot, graph, bar, poly, turned, clamp, snap, once, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD } from './simkit.js';
+import { sim, range, check, select, acts, foot, graph, bar, poly, turned, clamp, snap, once, tex10, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD } from '../sims/simkit.js';
 const PI = Math.PI, MU = 4e-7 * PI, names = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
 const out = (c, x, y, r = 11, col = INK) => { dot(c, x, y, r, '#fff', col, 2.4); dot(c, x, y, r * 0.28, col); }, into = (c, x, y, r = 11, col = INK) => { dot(c, x, y, r, '#fff', col, 2.4); const q = r * 0.62; line(c, [[x - q, y - q], [x + q, y + q]], col, 2.2); line(c, [[x - q, y + q], [x + q, y - q]], col, 2.2); };
 const wire = (c, x, y, i, r) => (i > 0 ? out : i < 0 ? into : (cc, a, b, k) => dot(cc, a, b, k, '#fff', SOFT, 2))(c, x, y, r);

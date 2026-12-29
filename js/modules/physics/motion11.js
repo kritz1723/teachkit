@@ -1,5 +1,5 @@
 // Class 11, chapters 1 to 4: measuring, motion graphs, vectors, friction on a slope, bends in a road.
-import { sim, range, check, select, acts, foot, graph, poly, ground, turned, clamp, snap, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD, G } from './simkit.js';
+import { sim, range, check, select, acts, foot, graph, poly, ground, turned, clamp, snap, n, line, arrow, text, dot, grip, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, RAD, G } from '../sims/simkit.js';
 
 // ---- vernier callipers and screw gauge ----
 const VX = 40, VK = 13; // px per mm on the drawing

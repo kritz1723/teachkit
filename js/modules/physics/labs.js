@@ -2,7 +2,7 @@
 import { lab, fitLine, mean, meanDev, off } from './labkit.js';
 import { MOTION11 } from './motion11.js';
 import { prismOf } from './light12.js';
-import { text, line, arrow, dot, poly, turned, coil, ground, select, INK, SOFT, BLUE, RED, GREEN, ORANGE, RAD, clamp } from './simkit.js';
+import { text, line, arrow, dot, poly, turned, coil, ground, select, INK, SOFT, BLUE, RED, GREEN, ORANGE, RAD, clamp } from '../sims/simkit.js';
 const g = 9.8, M = { align: 'center' }, f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3), to = (v, s) => +(Math.round(v / s) * s).toFixed(4);
 const signed = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d), dash = (v, f) => (v == null ? '' : f(v));
 // a meter with a needle and its reading written under it

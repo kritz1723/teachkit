@@ -1,5 +1,5 @@
 // Class 11, chapters 12 to 14: gas in a box, the reference circle, standing waves, beats, pulses.
-import { sim, range, check, select, acts, foot, graph, ground, clamp, coil, n, line, arrow, text, dot, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE } from './simkit.js';
+import { sim, range, check, select, acts, foot, graph, ground, clamp, coil, n, line, arrow, text, dot, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE } from '../sims/simkit.js';
 const PI = Math.PI, R = 8.314;
 
 // ---- a gas in a box ----

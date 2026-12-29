@@ -1,5 +1,5 @@
 // Class 11, chapters 8 to 10: stretching a wire, pressure, flow, falling in oil, capillaries, heating, cooling, glowing.
-import { sim, range, check, select, acts, foot, graph, poly, ground, clamp, snap, once, n, line, arrow, text, dot, grip, tex10, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, G } from './simkit.js';
+import { sim, range, check, select, acts, foot, graph, poly, ground, clamp, snap, once, n, line, arrow, text, dot, grip, tex10, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, G } from '../sims/simkit.js';
 const PI = Math.PI, CLIP = (c, x, y, w, h, fn) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); fn(); c.restore(); };
 
 // ---- stretch a wire until it breaks. Y in GPa, stresses in MPa ----

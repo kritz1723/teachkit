@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Maths: **Unit circle** (drag the point or press play: sin, cos and tan as lengths, exact values, radians, signs in each quadrant and the graph beside it) and **Heights and distances** (five kinds of question, drawn to scale and worked one line at a time).
+- Inside: the shared simulation helpers moved from the Physics folder to `js/modules/sims/`, so every subject can use them.
+
 - Maths: **Points on a graph** (type or tap points, join them, make a shape, or draw the line of best fit) and **Table of values** (each y stays hidden until you tap it, its point appears on the graph, and the curve is drawn when the table is full). Both can also be added to any graph from its settings.
 
 - Physics practicals: four more, 14 in all. **Friction and load** and **Cooling curve** (Class 11), **Half deflection** of a galvanometer with its figure of merit, and **Concave mirror** (Class 12). Each has readings, a table, a graph and the result with its error.

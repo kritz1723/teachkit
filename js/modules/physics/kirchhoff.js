@@ -1,7 +1,7 @@
 // Kirchhoff's rules on a circuit drawn on the board. The sheet keeps its own copy of the circuit, marks
 // the junctions, currents and loops on it, and writes one equation at a time.
-import { text, line, arrow, dot, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, n, sim, check, acts } from './simkit.js';
-import { button, press, act } from './steps.js';
+import { text, line, arrow, dot, INK, SOFT, BLUE, RED, GREEN, ORANGE, PURPLE, n, sim, check, acts } from '../sims/simkit.js';
+import { button, press, act } from '../sims/steps.js';
 import { extractNetlist } from '../circuits/netlist.js';
 import { wireCurrents, flowSegments } from '../circuits/wirecurrent.js';
 import { symbolPorts } from '../circuits/symbols.js';
