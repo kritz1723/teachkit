@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Physics: **Free-body diagram** (Class 11, laws of motion). Pick a situation (slope, rope, two strings, lift, wall, or your own forces), tap the forces that act, then show components and the net force. Each situation has one wrong force that says why it does not belong.
+- Physics: **Centre of mass** (drag two to four weights; hide the answer and let the class guess) and **Moment of inertia** (five shapes, the axis through the centre, along a diameter, or moved aside; the same torque turns each one).
+
 - Physics has one card for each topic: See it, Draw it, Do the practical, Derive it, Solve one. 172 tools become 71 cards, still by class and chapter, in Insert and on Home. Search also knows other words for a topic, such as Stokes, Atwood or moment of inertia.
 
 - Tool kits: the first time you open ChalkLab it asks which tool kits you teach with. Change them any time from Home, My tool kits.

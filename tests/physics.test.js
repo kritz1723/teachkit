@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { bodyForces, centre, inertiaOf } from '../js/modules/physics/bodies11.js';
 import assert from 'node:assert/strict';
 import { LESSONS } from '../js/modules/physics/index.js';
 import { THERMO_LESSON } from '../js/modules/sims/thermolesson.js';
@@ -95,4 +96,17 @@ test('semiconductors: hotter means more carriers; a diode blocks one way', () =>
 test('lesson equations use only commands that are known to typeset', () => {
   const ok = new Set('Delta Phi alpha approx beta cdot chi cos delta eta frac gamma ge hat int lambda ldots le left lim ln mu nu oint omega overline phi pi pm propto qquad quad rho right sigma sin sqrt sum tan tau text tfrac theta times to varepsilon vec'.split(' ')); // checked by eye; an unknown one shows in red on the board
   for (const t of Object.keys(EQ)) for (const [, m] of t.matchAll(/\\([A-Za-z]+)/g)) assert.ok(ok.has(m), `\\${m} in ${t}`);
+});
+test('free-body diagrams: forces add up to m a in every situation', () => {
+  const p = { m: 5, angle: 30, mu: 0.4, F: 30, acc: 2, count: 3, own: [[30, 0], [-20, 25], [0, -35]] }, of = (q) => bodyForces({ ...p, ...q });
+  near(of({ kind: 'slope' }).a, 9.8 * (0.5 - 0.4 * Math.cos(Math.PI / 6)), 1e-6); near(of({ kind: 'slope', mu: 0.8 }).a, 0, 1e-9);
+  near(of({ kind: 'hang' }).a, 0, 1e-9); near(Math.hypot(...of({ kind: 'hang' }).l[1].slice(2)), 49, 1e-6);
+  near(of({ kind: 'lift' }).a, 2, 1e-9); near(of({ kind: 'lift', acc: -9.8 }).l[1][3], 0, 1e-9);
+  near(of({ kind: 'wall' }).a, 9.8 - (0.4 * 30) / 5, 1e-9); near(of({ kind: 'wall', F: 200 }).a, 0, 1e-9);
+  near(of({ kind: 'rope', angle: 0 }).a, (30 - 0.4 * 49) / 5, 1e-9); near(of({ kind: 'rope', F: 10, angle: 0 }).a, 0, 1e-9);
+  const r = of({ kind: 'rope' }), N = 49 - 15; near(r.a, (30 * Math.cos(Math.PI / 6) - 0.4 * N) / 5, 1e-9); assert.deepEqual(of({ kind: 'own' }).net, [10, -10]);
+});
+test('centre of mass and moment of inertia', () => {
+  const q = centre({ count: 2, pts: [[-3, 1, 2], [3, 1, 4], [9, 9, 9]] }); near(q.x, 1); near(q.y, 1);
+  near(inertiaOf({ kind: 'rod', M: 3, R: 2, d: 1 }).I, 4, 1e-9); near(inertiaOf({ kind: 'disc', axis: 'centre', M: 2, R: 0.5, d: 0.5 }).I, 0.75, 1e-9); near(inertiaOf({ kind: 'ring', axis: 'diam', M: 2, R: 1, d: 0 }).I, 1, 1e-9); near(inertiaOf({ kind: 'ball', axis: 'diam', M: 5, R: 1, d: 0 }).I, 2, 1e-9);
 });
