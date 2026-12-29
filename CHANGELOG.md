@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Home: **Back up all boards** and **Restore a backup**. One file holds your boards, classes, question bank, lesson plans and bundles, so they can move to another device or web address. Restoring never replaces a newer board. Books and student names are not in the file.
+- Inside: the site copy is now made by `scripts/build-site.sh`, for GitHub Pages and for Cloudflare Pages. With `OFFLINE_DAYS` set, the offline copy stops opening after that many days without reaching the site. The Windows installer is offered only on the GitHub Pages address, which is the one it opens.
+
 - Maths: **Fraction bars** (compare, same value, add, take away, multiply and divide, with pieces you can tap) and thirteen sets of **Worked steps** with new numbers each time: equations, pairs of equations, quadratics three ways, HCF and LCM, progressions, compound interest, distance and mid-point, surds, mean from a table, tangents and areas. For an equation or the quadratic formula you can type your own.
 
 - Maths: **Unit circle** (drag the point or press play: sin, cos and tan as lengths, exact values, radians, signs in each quadrant and the graph beside it) and **Heights and distances** (five kinds of question, drawn to scale and worked one line at a time).
