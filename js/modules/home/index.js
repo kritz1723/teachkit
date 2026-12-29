@@ -4,7 +4,7 @@ import { changeBoard, changeUsual, kitNames, startBoard } from '../../core/kits.
 import { icons } from '../../core/icons.js';
 import { buildText } from '../../build.js';
 import { classes, lessonsOf, askNewClass } from '../../shell/classes.js';
-import { subjects, sections, partOptions } from '../../core/catalog.js';
+import { subjects, sections, partOptions, topicCards } from '../../core/catalog.js';
 import { findBoards } from '../../shell/library.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -177,7 +177,7 @@ class HomeView {
     if (cur.parts) { // by chapter: the one chosen, or all of them folded up
       const l = sections(cur), part = l.some((p) => p.id === this.app.settings.get().insPart) ? this.app.settings.get().insPart : '';
       return `${chips}<label class="tool-part"><span>${esc(cur.partName)}</span><select id="home-part"><option value="">All</option>${partOptions(l, part, esc)}</select></label>
-        ${l.filter((p) => !part || p.id === part).map((p) => `<details class="tool-set"${part ? ' open' : ''}><summary><b>${esc(p.label)}</b> <small>${esc(p.group)} · ${p.items.length}</small></summary><div class="tool-grid">${p.items.map((x) => card(x, [x.tag, x.hint].filter(Boolean).join('. '))).join('')}</div></details>`).join('')}`;
+        ${l.filter((p) => !part || p.id === part).map((p) => `<details class="tool-set"${part ? ' open' : ''}><summary><b>${esc(p.label)}</b> <small>${esc(p.group)} </small></summary>${topicCards(cur, p.items, (id) => `data-home="tool" data-id="${esc(id)}"`, esc)}</details>`).join('')}`;
     }
     const main = cur.items.filter((x) => x.hint), parts = Map.groupBy ? [...Map.groupBy(cur.items.filter((x) => !x.hint), (x) => x.group)] : [['Ready-drawn', cur.items.filter((x) => !x.hint)]].filter(([, l]) => l.length);
     return `${chips}

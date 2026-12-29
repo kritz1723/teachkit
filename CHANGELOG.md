@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Physics has one card for each topic: See it, Draw it, Do the practical, Derive it, Solve one. 172 tools become 71 cards, still by class and chapter, in Insert and on Home. Search also knows other words for a topic, such as Stokes, Atwood or moment of inertia.
+
 - Tool kits: the first time you open ChalkLab it asks which tool kits you teach with. Change them any time from Home, My tool kits.
 - Starting a board asks which kits it uses, with your usual ones already chosen. Tick "stop asking" to always use your usual set. A new lesson in a class keeps the kits of the lesson before it.
 - Insert and More say which kits are on the open board, with Change beside them. What is already drawn always stays.
