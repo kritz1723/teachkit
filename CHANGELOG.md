@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Physics practicals: four more, 14 in all. **Friction and load** and **Cooling curve** (Class 11), **Half deflection** of a galvanometer with its figure of merit, and **Concave mirror** (Class 12). Each has readings, a table, a graph and the result with its error.
+
 - Physics, Class 11 units: **Combining errors** (add, take away, multiply, divide or a power, with bars that show the worst case), **Significant figures** (tap a number to see which figures count, then rounded) and **Does the formula balance?** (twelve formulas, right and wrong, checked by dimensions one term at a time).
 - Physics, Class 12: **Combine resistors or capacitors** (series, parallel and mixed, joined one step at a time, then the voltage and current or charge of each part) and **Glass slab and apparent depth** (side shift of a ray, and a coin that looks raised).
 

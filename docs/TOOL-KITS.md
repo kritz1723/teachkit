@@ -5,7 +5,7 @@ From six subject reviews on 2026-12-29 (physics, maths, chemistry, biology, lang
 ## Packaging (built)
 - Three levels: **kit** (a subject, the only thing teachers switch), **chapter or topic** (made by us, only opened), **tool**.
 - A teacher has a usual set of kits; a board can have its own. Pins are for every lesson; bundles are for one class.
-- Physics (172 tools) is one row in Insert and More, then Class 11 or 12, then the chapter. Search also finds tools in kits that are off.
+- Physics (190 tools) is one row in Insert and More, then Class 11 or 12, then the chapter. Search also finds tools in kits that are off.
 
 ## Packaging (next, not built)
 1. Done: Physics topic cards (`js/modules/physics/topics.js`, kept inside the chapters). Every new Physics tool needs a place there and in `chapters.js`.
@@ -16,7 +16,7 @@ From six subject reviews on 2026-12-29 (physics, maths, chemistry, biology, lang
 ## Could be added, best first
 | Kit | First release | Later |
 |---|---|---|
-| Physics | Free-body diagram builder; Kirchhoff's rules on a drawn circuit; centre of mass and moment of inertia (**all built, 2026-12-29**) | Errors and dimensions; numericals for the 4 chapters with none; combining resistors and capacitors; glass slab; four practicals |
+| Physics | Free-body diagram builder; Kirchhoff's rules on a drawn circuit; centre of mass and moment of inertia (**all built, 2026-12-29**) | Errors, significant figures and dimensions; numericals for the 4 chapters with none; combining resistors and capacitors; glass slab; four practicals (**all built, 2026-12-29**) |
 | Maths | Points and table on a graph; unit circle; heights and distances; fraction bars; worked steps | Slope and area; algebra tiles; inequalities; nets of solids; moving shapes; grouped data; Venn diagram |
 | Chemistry | Ready apparatus set-ups; organic drawing; numericals that change; dot and cross; 3D molecule shapes | Cells and electrolysis; rate of reaction; titration practical; equilibrium; periodic trends; redox steps; orbital boxes |
 | Biology | Cell division; more crosses; digestive system; kidneys and nephron; neuron and reflex arc; photosynthesis lab | Osmosis; double circulation; breathing; DNA to protein; pedigree; food web; leaf section; enzyme graphs; reproduction |
