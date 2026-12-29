@@ -1,7 +1,7 @@
 // Lessons: question bank, exit quiz, and lesson plans to start from (built in, or the teacher's own).
 import { Bank } from './bank.js';
 import { PLANS } from './plans.js';
-import { plans } from './store.js';
+import { plans, questions } from './store.js';
 import { uuid } from '../../core/scene.js';
 
 const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -11,6 +11,7 @@ export default {
   id: 'lessons',
   install(app) {
     const bank = app.bank = new Bank(app);
+    app.backups?.push({ key: 'questions', ...questions }, { key: 'plans', ...plans });
     for (const [id, label, icon, hint] of [['quiz', 'Exit quiz', QUIZ, 'Pick questions for the end of the lesson'], ['bank', 'Question bank', BANK, 'Keep your own questions and reuse them']]) app.inserts.push({ id, group: 'In class', label, hint, icon, run: () => bank.open() });
     app.selectionActions.push({ act: 'to-bank', label: 'Save as a question', icon: BANK, when: (o) => o.some((q) => q.type !== 'cover'), run: (o) => bank.fromSelection(o) });
 

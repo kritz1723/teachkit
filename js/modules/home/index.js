@@ -38,6 +38,9 @@ class HomeView {
       if (f) { await this.app.importFile(f); this.shell.show('board'); }
     });
     el.appendChild(this.fileEl);
+    this.backupEl = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json', hidden: true });
+    this.backupEl.addEventListener('change', () => { const f = this.backupEl.files[0]; this.backupEl.value = ''; if (f) this.app.backup.restore(f); });
+    el.appendChild(this.backupEl);
     const later = () => { if (!el.hidden) this.refresh(); };
     this.app.bus.on('note', later);
     this.app.bus.on('boards', later);
@@ -155,6 +158,8 @@ class HomeView {
             <select id="home-openon"><option value="home"${openOn === 'home' ? ' selected' : ''}>Home</option><option value="board"${openOn === 'board' ? ' selected' : ''}>Last board</option></select>
           </label>
           <p class="tip">${app.storage.profile ? 'Boards are saved on this device and in your Google Drive.' : 'Boards are saved in this browser on this device.'} Use Board menu > Save to file to move one to another device.</p>
+          <div class="acts"><button class="act" data-home="backup">Back up all boards</button><button class="act" data-home="restore">Restore a backup</button></div>
+          <p class="tip">One file with your boards, classes, question bank, lesson plans and bundles, to move to another device or web address. Books and student names are not in it.</p>
           <p class="tip build">${esc(buildText())} · <a href="#" data-home="update">Check for updates</a></p>
         </section>
       </div>`;
@@ -250,6 +255,8 @@ class HomeView {
       case 'tool': this.shell.show('board'); app.useInsert(id); break;
       case 'install': app.installer?.install(); break;
       case 'fb': app.feedback?.open(id); break;
+      case 'backup': await app.backup.save(); break;
+      case 'restore': this.backupEl.click(); break;
       case 'update': e.preventDefault(); app.updater?.run(); break;
       case 'all': this.showAll = true; this.renderResults(); break;
       case 'cls': this.query = ''; this.showAll = false; this.sig = null; app.settings.set('homeClass', id); this.refresh(); break;

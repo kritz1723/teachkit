@@ -94,6 +94,7 @@ class Bundles {
 export default {
   id: 'bundles',
   install(app) {
+    app.backups?.push({ key: 'bundles', ...store });
     const all = app.bundles = new Bundles(app);
     app.inserts.push({ id: 'new-bundle', group: 'My bundles', label: 'New bundle', hint: 'Pick tools and pages for a coming class', icon: BUNDLE_ICON, run: () => all.editor.open() });
     app.homeCards.push({ html: (l, i) => all.html(l, i), click: (a) => all.click(a) });
