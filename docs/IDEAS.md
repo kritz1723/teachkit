@@ -74,6 +74,8 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Idea | Notes |
 |---|---|
 | Feedback without a GitHub account | Owner deploys the relay script (`tools/feedback-relay/README.md`) and sends its URL |
+| 3D cells to turn: plant, animal, neuron, blood, yeast, bacterial cell and a virus. Labels follow the parts; tap one to read about it; hide labels and "find the nucleus" for quizzes | Planned 2026-12-29 from a video the owner shared. Modelled by us in code, nothing copied or embedded. Plant and animal cells first, tried on a tablet and phone before the rest. Ask before starting |
+| 3D human body that comes apart: bones and organs spread out in rows; tap one to see it glow in its place | Planned 2026-12-29, after the cells. **Owner to choose:** a simplified body made by us, or free anatomy models (closer to the video, larger download, makers credited; licences and sizes not checked yet) |
 | ChalkLab login (email and password): each teacher's boards, bundles, questions and lesson plans on any device | Owner put it in the backlog on 2026-12-26. Plan in HANDOFF, "Backlog". Nothing created yet |
 
 ## Ideas (offered, not agreed)
