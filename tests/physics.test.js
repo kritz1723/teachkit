@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { combine, tidy, figures, roundTo, balanced, dimText, FORMULAS } from '../js/modules/physics/measure11.js';
+import { reduce, slabOf } from '../js/modules/physics/networks12.js';
 import { kirchhoff, working } from '../js/modules/physics/kirchhoff.js';
 import { SAMPLES } from '../js/modules/circuits/samples.js';
 import { build } from '../js/modules/circuits/graph.js';
@@ -131,3 +133,19 @@ test('Kirchhoff: two batteries, one loop, parallel, and drawings it cannot use',
   const z = kirchhoff(g), sol = solve(extractNetlist(g)); assert.equal(z.branches.length, 6); assert.equal(z.loops.length, 3); assert.equal(working(z).length, 8);
   z.branches.forEach((x, i) => near(Math.abs(sol.parts[x.parts[0].e.id].I), Math.abs(z.I[i]), 2e-2));
 });
+test('errors: the rule against the worst cases, and sensible rounding', () => {
+  const p = { A: 10, dA: 0.2, B: 5, dB: 0.1, k: 2 }; near(combine({ ...p, op: 'sum' }).dZ, 0.3); near(combine({ ...p, op: 'diff' }).hi, 5.3); near(combine({ ...p, op: 'prod' }).dZ, 2); near(combine({ ...p, op: 'pow' }).dZ, 4);
+  for (const op of ['prod', 'ratio', 'pow']) { const q = combine({ ...p, op }); near(q.dZ, (q.hi - q.lo) / 2, 1e-3 * Math.abs(q.Z)); }
+  assert.deepEqual(tidy(50, 2), ['50', '2']); assert.deepEqual(tidy(12.3456, 0.0312), ['12.35', '0.03']); assert.deepEqual(tidy(1234, 96), ['1200', '100']); assert.deepEqual(tidy(3, 0), ['3', '0']);
+});
+test('significant figures and rounding', () => {
+  for (const [t, c] of [['2.308', 4], ['0.00230', 3], ['4500', 2], ['60.00', 4], ['1.60 × 10⁻¹⁹', 3], ['237.8', 4]]) assert.equal(figures(t).count, c, t);
+  assert.equal(roundTo('237.8', 2), '2.4 × 10²'); assert.equal(roundTo('237.8', 3), '238'); assert.equal(roundTo('0.00236', 2), '0.0024'); assert.equal(roundTo('1.67 × 10⁻⁷', 2), '1.7 × 10⁻⁷'); assert.equal(roundTo('2.308', 1), '2');
+  for (let seed = 1; seed < 300; seed++) for (const t of SIMS.sigfig.list({ seed })) { const f = figures(t); assert.ok(f.count >= 2 && f.count <= 5, t); assert.ok(!/NaN|undefined/.test(roundTo(t, 2) + f.why)); }
+});
+test('dimensions: the wrong formulas, and only those, do not balance', () => { for (const k of FORMULAS) assert.equal(balanced(k), !k.startsWith('bad'), k); assert.equal(dimText({ M: 1, L: -1, T: -2 }), 'M L⁻¹ T⁻²'); assert.equal(dimText({}), 'no dimensions'); });
+test('resistors and capacitors: joined in steps, and what each part gets', () => {
+  const p = { kind: 'R', net: 'mix', v1: 2, v2: 6, v3: 1, v4: 2, V: 12 }, q = reduce(p); near(q.total, 4); assert.equal(q.lines.length, 5); near(q.each[1][1], 3); near(q.each[1][0] + q.each[2][0], 12); near(q.each[2][1] + q.each[3][1], 3);
+  const c = reduce({ ...p, kind: 'C', net: 's3', v1: 2, v2: 3, v3: 6 }); near(c.total, 1); near(c.each[1][1], 12); near(c.each[1][0] + c.each[2][0] + c.each[3][0], 12); near(reduce({ ...p, kind: 'C', net: 'p3', v1: 2, v2: 3, v3: 6 }).total, 11); near(reduce({ ...p, net: 'ps', v1: 2, v2: 4, v3: 3 }).total, 2);
+});
+test('glass slab and apparent depth', () => { near(slabOf({ i: 0, t: 5, m: 'glass' }).d, 0); near(slabOf({ i: 60, t: 10, m: 'glass' }).d, 5.126, 1e-2); near(slabOf({ i: 0, t: 12, m: 'water' }).seen, 9.02, 1e-2); });
