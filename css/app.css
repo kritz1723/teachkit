@@ -718,11 +718,23 @@ button.pg { border: 0; background: none; border-radius: 8px; height: 32px; curso
 .look-bar #opts.low .tray-set { display: none; } .look-bar #opts.low.busy { opacity: 1; } .look-bar #opts.low .tr { pointer-events: auto; } .look-bar #opts.low.busy .tr { pointer-events: none; } .look-bar #opts.low { width: min(440px, calc(100% - 16px)); } .look-bar #opts.low .tray-pens { height: 70px; } .look-bar #opts.low .tray-pens::before { border-radius: 16px; inset: 38px 0 0; border-bottom: 1px solid var(--line); }
 @media (min-width: 640px) { .look-bar #opts.wide:not(.picked) { width: 480px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; align-items: start; } .look-bar #opts.wide:not(.picked) .sep { display: none; } .look-bar #opts.wide .og:first-child { grid-row: 1 / span 8; } }
 @media (prefers-reduced-motion: reduce) { .tr svg { transition: none; } }
+#dock { display: contents; }
 .look-bar #more { left: 50%; transform: translateX(-50%); bottom: 76px; }
-.look-bar .classbar { bottom: 158px; } .look-bar #spotbar { bottom: 210px; } .look-bar #coverbar { left: 12px; transform: none; }
-@media (min-width: 901px) { .look-bar #toast { top: 72px; bottom: auto; } .look-bar .save { font-size: 0; padding: 0 4px; gap: 0; } }
-@media (max-width: 1240px) { .look-bar #pager { bottom: 70px; } }
-@media (max-width: 1240px) and (min-width: 901px) { .look-bar #coverbar { bottom: 70px; } }
+@media (min-width: 901px) { /* one bar for every button of the board; it folds onto a second line when the window is narrow */
+  .look-bar:not(.in-view):not(.clean) #dock { position: absolute; z-index: 3; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0; width: max-content; max-width: calc(100% - 16px); padding: 4px; background: var(--ui); border-radius: 16px; box-shadow: 0 0 0 1px var(--line), var(--shadow); --b: 36px; }
+  .look-bar:not(.in-view) #dock > * { position: static; transform: none; padding: 0 5px; background: none; box-shadow: none; border-radius: 0; max-width: 100%; }
+  .look-bar:not(.in-view) #dock > * + * { border-left: 1px solid var(--line); }
+  .look-bar:not(.in-view) #dock .brand, .look-bar:not(.in-view) #dock .tab:not(.upd) span { display: none; }
+  .look-bar:not(.in-view) #dock .tab { width: 36px; height: 36px; padding: 0; justify-content: center; } .look-bar:not(.in-view) #dock .tab.upd { width: auto; padding: 0 10px; } .look-bar:not(.in-view) #dock .tab svg { width: 20px; height: 20px; }
+  .look-bar:not(.in-view) #dock .save { font-size: 0; padding: 0 3px; gap: 0; }
+  .look-bar:not(.in-view) .panel { top: auto; left: 12px; right: auto; bottom: calc(var(--dock) + 8px); max-height: calc(100% - var(--dock) - 20px); }
+  .look-bar:not(.in-view) #more { top: 12px; bottom: calc(var(--dock) + 8px); }
+  .look-bar:not(.in-view) #inspect { top: 12px; max-height: calc(100% - var(--dock) - 28px); }
+  .look-bar:not(.in-view) #toast { top: 12px; bottom: auto; } .look-bar:not(.in-view) #simbar { top: 12px; }
+  .look-bar .classbar { bottom: calc(var(--dock) + 96px); } .look-bar #spotbar { bottom: calc(var(--dock) + 148px); }
+  .look-bar #coverbar { left: 12px; transform: none; bottom: calc(var(--dock) + 8px); } .look-bar #studbar { bottom: calc(var(--dock) + 8px); }
+}
+@media (min-width: 1500px) { .look-bar:not(.in-view):not(.clean) #dock { --b: 40px; } .look-bar:not(.in-view) #dock .tab { width: 40px; height: 40px; } }
 @media (max-width: 900px) { .look-bar #rail { bottom: 8px; } .look-bar #pager { bottom: 64px; } .look-bar .classbar { bottom: auto; } .look-bar #spotbar { bottom: auto; } .look-bar #coverbar { left: auto; } .look-bar #inspect { bottom: 116px; } .look-bar #simbar { bottom: 116px; left: 8px; } .tray-pens { padding: 0 4px; } .look-bar #more { bottom: 64px; width: calc(100% - 16px); right: auto; } }
 /* Table: size picker and the menu of a row or column */
 .tb-g { display: grid; grid-template-columns: repeat(6, 30px); gap: 4px; padding: 4px 6px 8px; } .tb-g button { width: 30px; height: 24px; padding: 0; border: 1px solid #c3c9d2; border-radius: 4px; background: #fff; cursor: pointer; } .tb-g button.on { background: var(--accent-bg); border-color: var(--accent); } .tb-n { margin: 0 6px 6px; font-size: 13px; color: var(--muted); }

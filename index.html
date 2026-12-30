@@ -18,11 +18,13 @@
 <div id="app">
   <div id="board" aria-label="Whiteboard" role="img"></div>
   <div id="views"></div>
-  <nav id="tabs" class="pill" role="tablist" aria-label="ChalkLab"></nav>
-  <nav id="rail" aria-label="Tools"></nav>
+  <div id="dock">
+    <nav id="tabs" class="pill" role="tablist" aria-label="ChalkLab"></nav>
+    <div id="top" class="pill" aria-label="Board"></div>
+    <nav id="rail" aria-label="Tools"></nav>
+    <div id="pager" class="pill" aria-label="Undo, pages and zoom"></div>
+  </div>
   <div id="opts" class="pill" aria-label="Tool options" hidden></div>
-  <div id="top" class="pill" aria-label="Board"></div>
-  <div id="pager" class="pill" aria-label="Undo, pages and zoom"></div>
   <div id="settings" class="panel" role="dialog" aria-label="Settings" hidden></div>
   <div id="menu" class="panel" role="dialog" aria-label="Board" hidden></div>
   <div id="insert" class="panel" role="dialog" aria-label="Insert" hidden></div>
