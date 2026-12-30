@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Fixed: on Windows a right click opened the browser's menu on top of the tool wheel.
+- The paint bucket is the same picture in both looks.
+
 - **Six more shapes**: rounded box, hexagon, cylinder lying down, document, cloud, person.
 - **Words inside shapes**: double tap a closed shape, or press Type inside. The words shrink to fit.
 - **Arrow dots** beside a picked shape or sticky note: tap for a copy joined by an arrow, drag to another shape to join them. The arrows stay attached.
