@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Side look**: every button is now in one bar down the left, two to a row (tabs, Insert, board buttons, tools, undo, pages, zoom). Menus and options open right beside it. On phones the layout is as before.
+- "New page" has its own picture, so it is not mistaken for zoom in.
+
 - Fixed: small hooks flicked out at the pen tip while writing. The browser's guess at where the pen goes next is no longer drawn.
 - **Steadier pen**: curves come out round instead of cornered, small shakes are taken out, and the line does not move when the pen is lifted.
 - **Bottom look**: every button is now in one bar at the bottom (tabs, board buttons, tools, undo, pages, zoom), with the same coloured pictures as the side look. On phones the board buttons stay at the top.

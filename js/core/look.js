@@ -1,13 +1,13 @@
 // Two looks for the same tools, kept in settings (look):
-//   'side'  tools down the left, their options beside them
-//   'bar'   every button of the board in one bar along the bottom (#dock), options above it; pen, marker, highlighter, brush and eraser
+//   'side'  every button of the board in one bar down the left (#dock), options beside it
+//   'bar'   every button of the board in one bar along the bottom (the same #dock), options above it; pen, marker, highlighter, brush and eraser
 //           share one button and stand in a tray
 export const DRAW = ['pen', 'marker', 'highlighter', 'brush', 'eraser'];
 export const isBar = (app) => app.settings.get().look === 'bar';
 
 const s = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const DOCK_FROM = 901; // narrower than this the bar does not hold everything: the board buttons stay on top
-export const docked = (app) => isBar(app) && innerWidth >= DOCK_FROM && !app.root.classList.contains('in-view');
+export const docked = (app) => innerWidth >= DOCK_FROM && !app.root.classList.contains('in-view');
 export const LOOK_ICON = s('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16"/><path d="M12 16.500h6" stroke-width="3"/>');
 
 // What the bar shows: Select, Hand, then the pinned things, with everything that draws as one button.

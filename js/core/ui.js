@@ -25,8 +25,11 @@ export class UI {
     this.top = r.querySelector('#top');
     this.pager = r.querySelector('#pager');
     this.dock = r.querySelector('#dock');
-    // how much of the screen's foot the bar takes: what else sits there keeps above it (app.css)
-    new ResizeObserver(() => { const d = this.dock.offsetHeight; r.style.setProperty('--dock', (d ? d + 12 : 0) + 'px'); this.placeOpts(); }).observe(this.dock);
+    // how much of the screen's foot or left side the bar takes: menus and class tools keep clear of it (app.css)
+    new ResizeObserver(() => {
+      const w = this.dock.offsetWidth, h = this.dock.offsetHeight, bar = isBar(app), v = (k, n) => (n ? r.style.setProperty(k, n + 'px') : r.style.removeProperty(k));
+      v('--dock', bar && h ? h + 12 : 0); v('--side', !bar && w ? w + 8 : 0); this.placeOpts();
+    }).observe(this.dock);
     this.panel = r.querySelector('#settings');
     this.menu = r.querySelector('#menu');
     this.ins = r.querySelector('#insert');
@@ -126,14 +129,14 @@ export class UI {
     if (!w) return;
     const rail = this.rail.getBoundingClientRect(), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), bar = isBar(a);
     const dock = docked(a) ? this.dock.getBoundingClientRect() : null; // all in one bar: the top is free
-    const top = dock ? 12 : Math.max(this.top.getBoundingClientRect().bottom, 54) + 8, x0 = bar ? 8 : rail.right + 8;
+    const top = dock ? 12 : Math.max(this.top.getBoundingClientRect().bottom, 54) + 8, x0 = bar ? 8 : (dock || rail).right + 8;
     let x = x0, y;
     if (el.classList.contains('picked')) {
       el.style.maxHeight = '';
       const bs = a.selectedObjects().map((o) => a.prep(o)?.bounds).filter(Boolean); if (!bs.length) return;
       const p = a.view.toScreen(Math.min(...bs.map((b) => b.x0)), Math.min(...bs.map((b) => b.y0))), q = a.view.toScreen(Math.max(...bs.map((b) => b.x1)), Math.max(...bs.map((b) => b.y1)));
       const side = a.root.querySelector('#inspect:not([hidden])')?.getBoundingClientRect(), beside = side && side.left > W / 2, right = beside ? side.left - 8 : W - 8;
-      const low = Math.min(dock ? dock.top : this.pager.getBoundingClientRect().top, side && !beside ? side.top : H, bar && !dock ? rail.top : H) - 8;
+      const low = Math.min(dock ? (bar ? dock.top : H) : this.pager.getBoundingClientRect().top, side && !beside ? side.top : H, bar && !dock ? rail.top : H) - 8;
       const m = Math.max(0, ...a.selectedObjects().map((o) => a.types.get(o.type)?.margin || 0)); // room for a type's own handles
       const up = p.sy - h - m - (a.selectedObjects().every((o) => a.types.get(o.type)?.rotate) ? 46 : 14);
       y = q.sy + Math.max(m, ...a.selectedObjects().map((o) => a.types.get(o.type)?.below?.(o) || 0)) + 16; // under it, or over it (clear of its turning handle), or over its lower edge
@@ -146,7 +149,7 @@ export class UI {
       el.style.maxHeight = low - top + 'px'; y = Math.max(top, low - h);
     } else {
       const b = this.rail.querySelector('.btn.on')?.getBoundingClientRect() || rail;
-      const pg = this.pager.getBoundingClientRect(), low = pg.left < x0 + w + 8 ? pg.top - 8 : H - 12;
+      const pg = this.pager.getBoundingClientRect(), low = !dock && pg.left < x0 + w + 8 ? pg.top - 8 : H - 12;
       el.style.maxHeight = low - top + 'px'; y = clamp(b.top - 6, top, Math.max(top, low - h));
     }
     el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
@@ -182,7 +185,7 @@ export class UI {
       this.zaEl.innerHTML = back ? icons.zoomback : icons.zoomarea; this.zaEl.title = t + (back ? ' (Esc)' : ' (Z)'); this.zaEl.setAttribute('aria-label', t); this.zaEl.classList.toggle('on', back || a.toolId === 'zoomarea');
     }
     this.prevEl.disabled = i === 0;
-    this.nextEl.innerHTML = last ? icons.plus : icons.next;
+    this.nextEl.innerHTML = last ? icons.pageadd : icons.next;
     this.nextEl.title = last ? 'New page (PageDown)' : 'Next page (PageDown)';
     this.nextEl.setAttribute('aria-label', last ? 'New page' : 'Next page');
   }
@@ -402,7 +405,7 @@ export class UI {
       case 'tool': if (arg === a.toolId && !a.selection.size) { this.optsShut = !this.optsShut; this.refresh(); } else a.setTool(arg); break;
       case 'draw': if (DRAW.includes(a.toolId) && !a.selection.size) { this.optsShut = this.optsShut ? false : true; this.refresh(); } else a.setTool(DRAW.includes(this.lastDraw) ? this.lastDraw : 'pen'); break;
       case 'tray': if (arg === a.toolId) { this.optsShut = false; this.refresh(); } else a.setTool(arg); break;
-      case 'look': setLook(a, isBar(a) ? 'side' : 'bar'); this.optsShut = false; this.refresh(); this.panel.querySelector('#s-look').value = a.settings.get().look; this.toast(isBar(a) ? 'All buttons are along the bottom. Press the same button to go back.' : 'Tools are down the side.', 3000); break;
+      case 'look': setLook(a, isBar(a) ? 'side' : 'bar'); this.optsShut = false; this.refresh(); this.panel.querySelector('#s-look').value = a.settings.get().look; this.toast(isBar(a) ? 'All buttons are along the bottom. Press the same button to go back.' : 'All buttons are down the side.', 3000); break;
       case 'more': this.more.show(this.more.el.hidden); break;
       case 'pinned': this.more.use(arg); break;
       case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; if ((innerWidth <= 900 && a.toolId === 'select') || (innerWidth < 600 && isBar(a) && a.toolId === 'shapes')) this.optsShut = true; this.refresh(); break; // small screen: out of the way
