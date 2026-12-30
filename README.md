@@ -10,7 +10,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 
 | Group | What it does |
 |---|---|
-| Add, Measure | Equations, pictures, stamps; ruler, protractor, compass |
+| Add, Measure | Equations, pictures, stamps, Greek letters; ruler, protractor, compass |
 | In class | Hide answers and reveal them one by one, timer, name picker, teams, question bank, exit quiz |
 | Graph | Plot equations, with sliders for letters such as *a* and *b* |
 | Physics, maths and lab diagrams | Ready-drawn parts; glassware has a liquid level and colour |
