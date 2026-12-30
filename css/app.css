@@ -719,18 +719,39 @@ button.pg { border: 0; background: none; border-radius: 8px; height: 32px; curso
 @media (min-width: 640px) { .look-bar #opts.wide:not(.picked) { width: 480px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; align-items: start; } .look-bar #opts.wide:not(.picked) .sep { display: none; } .look-bar #opts.wide .og:first-child { grid-row: 1 / span 8; } }
 @media (prefers-reduced-motion: reduce) { .tr svg { transition: none; } }
 #dock { display: contents; }
+@media (min-width: 901px) { /* wide enough: every button of the board in one bar, whichever look */
+  #app:not(.in-view):not(.clean) #dock { position: absolute; z-index: 3; display: flex; background: var(--ui); border-radius: 16px; box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+  #app:not(.in-view) #dock > * { position: static; transform: none; background: none; box-shadow: none; border-radius: 0; }
+  #app:not(.in-view) #dock .brand, #app:not(.in-view) #dock .tab:not(.upd) span { display: none; }
+  #app:not(.in-view) #dock .tab { justify-content: center; padding: 0; } #app:not(.in-view) #dock .tab svg { width: 20px; height: 20px; }
+  #app:not(.in-view) #dock .save { font-size: 0; padding: 0 3px; gap: 0; }
+  #app:not(.in-view) #inspect { top: 12px; max-height: calc(100% - var(--dock, 0px) - 28px); } #app:not(.in-view) #simbar { top: 12px; }
+}
+@media (min-width: 901px) { /* side look: two buttons to a row, down the left */
+  #app:not(.look-bar):not(.in-view):not(.clean) #dock { --b: 38px; left: 8px; top: 50%; transform: translateY(-50%); flex-direction: column; width: calc(var(--b) * 2 + 14px); box-sizing: border-box; max-height: calc(100% - 12px); overflow-y: auto; scrollbar-width: none; touch-action: pan-y; padding: 2px 6px; }
+  #app:not(.look-bar):not(.in-view):not(.clean) #dock > * { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2px; padding: 4px 0; flex: none; max-height: none; overflow: visible; }
+  #app:not(.look-bar):not(.in-view) #dock > * + * { border-top: 1px solid var(--line); }
+  #app:not(.look-bar):not(.in-view) #dock .btn, #app:not(.look-bar):not(.in-view) #dock .tab { width: var(--b); height: var(--b); }
+  #app:not(.look-bar):not(.in-view) #dock [data-act=insert], #app:not(.look-bar):not(.in-view) #dock .tab.upd { grid-column: 1 / -1; width: 100%; padding: 0; justify-content: center; font-size: 13.5px; } #app:not(.look-bar):not(.in-view) #dock .tab.drv span { display: none; }
+  #app:not(.look-bar):not(.in-view) #dock [data-act=insert] { order: -1; margin-bottom: 2px; gap: 4px; }
+  #app:not(.look-bar):not(.in-view) #pager .sep { display: none; }
+  #app:not(.look-bar):not(.in-view) #pager .save { grid-area: 2 / 1; align-self: center; justify-self: start; pointer-events: none; } #app:not(.look-bar):not(.in-view) #pager .pg { grid-area: 2 / 1 / 3 / 3; height: calc(var(--b) - 6px); }
+  #app:not(.look-bar):not(.in-view) #pager .zv { min-width: 0; width: var(--b); height: var(--b); padding: 0; font-size: 12.5px; order: 1; } #app:not(.look-bar):not(.in-view) #pager .zm:last-child { order: 2; }
+  #app:not(.look-bar) .panel, #app:not(.look-bar) #more { left: calc(var(--side, 0px) + 8px); right: auto; top: 12px; bottom: auto; max-height: calc(100% - 24px); } #app:not(.look-bar) #more { bottom: 12px; }
+  #app:not(.look-bar) #studbar { left: calc(var(--side, 0px) + 8px); }
+}
+@media (min-width: 901px) and (max-width: 1400px) { #app:not(.look-bar) #coverbar { left: calc(var(--side, 0px) + 8px); } }
+@media (min-width: 901px) and (max-height: 750px) { #app:not(.look-bar):not(.in-view):not(.clean) #dock { --b: 34px; } }
+@media (min-width: 901px) and (max-height: 680px) { #app:not(.look-bar):not(.in-view):not(.clean) #dock { --b: 31px; } #app:not(.look-bar):not(.in-view) #dock [data-act=insert] { font-size: 13px; } #app:not(.look-bar):not(.in-view) #dock [data-act=insert] svg { width: 15px; height: 15px; } }
 .look-bar #more { left: 50%; transform: translateX(-50%); bottom: 76px; }
 @media (min-width: 901px) { /* one bar for every button of the board; it folds onto a second line when the window is narrow */
-  .look-bar:not(.in-view):not(.clean) #dock { position: absolute; z-index: 3; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0; width: max-content; max-width: calc(100% - 16px); padding: 4px; background: var(--ui); border-radius: 16px; box-shadow: 0 0 0 1px var(--line), var(--shadow); --b: 36px; }
-  .look-bar:not(.in-view) #dock > * { position: static; transform: none; padding: 0 5px; background: none; box-shadow: none; border-radius: 0; max-width: 100%; }
+  .look-bar:not(.in-view):not(.clean) #dock { left: 50%; bottom: 12px; transform: translateX(-50%); flex-wrap: wrap; justify-content: center; align-items: center; gap: 0; width: max-content; max-width: calc(100% - 16px); padding: 4px; --b: 36px; }
+  .look-bar:not(.in-view) #dock > * { padding: 0 5px; max-width: 100%; }
   .look-bar:not(.in-view) #dock > * + * { border-left: 1px solid var(--line); }
-  .look-bar:not(.in-view) #dock .brand, .look-bar:not(.in-view) #dock .tab:not(.upd) span { display: none; }
-  .look-bar:not(.in-view) #dock .tab { width: 36px; height: 36px; padding: 0; justify-content: center; } .look-bar:not(.in-view) #dock .tab.upd { width: auto; padding: 0 10px; } .look-bar:not(.in-view) #dock .tab svg { width: 20px; height: 20px; }
-  .look-bar:not(.in-view) #dock .save { font-size: 0; padding: 0 3px; gap: 0; }
+  .look-bar:not(.in-view) #dock .tab { width: 36px; height: 36px; } #app.look-bar:not(.in-view) #dock .tab.upd { width: auto; padding: 0 10px; }
   .look-bar:not(.in-view) .panel { top: auto; left: 12px; right: auto; bottom: calc(var(--dock) + 8px); max-height: calc(100% - var(--dock) - 20px); }
   .look-bar:not(.in-view) #more { top: 12px; bottom: calc(var(--dock) + 8px); }
-  .look-bar:not(.in-view) #inspect { top: 12px; max-height: calc(100% - var(--dock) - 28px); }
-  .look-bar:not(.in-view) #toast { top: 12px; bottom: auto; } .look-bar:not(.in-view) #simbar { top: 12px; }
+  .look-bar:not(.in-view) #toast { top: 12px; bottom: auto; }
   .look-bar .classbar { bottom: calc(var(--dock) + 96px); } .look-bar #spotbar { bottom: calc(var(--dock) + 148px); }
   .look-bar #coverbar { left: 12px; transform: none; bottom: calc(var(--dock) + 8px); } .look-bar #studbar { bottom: calc(var(--dock) + 8px); }
 }
