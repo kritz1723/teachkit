@@ -3,6 +3,9 @@ import { widthAt, resample, distToSeg, boundsOf } from '../../core/geom.js';
 import { scaleList, rotateList } from '../../core/xform.js';
 
 export const HL_ALPHA = 0.35;
+const even = (kind) => kind === 'hl' || kind === 'marker'; // the same width all along
+// how wide the line is at pressure p; a brush gives more
+export const thick = (kind, w, p) => (even(kind) ? w : kind === 'brush' ? w * (0.15 + 1.5 * Math.min(1, Math.max(0, p))) : widthAt(w, p));
 
 const area = (q) => {
   let a = 0;
@@ -22,13 +25,18 @@ function circle(path, x, y, r) { path.moveTo(x + r, y); path.arc(x, y, r, 0, Mat
 export function buildPath(pts, w, kind) {
   const t = resample(pts, 1.5), n = t.length, path = new Path2D();
   if (!n) return path;
-  if (kind === 'hl') {
+  if (even(kind)) {
     path.moveTo(t[0][0], t[0][1]);
     if (n === 1) path.lineTo(t[0][0] + 0.01, t[0][1]);
     for (let i = 1; i < n; i++) path.lineTo(t[i][0], t[i][1]);
     return path;
   }
-  const r = t.map((p) => widthAt(w, p[2]) / 2);
+  const r = t.map((p) => thick(kind, w, p[2]) / 2);
+  if (kind === 'brush' && n > 2) { // the ends run out to a point
+    const d = [0]; for (let i = 1; i < n; i++) d.push(d[i - 1] + Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]));
+    const len = Math.min(w * 2, d[n - 1] / 2) || 1;
+    for (let i = 0; i < n; i++) r[i] *= Math.min(1, 0.12 + 0.88 * Math.sqrt(Math.min(d[i], d[n - 1] - d[i]) / len));
+  }
   if (n === 1) { circle(path, t[0][0], t[0][1], r[0]); return path; }
   const L = [], R = [];
   let nx = 0, ny = 1;
@@ -50,12 +58,12 @@ export function buildPath(pts, w, kind) {
   return path;
 }
 
-const halfWidth = (o, p) => (o.kind === 'hl' ? o.w : widthAt(o.w, p)) / 2;
+const halfWidth = (o, p) => thick(o.kind, o.w, p) / 2;
 
 export function render(ctx, o, path) {
-  if (o.kind === 'hl') {
+  if (even(o.kind)) {
     ctx.save();
-    ctx.globalAlpha = HL_ALPHA; ctx.strokeStyle = o.color; ctx.lineWidth = o.w;
+    if (o.kind === 'hl') ctx.globalAlpha = HL_ALPHA; ctx.strokeStyle = o.color; ctx.lineWidth = o.w;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.stroke(path);
     ctx.restore();
@@ -65,7 +73,7 @@ export function render(ctx, o, path) {
 }
 
 export const strokeType = {
-  weight: (o) => ({ k: 'w', list: o.kind === 'hl' ? [8, 12, 22, 36, 50] : [1.5, 3, 4.5, 6, 10] }),
+  weight: (o) => ({ k: 'w', list: o.kind === 'hl' ? [8, 12, 22, 36, 50] : o.kind === 'marker' ? [6, 10, 16, 24, 36] : o.kind === 'brush' ? [8, 14, 24, 36, 50] : [1.5, 3, 4.5, 6, 10] }),
   prepare(o) {
     let maxP = 0;
     for (let i = 2; i < o.pts.length; i += 3) maxP = Math.max(maxP, o.pts[i]);

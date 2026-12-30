@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **A second look for the board**: tools along the bottom with a tray of pens above them. The new button beside Settings (top right) switches between the two looks; the choice is kept in this browser. The side toolbar is unchanged.
+- **Marker, Brush and Hand** tools. In the side look they are under More.
+- **Any colour**: the rainbow swatch, for pens, shapes, text and things already drawn.
+- Fixed: the highlighter looked thin until the pen was lifted.
+
 - **Greek letters** (Insert > Write and measure): all 24, small and capital, with how to say each one, its common uses and a small picture. Put one card, a single letter or the whole chart on the board. "Cover the names" makes the chart a quiz.
 
 - Six **dark colours** (navy, maroon, dark green, brown, dark purple, dark grey) wherever a colour is picked: pen, shapes, text, fill, sticky notes, connectors, stamps, covers and inserted parts. Writing on a dark sticky note turns white.
