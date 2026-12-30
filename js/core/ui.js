@@ -70,6 +70,7 @@ export class UI {
     };
     const line = (id) => { // the bar: plain line pictures, one button for everything that draws
       if (id === 'draw') return this.btn('draw', LINE_ICONS.draw, 'Draw: pen, marker, highlighter, brush, eraser', { on: DRAW.includes(a.toolId) });
+      if (id === 'fill') return one(id); // the same paint bucket in both looks
       const x = a.tools.get(id), e = x || this.more.entry(id);
       return this.btn(x ? 'tool' : 'pinned', LINE_ICONS[id] || e.icon, e.label, { on: id === a.toolId, arg: id, key: x?.key?.toUpperCase() }) + (id === 'hand' ? '<span class="sep"></span>' : '');
     };

@@ -16,8 +16,14 @@ export function aim(places, x, y) {
 const ITEMS = [['pen', 'Pen'], ['highlighter', 'Highlighter'], ['eraser', 'Eraser'], ['text', 'Text'], ['select', 'Select'], ['laser', 'Laser'], ['magic', 'Magic ink'], ['undo', 'Undo']];
 
 export function installWheel(app) {
-  let el = null, off = null;
-  const close = () => { off?.(); el?.remove(); el = off = null; };
+  let el = null, off = null, shut = -1e9;
+  const close = () => { if (el) shut = performance.now(); off?.(); el?.remove(); el = off = null; };
+  // Windows opens the browser's menu when the button is let go: by then the wheel, or whatever was
+  // behind it, is under the pointer. Keep it away there and on the board's own bars; typing boxes keep it.
+  addEventListener('contextmenu', (e) => {
+    const t = e.target;
+    if (el || performance.now() - shut < 600 || (t.closest?.('#wheel, #rail, #opts, #pager') && !t.closest('input, textarea'))) e.preventDefault();
+  }, true);
   const run = (k) => {
     close();
     if (k === 'undo') app.undo();

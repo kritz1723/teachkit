@@ -13,7 +13,6 @@ export const LINE_ICONS = {
   text: s('<path d="M5 7V5h14v2M12 5v14M9.500 19h5"/>'),
   sticky: s('<path d="M4 4h16v10l-6 6H4z"/><path d="M20 14h-6v6"/>'),
   shapes: s('<rect x="3.500" y="11" width="9.500" height="9.500" rx="1"/><circle cx="16" cy="8" r="4.800"/>'),
-  fill: s('<path d="M4 13l8.500-8.500L20 12l-7.500 7.500a1.500 1.500 0 0 1-2.100 0L4 13zM4.500 13H19"/><path d="M21 16c1 1.400 1.300 2.200 1.300 2.900a1.300 1.300 0 0 1-2.600 0c0-.7.3-1.500 1.300-2.900z"/>'),
   connector: s('<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h4a3.500 3.500 0 0 1 3.500 3.500V14"/>'),
   laser: s('<path d="M4 20l8-8M10 10l4 4"/><circle cx="17" cy="7" r="1.500" fill="currentColor"/><path d="M17 2.500v1.500M21.500 7H20M20.200 3.800l-1 1"/>'),
 };
