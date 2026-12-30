@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- Fixed: small hooks flicked out at the pen tip while writing. The browser's guess at where the pen goes next is no longer drawn.
+- **Steadier pen**: curves come out round instead of cornered, small shakes are taken out, and the line does not move when the pen is lifted.
+- **Bottom look**: every button is now in one bar at the bottom (tabs, board buttons, tools, undo, pages, zoom), with the same coloured pictures as the side look. On phones the board buttons stay at the top.
+- The Board menu and "From a book" buttons have their own pictures.
+
 - Fixed: on Windows a right click opened the browser's menu on top of the tool wheel.
 - The paint bucket is the same picture in both looks.
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rdp, distToSeg, widthAt, resample, boundsOf, roundPts } from '../js/core/geom.js';
+import { rdp, distToSeg, widthAt, resample, boundsOf, roundPts, steady } from '../js/core/geom.js';
 
 test('rdp collapses a straight line to its ends', () => {
   const pts = [];
@@ -40,4 +40,13 @@ test('resample keeps both ends', () => {
 test('boundsOf and roundPts', () => {
   assert.deepEqual(boundsOf([1, 2, 0, 5, -3, 0], 1), { x0: 0, y0: -4, x1: 6, y1: 3 });
   assert.deepEqual(roundPts([1.23456, 2.005]), [1.23, 2.01]);
+});
+
+test('steady: whole-pixel steps from a tablet become a smooth curve, ends stay put', () => {
+  const pts = []; for (let i = 0; i <= 500; i++) { const a = (i / 500) * Math.PI * 2, x = Math.round(100 + 30 * Math.cos(a)), y = Math.round(100 + 30 * Math.sin(a)), n = pts.length; if (!n || pts[n - 3] !== x || pts[n - 2] !== y) pts.push(x, y, 0.5); }
+  const turning = (p) => { let s = 0; for (let i = 3; i + 5 < p.length; i += 3) { let d = Math.abs(Math.atan2(p[i + 4] - p[i + 1], p[i + 3] - p[i]) - Math.atan2(p[i + 1] - p[i - 2], p[i] - p[i - 3])); if (d > Math.PI) d = 2 * Math.PI - d; s += d; } return s / (2 * Math.PI); };
+  const out = steady(pts, 2.5, 1);
+  assert.ok(turning(pts) > 4 && turning(out) < 1.4, `${turning(pts)} ${turning(out)}`);
+  assert.deepEqual([out[0], out[1], ...out.slice(-3, -1)], [130, 100, 130, 100]);
+  for (let i = 0; i < out.length; i += 3) assert.ok(Math.abs(Math.hypot(out[i] - 100, out[i + 1] - 100) - 30) < 1);
 });

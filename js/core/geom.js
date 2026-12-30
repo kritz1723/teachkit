@@ -59,6 +59,31 @@ export function resample(pts, step = 1.5) {
   return out;
 }
 
+// Steady hand-drawn ink: flat [x,y,p,...] in, evenly spaced points out. Tablets report whole-pixel
+// steps and small shakes; each point becomes a weighted average of its neighbours along the line, over
+// about `r` board units either way. The two ends stay exactly where the pen was, and the line does not
+// trail behind it. `step` = spacing of the points.
+export function steady(pts, r, step) {
+  if (!(r > 0) || pts.length < 9) return pts.slice();
+  const t = [[pts[0], pts[1], pts[2]]]; let left = step; // equal steps along the line
+  for (let i = 3; i < pts.length; i += 3) {
+    let [x, y, p] = [pts[i - 3], pts[i - 2], pts[i - 1]]; const X = pts[i], Y = pts[i + 1], P = pts[i + 2];
+    let d = Math.hypot(X - x, Y - y);
+    while (d >= left) { const f = left / d; x += (X - x) * f; y += (Y - y) * f; p += (P - p) * f; t.push([x, y, p]); d -= left; left = step; }
+    left -= d;
+  }
+  const L = pts.length, end = [pts[L - 3], pts[L - 2], pts[L - 1]], z = t.at(-1);
+  if (t.length > 1 && Math.hypot(end[0] - z[0], end[1] - z[1]) < step * 0.5) t.pop();
+  t.push(end);
+  const n = t.length, m = Math.max(1, Math.round((r * 2) / step)), w = Array.from({ length: m + 1 }, (_, i) => Math.exp(-((i * step) ** 2) / (2 * r * r))), out = [];
+  for (let i = 0; i < n; i++) {
+    const k = Math.min(m, i, n - 1 - i); let sx = 0, sy = 0, sp = 0, s = 0; // fewer neighbours near an end
+    for (let j = -k; j <= k; j++) { const q = t[i + j], v = w[Math.abs(j)]; sx += q[0] * v; sy += q[1] * v; sp += q[2] * v; s += v; }
+    out.push(sx / s, sy / s, sp / s);
+  }
+  return out;
+}
+
 export function boundsOf(pts, pad = 0) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (let i = 0; i < pts.length; i += 3) {

@@ -1,21 +1,13 @@
 // Two looks for the same tools, kept in settings (look):
 //   'side'  tools down the left, their options beside them
-//   'bar'   tools along the bottom, options above them; pen, marker, highlighter, brush and eraser
+//   'bar'   every button of the board in one bar along the bottom (#dock), options above it; pen, marker, highlighter, brush and eraser
 //           share one button and stand in a tray
 export const DRAW = ['pen', 'marker', 'highlighter', 'brush', 'eraser'];
 export const isBar = (app) => app.settings.get().look === 'bar';
 
 const s = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-export const LINE_ICONS = {
-  select: s('<path d="M5 4l14 6-6 2.200L10.500 19z"/>'),
-  hand: s('<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8a6.500 6.500 0 0 1-6.500 6.500c-2.500 0-3.700-1-4.900-2.900L3.400 14a1.500 1.500 0 0 1 2.500-1.600L8 14.500"/>'),
-  draw: s('<path d="M4 20l1-4.500L16.500 4a2 2 0 0 1 2.800 0l.7.700a2 2 0 0 1 0 2.800L8.500 19z"/><path d="M14.500 6l3.500 3.500"/>'),
-  text: s('<path d="M5 7V5h14v2M12 5v14M9.500 19h5"/>'),
-  sticky: s('<path d="M4 4h16v10l-6 6H4z"/><path d="M20 14h-6v6"/>'),
-  shapes: s('<rect x="3.500" y="11" width="9.500" height="9.500" rx="1"/><circle cx="16" cy="8" r="4.800"/>'),
-  connector: s('<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h4a3.500 3.500 0 0 1 3.500 3.500V14"/>'),
-  laser: s('<path d="M4 20l8-8M10 10l4 4"/><circle cx="17" cy="7" r="1.500" fill="currentColor"/><path d="M17 2.500v1.500M21.500 7H20M20.200 3.800l-1 1"/>'),
-};
+export const DOCK_FROM = 901; // narrower than this the bar does not hold everything: the board buttons stay on top
+export const docked = (app) => isBar(app) && innerWidth >= DOCK_FROM && !app.root.classList.contains('in-view');
 export const LOOK_ICON = s('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16"/><path d="M12 16.500h6" stroke-width="3"/>');
 
 // What the bar shows: Select, Hand, then the pinned things, with everything that draws as one button.

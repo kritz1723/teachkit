@@ -64,7 +64,7 @@ export default {
   install(app) {
     app.registerType('clip', clipType);
     // book button on the board: a page, a section or marks straight onto the board
-    app.topActions.push({ act: 'book', icon: icons.book, label: 'From a book: put a page, section or mark on the board', run: () => mat?.insert.open() });
+    app.topActions.push({ act: 'book', icon: icons.bookadd, label: 'From a book: put a page, section or mark on the board', run: () => mat?.insert.open() });
     app.prepLesson = (opts) => mat?.prep.open(opts);
     app.selectionActions.push(
       { act: 'clip-open', label: 'Open the book at this page', icon: icons.book, when: (o) => o.length === 1 && o[0].type === 'clip' && !!o[0].src?.book,

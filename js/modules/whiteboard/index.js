@@ -17,7 +17,7 @@ import { DARK_COLORS, COLOR_NAMES } from '../../core/ink.js';
 import { installArrows } from './arrows.js';
 import { installTable } from './table.js';
 import { installGreek } from './greek.js';
-import { HandTool, LINE_ICONS } from '../../core/look.js';
+import { HandTool } from '../../core/look.js';
 import { fillType, FillTool, FILL_COLORS } from './fill.js';
 
 export const PEN_COLORS = ['#1d1d1f', '#1f5bd8', '#d62828', '#2a9d3a', '#f08c00', '#7b3fe4', ...DARK_COLORS];
@@ -79,7 +79,7 @@ export default {
       stamp: { color: PEN_COLORS[3], w: 40, kind: 'tick' },
     });
     app.registerTool(new SelectTool(app, { id: 'select', label: 'Select and move', key: 'v', icon: icons.select, colors: PEN_COLORS, custom: true }));
-    app.registerTool(new HandTool(app, { id: 'hand', name: 'Hand', about: 'Drag the board about', pinned: false, label: 'Hand: drag the board about', key: 'd', icon: LINE_ICONS.hand }));
+    app.registerTool(new HandTool(app, { id: 'hand', name: 'Hand', about: 'Drag the board about', pinned: false, label: 'Hand: drag the board about', key: 'd', icon: icons.hand }));
     app.registerTool(new StrokeTool(app, { id: 'pen', name: 'Pen', about: 'Write and draw', kind: 'pen', label: 'Pen', key: 'p', icon: icons.pen, colors: PEN_COLORS, widths: [1.5, 3, 6], custom: true }));
     app.registerTool(new StrokeTool(app, { id: 'highlighter', name: 'Highlighter', about: 'Mark over writing', kind: 'hl', label: 'Highlighter', key: 'l', icon: icons.highlighter, colors: HL_COLORS, widths: [12, 22, 36] }));
     app.registerTool(new StrokeTool(app, { id: 'marker', name: 'Marker', about: 'Thick, even lines, like a board marker', kind: 'marker', pinned: false, label: 'Marker', key: 'm', icon: icons.marker, colors: PEN_COLORS, widths: [6, 10, 16], custom: true }));

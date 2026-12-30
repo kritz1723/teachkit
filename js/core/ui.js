@@ -6,7 +6,8 @@ import { More, MORE } from './more.js';
 import { changeBoard, kitNames, startBoard } from './kits.js';
 import { subjects, sections, partOptions, isLong, howMany, topicsOf, topicCards, search, offKits } from './catalog.js';
 import { icons } from './icons.js';
-import { DRAW, LINE_ICONS, LOOK_ICON, barItems, isBar, setLook, trayHtml } from './look.js';
+import { toolIcons } from './toolicons.js';
+import { DRAW, LOOK_ICON, docked, barItems, isBar, setLook, trayHtml } from './look.js';
 import { PAPERS, COLOR_NAMES } from './ink.js';
 import { buildText } from '../build.js';
 import { classes, askNewClass } from '../shell/classes.js';
@@ -23,6 +24,9 @@ export class UI {
     this.opts = r.querySelector('#opts');
     this.top = r.querySelector('#top');
     this.pager = r.querySelector('#pager');
+    this.dock = r.querySelector('#dock');
+    // how much of the screen's foot the bar takes: what else sits there keeps above it (app.css)
+    new ResizeObserver(() => { const d = this.dock.offsetHeight; r.style.setProperty('--dock', (d ? d + 12 : 0) + 'px'); this.placeOpts(); }).observe(this.dock);
     this.panel = r.querySelector('#settings');
     this.menu = r.querySelector('#menu');
     this.ins = r.querySelector('#insert');
@@ -65,21 +69,19 @@ export class UI {
     const a = this.app;
     const { items, extra } = this.more.rail(), y = this.rail.scrollTop, one = (id) => {
       const x = a.tools.get(id), c = a.style[id]?.color;
-      if (!x) { const e = this.more.entry(id); return this.btn('pinned', e.icon, e.label, { arg: id }); }
+      if (!x) { const e = this.more.entry(id); return this.btn('pinned', id === 'ins:table' ? toolIcons.table : e.icon, e.label, { arg: id }); }
       return this.btn('tool', x.icon, x.label, { on: id === a.toolId, arg: id, key: x.key?.toUpperCase() }).replace('<button', `<button${c ? ` style="--tc:${a.ink(c)}"` : ''}`);
     };
-    const line = (id) => { // the bar: plain line pictures, one button for everything that draws
-      if (id === 'draw') return this.btn('draw', LINE_ICONS.draw, 'Draw: pen, marker, highlighter, brush, eraser', { on: DRAW.includes(a.toolId) });
-      if (id === 'fill') return one(id); // the same paint bucket in both looks
-      const x = a.tools.get(id), e = x || this.more.entry(id);
-      return this.btn(x ? 'tool' : 'pinned', LINE_ICONS[id] || e.icon, e.label, { on: id === a.toolId, arg: id, key: x?.key?.toUpperCase() }) + (id === 'hand' ? '<span class="sep"></span>' : '');
+    const barOne = (id) => { // the same pictures as at the side; one button for everything that draws, in the colour in use
+      if (id === 'draw') { const d = DRAW.includes(a.toolId) ? a.toolId : this.lastDraw || 'pen', c = a.style[d]?.color; return this.btn('draw', a.tools.get(d).icon, 'Draw: pen, marker, highlighter, brush, eraser', { on: d === a.toolId }).replace('<button', `<button${c ? ` style="--tc:${a.ink(c)}"` : ''}`); }
+      return one(id) + (id === 'hand' ? '<span class="sep"></span>' : '');
     };
     if (isBar(a) && !a.settings.get().pins) items.splice(items.indexOf('shapes') + 1, 0, 'ins:table');
-    this.rail.innerHTML = (isBar(a) ? barItems([...items, ...extra]).map(line) : [...items, ...extra].map(one)).join('') + this.btn('more', MORE, 'More tools: find any tool, choose what stays here', { on: !this.more.el.hidden });
+    this.rail.innerHTML = (isBar(a) ? barItems([...items, ...extra]).map(barOne) : [...items, ...extra].map(one)).join('') + this.btn('more', MORE, 'More tools: find any tool, choose what stays here', { on: !this.more.el.hidden });
     this.rail.scrollTop = y;
     this.refreshOpts();
     this.top.innerHTML = `
-      ${this.btn('menu', icons.board, 'Board: save, open, image, new', { on: !this.menu.hidden })}
+      ${this.btn('menu', icons.folder, 'Board: save, open, image, new', { on: !this.menu.hidden })}
       ${a.visibleInserts.length ? this.btn('insert', icons.insert, 'Insert: tools for every subject', { on: !this.ins.hidden, text: 'Insert' }) : ''}
       ${a.topActions.map((x) => this.btn('top', x.icon, x.label, { arg: x.act })).join('')}
       ${this.btn('bg', icons.grid, `Board colour and lines: ${PAPERS[a.page.paper || '']?.label || 'Whiteboard'}`)}
@@ -123,14 +125,15 @@ export class UI {
     const el = this.opts, a = this.app, W = a.root.clientWidth, H = a.root.clientHeight, w = el.offsetWidth, h = el.offsetHeight;
     if (!w) return;
     const rail = this.rail.getBoundingClientRect(), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), bar = isBar(a);
-    const top = Math.max(this.top.getBoundingClientRect().bottom, 54) + 8, x0 = bar ? 8 : rail.right + 8;
+    const dock = docked(a) ? this.dock.getBoundingClientRect() : null; // all in one bar: the top is free
+    const top = dock ? 12 : Math.max(this.top.getBoundingClientRect().bottom, 54) + 8, x0 = bar ? 8 : rail.right + 8;
     let x = x0, y;
     if (el.classList.contains('picked')) {
       el.style.maxHeight = '';
       const bs = a.selectedObjects().map((o) => a.prep(o)?.bounds).filter(Boolean); if (!bs.length) return;
       const p = a.view.toScreen(Math.min(...bs.map((b) => b.x0)), Math.min(...bs.map((b) => b.y0))), q = a.view.toScreen(Math.max(...bs.map((b) => b.x1)), Math.max(...bs.map((b) => b.y1)));
       const side = a.root.querySelector('#inspect:not([hidden])')?.getBoundingClientRect(), beside = side && side.left > W / 2, right = beside ? side.left - 8 : W - 8;
-      const low = Math.min(this.pager.getBoundingClientRect().top, side && !beside ? side.top : H, bar ? rail.top : H) - 8;
+      const low = Math.min(dock ? dock.top : this.pager.getBoundingClientRect().top, side && !beside ? side.top : H, bar && !dock ? rail.top : H) - 8;
       const m = Math.max(0, ...a.selectedObjects().map((o) => a.types.get(o.type)?.margin || 0)); // room for a type's own handles
       const up = p.sy - h - m - (a.selectedObjects().every((o) => a.types.get(o.type)?.rotate) ? 46 : 14);
       y = q.sy + Math.max(m, ...a.selectedObjects().map((o) => a.types.get(o.type)?.below?.(o) || 0)) + 16; // under it, or over it (clear of its turning handle), or over its lower edge
@@ -139,7 +142,7 @@ export class UI {
     } else if (bar) { // over the bar, above the button in use; clear of the page buttons
       const b = this.rail.querySelector('.btn.on')?.getBoundingClientRect() || rail, pg = this.pager.getBoundingClientRect(), tray = el.classList.contains('tray');
       x = clamp((tray ? (rail.left + rail.right) / 2 : (b.left + b.right) / 2) - w / 2, 8, Math.max(8, W - w - 8));
-      const low = Math.min(rail.top, x + w + 8 > pg.left ? pg.top : H) - 8;
+      const low = (dock ? dock.top : Math.min(rail.top, x + w + 8 > pg.left ? pg.top : H)) - 8;
       el.style.maxHeight = low - top + 'px'; y = Math.max(top, low - h);
     } else {
       const b = this.rail.querySelector('.btn.on')?.getBoundingClientRect() || rail;
@@ -399,7 +402,7 @@ export class UI {
       case 'tool': if (arg === a.toolId && !a.selection.size) { this.optsShut = !this.optsShut; this.refresh(); } else a.setTool(arg); break;
       case 'draw': if (DRAW.includes(a.toolId) && !a.selection.size) { this.optsShut = this.optsShut ? false : true; this.refresh(); } else a.setTool(DRAW.includes(this.lastDraw) ? this.lastDraw : 'pen'); break;
       case 'tray': if (arg === a.toolId) { this.optsShut = false; this.refresh(); } else a.setTool(arg); break;
-      case 'look': setLook(a, isBar(a) ? 'side' : 'bar'); this.optsShut = false; this.refresh(); this.panel.querySelector('#s-look').value = a.settings.get().look; this.toast(isBar(a) ? 'Tools are along the bottom. Press the same button to go back.' : 'Tools are down the side.', 3000); break;
+      case 'look': setLook(a, isBar(a) ? 'side' : 'bar'); this.optsShut = false; this.refresh(); this.panel.querySelector('#s-look').value = a.settings.get().look; this.toast(isBar(a) ? 'All buttons are along the bottom. Press the same button to go back.' : 'Tools are down the side.', 3000); break;
       case 'more': this.more.show(this.more.el.hidden); break;
       case 'pinned': this.more.use(arg); break;
       case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; if ((innerWidth <= 900 && a.toolId === 'select') || (innerWidth < 600 && isBar(a) && a.toolId === 'shapes')) this.optsShut = true; this.refresh(); break; // small screen: out of the way

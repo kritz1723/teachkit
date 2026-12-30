@@ -26,6 +26,7 @@ export const icons = {
   download: s('<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>'),
   feedback: s('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
   book: s('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>'),
+  bookadd: s('<path d="M12 20H5.500A1.500 1.500 0 0 1 4 18.500v-14A1.500 1.500 0 0 1 5.500 3H18v8"/><path d="M8 3v17M18 14.500v7M14.500 18h7"/>'),
   board: s('<path d="M4 5h16v11H4z"/><path d="M9 20l3-4 3 4"/>'),
   prev: s('<path d="M15 5l-7 7 7 7"/>'),
   next: s('<path d="M9 5l7 7-7 7"/>'),

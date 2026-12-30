@@ -98,7 +98,6 @@ export class Input {
       const tool = this.active.tool, at = this.pos(e);
       if (Math.hypot(at.sx - this.active.from.sx, at.sy - this.active.from.sy) > 5) this.active.moved = true;
       tool.add((co.length ? co : [e]).map((x) => this.point(x)));
-      if (tool.predict && e.getPredictedEvents) tool.predict(e.getPredictedEvents().map((x) => this.point(x)));
       this.app.noteInput(e);
       this.hover(e);
       return;
