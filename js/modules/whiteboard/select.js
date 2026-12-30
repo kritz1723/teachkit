@@ -124,7 +124,8 @@ export class SelectTool {
   }
   hoverMove(pt) {
     const f = this.frameAt(pt), k = f?.k;
-    this.app.setCursor(!k ? null : k === 'turn' ? 'grab' : { n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', nw: 'nwse-resize', se: 'nwse-resize' }[k] || 'nesw-resize');
+    const s = !k && this.app.selection.size === 1 && this.app.selectedObjects()[0];
+    this.app.setCursor(!k ? (s && this.app.types.get(s.type)?.cursorAt?.(s, pt, this.app)) || null : k === 'turn' ? 'grab' : { n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', nw: 'nwse-resize', se: 'nwse-resize' }[k] || 'nesw-resize');
   }
 
   begin(pt, info) {

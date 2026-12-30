@@ -232,6 +232,7 @@ export const SHAPE_KINDS = [
   ...[['triangle', 'Triangle', '<path d="M12 4.500l8.500 15h-17z"/>'], ['diamond', 'Diamond', '<path d="M12 3.500l8.500 8.500-8.500 8.500L3.500 12z"/>'],
     ['parallelogram', 'Parallelogram', '<path d="M7.500 6h13.500l-4.500 12H3z"/>'], ['star', 'Star', '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6-4.400-4.200 6-.8z"/>']]
     .map(([id, label, d]) => ({ id, label, icon: `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` })),
+  { id: 'table', label: 'Table', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="1.500"/><path d="M3.500 9.500h17M3.500 14.500h17M9.200 4.500v15M14.800 4.500v15"/></svg>' },
   { id: 'axes', label: 'Graph axes (x and y)', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16h16M3 5l2-2 2 2M19 17l2 2-2 2"/></svg>' },
   ...SOLID_KINDS,
 ];
@@ -281,6 +282,7 @@ export class ShapeTool {
     return { kinds: this.kinds, colors: this.colors, widths: this.widths, sets };
   }
   onAction(act) { const [g, v] = act.split(':'); this.st[g] = v; this.bendId = null; this.app.invalidate('overlay'); }
+  onKind(k) { if (k === 'table') this.app.useInsert('table'); else this.st.kind = k; }
   deactivate() { this.bendId = null; }
   // Curved (Paint style): draw a straight line, then the next click or drag bends it; the line
   // passes through the pointer. After that, a drag draws a new line.

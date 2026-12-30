@@ -73,6 +73,7 @@ export class UI {
       const x = a.tools.get(id), e = x || this.more.entry(id);
       return this.btn(x ? 'tool' : 'pinned', LINE_ICONS[id] || e.icon, e.label, { on: id === a.toolId, arg: id, key: x?.key?.toUpperCase() }) + (id === 'hand' ? '<span class="sep"></span>' : '');
     };
+    if (isBar(a) && !a.settings.get().pins) items.splice(items.indexOf('shapes') + 1, 0, 'ins:table');
     this.rail.innerHTML = (isBar(a) ? barItems([...items, ...extra]).map(line) : [...items, ...extra].map(one)).join('') + this.btn('more', MORE, 'More tools: find any tool, choose what stays here', { on: !this.more.el.hidden });
     this.rail.scrollTop = y;
     this.refreshOpts();
@@ -129,8 +130,9 @@ export class UI {
       const p = a.view.toScreen(Math.min(...bs.map((b) => b.x0)), Math.min(...bs.map((b) => b.y0))), q = a.view.toScreen(Math.max(...bs.map((b) => b.x1)), Math.max(...bs.map((b) => b.y1)));
       const side = a.root.querySelector('#inspect:not([hidden])')?.getBoundingClientRect(), beside = side && side.left > W / 2, right = beside ? side.left - 8 : W - 8;
       const low = Math.min(this.pager.getBoundingClientRect().top, side && !beside ? side.top : H, bar ? rail.top : H) - 8;
-      const up = p.sy - h - (a.selectedObjects().every((o) => a.types.get(o.type)?.rotate) ? 46 : 14);
-      y = q.sy + 16; // under it, or over it (clear of its turning handle), or over its lower edge
+      const m = Math.max(0, ...a.selectedObjects().map((o) => a.types.get(o.type)?.margin || 0)); // room for a type's own handles
+      const up = p.sy - h - m - (a.selectedObjects().every((o) => a.types.get(o.type)?.rotate) ? 46 : 14);
+      y = q.sy + m + 16; // under it, or over it (clear of its turning handle), or over its lower edge
       if (y + h > low || (bar && up >= top)) y = up >= top ? up : low - h; // with the bar at the bottom: over it when there is room
       x = clamp((p.sx + q.sx) / 2 - w / 2, x0, Math.max(x0, right - w)); y = clamp(y, top, Math.max(top, low - h));
     } else if (bar) { // over the bar, above the button in use; clear of the page buttons

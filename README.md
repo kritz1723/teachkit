@@ -10,6 +10,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 
 | Group | What it does |
 |---|---|
+| Tables | Shapes or Insert, then pick a size. Tap a cell to type, Tab for the next one; the tabs beside rows and columns add, colour or remove them |
 | Two looks | Tools down the side, or along the bottom with a pen tray. The button beside Settings switches |
 | Add, Measure | Equations, pictures, stamps, Greek letters; ruler, protractor, compass |
 | In class | Hide answers and reveal them one by one, timer, name picker, teams, question bank, exit quiz |
