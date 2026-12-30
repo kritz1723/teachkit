@@ -58,7 +58,7 @@ export function withCuts(t) {
 
 // ---- ink: what is left, as lists of points. null = the rub took nothing ----
 export function splitStroke(o, rubs) {
-  const p = o.pts, half = (q) => (o.kind === 'hl' ? o.w : widthAt(o.w, q)) / 2, reach = (q) => rubs[0][0] + half(q) * 0.6;
+  const p = o.pts, half = (q) => (o.kind === 'hl' || o.kind === 'marker' ? o.w : widthAt(o.w, q)) / 2, reach = (q) => rubs[0][0] + half(q) * 0.6;
   const gone = (x, y, q) => rubs.some((r) => rubDist(r, x, y) <= reach(q));
   if (p.length === 3) return gone(...p) ? [] : null;
   const step = Math.max(0.25, Math.min(1.5, rubs[0][0] / 4)), out = []; let now = null, took = false;

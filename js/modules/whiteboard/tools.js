@@ -1,7 +1,7 @@
 // Pen, highlighter and eraser tools.
-import { rdp, roundPts, widthAt } from '../../core/geom.js';
+import { rdp, roundPts } from '../../core/geom.js';
 import { uuid } from '../../core/scene.js';
-import { buildPath, render } from './stroke.js';
+import { buildPath, render, thick } from './stroke.js';
 import { shapeType, renderShape, isLine } from './shapes.js';
 import { rubOf, rubNear, drawCut, splitStroke, splitLine } from '../../core/cut.js';
 import { tidy } from './tidy.js';
@@ -13,7 +13,7 @@ export class StrokeTool {
   constructor(app, def) { Object.assign(this, def); this.app = app; this.pts = null; }
   get st() { return this.app.style[this.id]; }
   get zoom() { return this.app.view.v.zoom; }
-  cursorRadius() { return (this.kind === 'hl' ? this.st.w : widthAt(this.st.w, 0.5)) / 2 * this.zoom; }
+  cursorRadius() { return thick(this.kind, this.st.w, 0.5) / 2 * this.zoom; }
   cursorColor() { return this.st.color; }
 
   begin(pt, info) {
@@ -73,7 +73,7 @@ export class StrokeTool {
     if (!this.pts) return;
     if (this.shape) { renderShape(ctx, this.shape, shapeType.prepare(this.shape)); return; }
     const pts = this.pred.length ? this.pts.concat(this.pred) : this.pts;
-    render(ctx, { kind: this.kind, color: this.st.color }, buildPath(pts, this.st.w, this.kind));
+    render(ctx, { kind: this.kind, color: this.st.color, w: this.st.w }, buildPath(pts, this.st.w, this.kind));
   }
 
   end() {
@@ -89,7 +89,7 @@ export class StrokeTool {
     const n = pts.length, L = this.last;
     if (Math.hypot(L.x - pts[n - 3], L.y - pts[n - 2]) > 0.3 / this.zoom) pts.push(L.x, L.y, pts[n - 1]); // catch up smoothing lag
     if (pts.every((v, i) => i % 3 !== 2 || v === 0)) for (let i = 2; i < pts.length; i += 3) pts[i] = 0.5;
-    pts = roundPts(rdp(pts, 0.35 / this.zoom, this.kind === 'pen' ? this.st.w * 1.4 : 0));
+    pts = roundPts(rdp(pts, 0.35 / this.zoom, this.kind === 'pen' || this.kind === 'brush' ? this.st.w * 1.4 : 0));
     const obj = { id: uuid(), type: 'stroke', kind: this.kind, color: this.st.color, w: this.st.w, pts };
     const noPressure = this.info.type === 'pen' && this.app.settings.get().pressure && this.ps.size <= 1 && this.pts.length > 30;
     this.pts = null; this.pred = [];

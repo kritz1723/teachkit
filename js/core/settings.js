@@ -3,6 +3,7 @@ const KEY = 'teachkit.settings.v1'; // name kept from the TeachKit days so setti
 export const DEFAULTS = {
   kitsPicked: false,  // the first-time question about tool kits has been answered
   askKits: true,      // ask which tool kits on every new board
+  look: 'side',       // 'side' = tools down the left, 'bar' = along the bottom (core/look.js)
   pins: null, // what stays on the toolbar, in order; null = the usual set (core/more.js)
   pressure: true,     // use pen pressure for width
   smoothing: 0.5,     // 0..1 ink smoothing

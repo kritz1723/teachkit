@@ -52,7 +52,7 @@ export class SelectTool {
 
   onColor(c) {
     this.app.updateObjects(this.app.selectedObjects()
-      .filter((o) => 'color' in o && o.color !== c && this.paletteOf(o).includes(c))
+      .filter((o) => 'color' in o && o.color !== c && (this.paletteOf(o).includes(c) || this.paletteOf(o) === this.colors))
       .map((o) => ({ id: o.id, patch: { color: c, ...(typeof o.fill === 'string' && o.fill === o.color ? { fill: c } : {}) } })));
   }
 

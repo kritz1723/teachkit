@@ -15,6 +15,7 @@ import { Measure, MEASURES } from './measure.js';
 import { stampType, StampTool, STAMP_ICON } from './stamps.js';
 import { DARK_COLORS, COLOR_NAMES } from '../../core/ink.js';
 import { installGreek } from './greek.js';
+import { HandTool, LINE_ICONS } from '../../core/look.js';
 import { fillType, FillTool, FILL_COLORS } from './fill.js';
 
 export const PEN_COLORS = ['#1d1d1f', '#1f5bd8', '#d62828', '#2a9d3a', '#f08c00', '#7b3fe4', ...DARK_COLORS];
@@ -55,6 +56,8 @@ export default {
     Object.assign(app.style, {
       pen: { color: PEN_COLORS[0], w: 3 },
       highlighter: { color: HL_COLORS[0], w: 22 },
+      marker: { color: PEN_COLORS[3], w: 10 },
+      brush: { color: PEN_COLORS[1], w: 14 },
       eraser: { w: 24 },
       shapes: { color: PEN_COLORS[1], w: 3, kind: 'arrow', heads: 'end', head: 'fill', dash: 'solid', bend: 'straight', axes: 'l', fill: 'none' },
       text: { color: PEN_COLORS[0], w: 28 },
@@ -64,15 +67,18 @@ export default {
       laser: { kind: 'dot', color: '#d62828' },
       stamp: { color: PEN_COLORS[3], w: 40, kind: 'tick' },
     });
-    app.registerTool(new SelectTool(app, { id: 'select', label: 'Select and move', key: 'v', icon: icons.select, colors: PEN_COLORS }));
-    app.registerTool(new StrokeTool(app, { id: 'pen', name: 'Pen', about: 'Write and draw', kind: 'pen', label: 'Pen', key: 'p', icon: icons.pen, colors: PEN_COLORS, widths: [1.5, 3, 6] }));
+    app.registerTool(new SelectTool(app, { id: 'select', label: 'Select and move', key: 'v', icon: icons.select, colors: PEN_COLORS, custom: true }));
+    app.registerTool(new HandTool(app, { id: 'hand', name: 'Hand', about: 'Drag the board about', pinned: false, label: 'Hand: drag the board about', key: 'd', icon: LINE_ICONS.hand }));
+    app.registerTool(new StrokeTool(app, { id: 'pen', name: 'Pen', about: 'Write and draw', kind: 'pen', label: 'Pen', key: 'p', icon: icons.pen, colors: PEN_COLORS, widths: [1.5, 3, 6], custom: true }));
     app.registerTool(new StrokeTool(app, { id: 'highlighter', name: 'Highlighter', about: 'Mark over writing', kind: 'hl', label: 'Highlighter', key: 'l', icon: icons.highlighter, colors: HL_COLORS, widths: [12, 22, 36] }));
+    app.registerTool(new StrokeTool(app, { id: 'marker', name: 'Marker', about: 'Thick, even lines, like a board marker', kind: 'marker', pinned: false, label: 'Marker', key: 'm', icon: icons.marker, colors: PEN_COLORS, widths: [6, 10, 16], custom: true }));
+    app.registerTool(new StrokeTool(app, { id: 'brush', name: 'Brush', about: 'Painted strokes with thin ends; press harder for thicker', kind: 'brush', pinned: false, label: 'Brush', key: 'u', icon: icons.brush, colors: PEN_COLORS, widths: [8, 14, 24], custom: true }));
     app.registerTool(new EraserTool(app, { id: 'eraser', name: 'Eraser', about: 'Rub out part of a drawing, or the whole stroke', label: 'Eraser (ink, shapes, text)', key: 'e', icon: icons.eraser, widths: [12, 24, 48] }));
-    const shapes = new ShapeTool(app, { id: 'shapes', name: 'Shapes', about: 'Lines, arrows, boxes, circles, 3D shapes, graph axes', label: 'Shapes and graph axes (Shift keeps them straight)', key: 's', icon: icons.shapes, colors: PEN_COLORS, widths: [1.5, 3, 6] });
+    const shapes = new ShapeTool(app, { id: 'shapes', name: 'Shapes', about: 'Lines, arrows, boxes, circles, 3D shapes, graph axes', label: 'Shapes and graph axes (Shift keeps them straight)', key: 's', icon: icons.shapes, colors: PEN_COLORS, widths: [1.5, 3, 6], custom: true });
     app.registerTool(shapes);
     app.bus.on('escape', () => { shapes.bendId = null; app.invalidate('overlay'); });
     app.bus.on('view', () => { if (shapes.bendId && !app.byId(shapes.bendId)) shapes.bendId = null; });
-    app.registerTool(new TextTool(app, { id: 'text', name: 'Text', about: 'Type on the board', label: 'Text', key: 't', icon: icons.text, colors: PEN_COLORS, widths: [18, 28, 44] }));
+    app.registerTool(new TextTool(app, { id: 'text', name: 'Text', about: 'Type on the board', label: 'Text', key: 't', icon: icons.text, colors: PEN_COLORS, widths: [18, 28, 44], custom: true }));
     app.registerTool(new FillTool(app, { id: 'fill', name: 'Paint fill', about: 'Pour colour into a closed area', label: 'Paint fill (tap inside a closed area)', key: 'b', icon: icons.fill, colors: FILL_COLORS }));
     app.registerTool(new StickyTool(app, { id: 'sticky', name: 'Sticky note', about: 'A coloured note to move about', label: 'Sticky note', key: 'n', icon: icons.sticky, colors: STICKY_COLORS }));
     app.registerTool(new ConnectorTool(app, { id: 'connector', name: 'Connector', about: 'An arrow that stays joined to notes and boxes', pinned: false, label: 'Connector (drag between notes or boxes)', key: 'c', icon: icons.connector, colors: PEN_COLORS }));
