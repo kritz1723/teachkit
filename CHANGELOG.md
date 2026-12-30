@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Greek letters** (Insert > Write and measure): all 24, small and capital, with how to say each one, its common uses and a small picture. Put one card, a single letter or the whole chart on the board. "Cover the names" makes the chart a quiz.
+
 - Six **dark colours** (navy, maroon, dark green, brown, dark purple, dark grey) wherever a colour is picked: pen, shapes, text, fill, sticky notes, connectors, stamps, covers and inserted parts. Writing on a dark sticky note turns white.
 
 - Chemistry: 17 **ready apparatus set-ups** with labels, such as distillation, titration, collecting gases and electrolysis. Each is made of ordinary parts in one group, so pieces can be refilled, ungrouped and moved, or drawn step by step. Nine new parts, including a distilling flask, fractionating column and gas jar.

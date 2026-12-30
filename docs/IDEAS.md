@@ -24,6 +24,7 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Graph axes shape (L or crossing) | |
 | Paint fill (bucket) | |
 | Clear selection highlight | |
+| Greek letters: all 24 with names, uses and pictures; one card, one letter or the whole chart; quiz with covers | Built 2026-12-30 from a picture the owner shared |
 | Feedback button in the app, saved in Git | Works through GitHub; "no account" relay is in the backlog |
 | Version, build and build time shown and sent with feedback | |
 | Update software button | Never reloads by itself |
@@ -77,7 +78,6 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | 3D cells to turn: plant, animal, neuron, blood, yeast, bacterial cell and a virus. Labels follow the parts; tap one to read about it; hide labels and "find the nucleus" for quizzes | Planned 2026-12-29 from a video the owner shared. Modelled by us in code, nothing copied or embedded. Plant and animal cells first, tried on a tablet and phone before the rest. Ask before starting |
 | 3D human body that comes apart: bones and organs spread out in rows; tap one to see it glow in its place | Planned 2026-12-29, after the cells. **Owner to choose:** a simplified body made by us, or free anatomy models (closer to the video, larger download, makers credited; licences and sizes not checked yet) |
 | **Explain this page**: open a page in Material, Claude plans 4 to 8 short steps, and the board plays them one at a time (diagram drawn line by line, a simulation with the page's numbers, a graph, worked equations) | Planned 2026-12-29 from a video the owner shared. Physics pages first. Needs the teacher's own Claude key; show a cost estimate before each run; the page is sent only on tapping; the teacher sees and edits the plan before the class does. Voice and a video file later. Ask before starting |
-| **Greek letters chart**: all 24 letters, small and capital, with name, common uses and a small picture; tap one for more; put a letter, a card or the whole chart on the board; cover the names for a quiz | Planned 2026-12-30 from a picture the owner shared. Our own drawing and wording. Do not copy its mistakes (it shows Ω beside omicron, and the unit vector i-hat as iota). Ask before starting |
 | ChalkLab login (email and password): each teacher's boards, bundles, questions and lesson plans on any device | Owner put it in the backlog on 2026-12-26. Plan in HANDOFF, "Backlog". Nothing created yet |
 
 ## Ideas (offered, not agreed)

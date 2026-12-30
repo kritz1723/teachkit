@@ -14,6 +14,7 @@ import { equationType, openEquation } from './equation.js';
 import { Measure, MEASURES } from './measure.js';
 import { stampType, StampTool, STAMP_ICON } from './stamps.js';
 import { DARK_COLORS, COLOR_NAMES } from '../../core/ink.js';
+import { installGreek } from './greek.js';
 import { fillType, FillTool, FILL_COLORS } from './fill.js';
 
 export const PEN_COLORS = ['#1d1d1f', '#1f5bd8', '#d62828', '#2a9d3a', '#f08c00', '#7b3fe4', ...DARK_COLORS];
@@ -35,6 +36,7 @@ export default {
       { id: 'equation', group: 'Add', label: 'Equation', hint: 'Neat maths: fractions, roots, powers', icon: icons.equation, run: () => openEquation(app) },
       { id: 'image', group: 'Add', label: 'Picture', hint: 'From this device, or paste one', icon: icons.image, run: pickImage },
     );
+    installGreek(app);
     app.registerType('stamp', stampType);
     app.inserts.push({ id: 'stamps', group: 'Add', label: 'Stamps', hint: 'Ticks, crosses, stars and numbers', icon: STAMP_ICON, run: () => { app.setTool('stamp'); app.toast('Pick a stamp, then tap the board as often as you like.', 4000); } });
     const measure = new Measure(app);
