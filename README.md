@@ -10,6 +10,7 @@ A teaching app for any subject (it started with physics and maths, hence the cir
 
 | Group | What it does |
 |---|---|
+| Flowcharts | Double tap a shape to type inside it. With one picked, tap a blue dot for a copy joined by an arrow, or drag the dot to another shape |
 | Tables | Shapes or Insert, then pick a size. Tap a cell to type, Tab for the next one; the tabs beside rows and columns add, colour or remove them |
 | Two looks | Tools down the side, or along the bottom with a pen tray. The button beside Settings switches |
 | Add, Measure | Equations, pictures, stamps, Greek letters; ruler, protractor, compass |
