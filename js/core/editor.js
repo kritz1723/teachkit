@@ -1,9 +1,9 @@
 // In-place text editor: a textarea laid over the board at an object's position.
-export function editText(app, { x, y, text = '', size, color, w, h, bg, pad = 0, hideId, onKey, onCommit }) {
+export function editText(app, { x, y, text = '', size, color, w, h, bg, pad = 0, hideId, center, onKey, onCommit }) {
   const ta = document.createElement('textarea');
   ta.className = 'ted' + (w ? ' boxed' : '');
   ta.value = text;
-  ta.spellcheck = true;
+  ta.spellcheck = true; if (center) ta.style.textAlign = 'center';
   ta.setAttribute('aria-label', 'Text');
   app.root.appendChild(ta);
   const place = () => {

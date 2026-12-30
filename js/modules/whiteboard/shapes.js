@@ -4,13 +4,18 @@ import { turn, toLocal, toWorld, boxBounds, drawTurned, scaleBox, rotateBox } fr
 import { icons } from '../../core/icons.js';
 import { uuid } from '../../core/scene.js';
 import { isSolid, solid, SOLID_KINDS } from './solids.js';
+import { OUTLINES, INNER, wordBox, fitWords } from './outlines.js';
+import { editText, wrap, measure, FONT } from '../../core/editor.js';
+import { inkOn } from '../../core/ink.js';
 
 const headLen = (w) => Math.max(10, w * 4);
 // corners as fractions of the box
 const STAR = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.4 : 1; return [r * Math.cos(a), r * Math.sin(a)]; }).map(([x, y]) => [(x / 0.95106 + 1) / 2, (y + 1) / 1.80902]);
 const CORNERS = { rect: [[0, 0], [1, 0], [1, 1], [0, 1]], triangle: [[0.5, 0], [1, 1], [0, 1]], diamond: [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]], parallelogram: [[0.25, 0], [1, 0], [0.75, 1], [0, 1]], star: STAR };
-const cornersOf = (o) => CORNERS[o.kind].map(([x, y]) => [o.x + x * o.w, o.y + y * o.h]);
-export const isClosed = (o) => o.kind in CORNERS || o.kind === 'ellipse' || isSolid(o); // can be filled
+const hasPoints = (o) => Object.hasOwn(CORNERS, o.kind) || Object.hasOwn(OUTLINES, o.kind);
+const cornersOf = (o) => (OUTLINES[o.kind] ? OUTLINES[o.kind](o.w, o.h).map(([x, y]) => [o.x + x, o.y + y]) : CORNERS[o.kind].map(([x, y]) => [o.x + x * o.w, o.y + y * o.h]));
+const innerOf = (o) => (INNER[o.kind]?.(o.w, o.h) || []).map((l) => l.map(([x, y]) => [o.x + x, o.y + y]));
+export const isClosed = (o) => hasPoints(o) || o.kind === 'ellipse' || isSolid(o); // can be filled
 const isBox = (o) => isClosed(o) || o.kind === 'axes';
 // graph axes: an L (origin bottom left) or a cross (origin in the middle), arrowheads, x and y labels
 const isAxes = (o) => o.kind === 'axes';
@@ -22,6 +27,7 @@ const lw = (o) => (isBox(o) ? o.sw ?? 2 : o.w);
 //   head:  'fill' | 'open' | 'mid'    (filled triangle, open V, or arrowheads part-way along)
 //   dash:  'solid' | 'dash' | 'dot'   (any shape)
 //   back:  'dash' | 'none'           (3D shapes: edges behind; missing = an early cylinder, plain and unshaded)
+//   text: words inside a closed shape, as large as fits
 //   cx, cy: control point of a curved line or arrow (quadratic curve)
 const curved = (o) => !isBox(o) && Number.isFinite(o.cx) && Number.isFinite(o.cy);
 const at = (o, t) => {
@@ -66,7 +72,7 @@ function build(o) {
   }
   if (isBox(o)) {
     if (o.kind === 'rect') path.rect(o.x, o.y, o.w, o.h);
-    else if (CORNERS[o.kind]) { cornersOf(o).forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath(); }
+    else if (hasPoints(o)) { cornersOf(o).forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath(); innerOf(o).forEach((l) => l.forEach(([x, y], i) => (i ? head.lineTo(x, y) : head.moveTo(x, y)))); }
     else if (isSolid(o)) {
       const s = solid(o), add = (p, l) => l.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))), back = new Path2D();
       add(path, s.edge); path.closePath(); s.lines.forEach((l) => add(head, l)); s.back.forEach((l) => add(back, l));
@@ -140,8 +146,13 @@ export function renderShape(ctx, o, c) {
   if (o.dash === 'dash') ctx.setLineDash([w * 3 + 4, w * 2 + 5]);
   else if (o.dash === 'dot') ctx.setLineDash([0.01, w * 2 + 4]);
   ctx.stroke(c.path);
-  if (isSolid(o)) ctx.stroke(c.head);
+  if (isSolid(o) || INNER[o.kind]) ctx.stroke(c.head);
   ctx.setLineDash([]);
+  if (c.words) {
+    const { b, size, lines, lh } = c.words, cy = b.y + b.h / 2;
+    ctx.fillStyle = typeof o.fill === 'string' ? inkOn(o.fill) : o.color; ctx.font = `${size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    lines.forEach((l, i) => ctx.fillText(l, b.x + b.w / 2, cy + (i - (lines.length - 1) / 2) * size * lh));
+  }
   if (isAxes(o)) {
     ctx.stroke(c.head);
     const [ox, oy] = axesOrigin(o), fs = Math.max(14, w * 6);
@@ -158,12 +169,12 @@ export function renderShape(ctx, o, c) {
 const ring = (p) => p.map((q, i) => [...q, ...p[(i + 1) % p.length]]);
 const arcOf = (cx, cy, rx, ry, a, b, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const t = a + ((b - a) * i) / n; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; });
 function edgeOf(o) {
-  if (CORNERS[o.kind]) return cornersOf(o);
+  if (hasPoints(o)) return cornersOf(o);
   return isSolid(o) ? solid(o).edge : arcOf(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2, 0, Math.PI * 2, 48);
 }
 function outline(o) {
   const l = ring(edgeOf(o));
-  if (isSolid(o)) for (const p of solid(o).lines) p.slice(1).forEach((q, i) => l.push([...p[i], ...q]));
+  for (const p of isSolid(o) ? solid(o).lines : innerOf(o)) p.slice(1).forEach((q, i) => l.push([...p[i], ...q]));
   return l;
 }
 function insideShape(o, x, y) {
@@ -174,9 +185,17 @@ function insideShape(o, x, y) {
 
 export const shapeType = {
   cuttable: true,
+  below: (o) => (isClosed(o) ? 20 : 0), // room for the arrow dot (arrows.js)
+  cursorAt: (o, pt, app) => (app.joinDot?.(pt) ? 'pointer' : null),
+  edit(o, app) { // words inside
+    if (!isClosed(o)) return;
+    const b = wordBox(o), { size } = fitWords(o.text || 'Ag', b, wrap, measure);
+    editText(app, { ...b, text: o.text || '', size, center: true, color: typeof o.fill === 'string' ? inkOn(o.fill) : o.color, bg: typeof o.fill === 'string' ? o.fill : '#ffffff',
+      onCommit: (t) => { const now = app.byId(o.id); t = t.trim(); if (now && t !== (now.text || '')) app.updateObjects([{ id: o.id, patch: { text: t || undefined } }]); } });
+  },
   weight: (o) => ({ k: isLine(o) ? 'w' : 'sw', list: [1.5, 3, 4.5, 6, 10] }),
   inArea(o, x, y) { return !!o.fill && isClosed(o) && insideShape(o, ...toLocal(o, x, y)); }, // on its paint
-  prepare(o) { return { ...build(o), bounds: bounds(o) }; },
+  prepare(o) { const b = o.text && isClosed(o) && wordBox(o); return { ...build(o), bounds: bounds(o), words: b ? { b, ...fitWords(o.text, b, wrap, measure) } : null }; },
   render(ctx, o, c) { if (isBox(o)) drawTurned(ctx, o, () => renderShape(ctx, o, c)); else renderShape(ctx, o, c); },
   zIndex: (o) => (isBox(o) && typeof o.fill === 'string' ? 0 : 1), // a paint-filled box sits under the ink
   hitTest(o, x, y, r, app, mode) {
@@ -193,6 +212,7 @@ export const shapeType = {
       return Math.min(distToSeg(x, y, cross ? o.x : ox, oy, o.x + o.w, oy), distToSeg(x, y, ox, cross ? o.y + o.h : oy, ox, o.y)) <= tol;
     }
     if (mode === 'select' && insideShape(o, x, y)) return true;
+    if (mode === 'erase' && o.text && app) { const { b, size, lines, lh } = app.prep(o).words, m = b.x + b.w / 2, hw = Math.max(...lines.map((l) => measure(l, size))) / 2, hh = (lines.length * size * lh) / 2; if (Math.abs(x - m) <= hw + r && Math.abs(y - b.y - b.h / 2) <= hh + r) return true; }
     return outline(o).some(([a, b, c, d]) => distToSeg(x, y, a, b, c, d) <= tol);
   },
   translate(o, dx, dy) {
@@ -228,9 +248,12 @@ export const shapeType = {
 
 export const SHAPE_KINDS = [
   { id: 'line', label: 'Line', icon: icons.line }, { id: 'arrow', label: 'Arrow', icon: icons.arrow },
-  { id: 'rect', label: 'Rectangle', icon: icons.rect }, { id: 'ellipse', label: 'Circle or ellipse', icon: icons.ellipse },
+  { id: 'rect', label: 'Rectangle', icon: icons.rect }, { id: 'round', label: 'Rounded box', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="6" width="17" height="12" rx="4"/></svg>' }, { id: 'ellipse', label: 'Circle or ellipse', icon: icons.ellipse },
   ...[['triangle', 'Triangle', '<path d="M12 4.500l8.500 15h-17z"/>'], ['diamond', 'Diamond', '<path d="M12 3.500l8.500 8.500-8.500 8.500L3.500 12z"/>'],
-    ['parallelogram', 'Parallelogram', '<path d="M7.500 6h13.500l-4.500 12H3z"/>'], ['star', 'Star', '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6-4.400-4.200 6-.8z"/>']]
+    ['parallelogram', 'Parallelogram', '<path d="M7.500 6h13.500l-4.500 12H3z"/>'], ['star', 'Star', '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6-4.400-4.200 6-.8z"/>'],
+    ['hexagon', 'Hexagon', '<path d="M7.700 4.500h8.600l4.200 7.500-4.200 7.500H7.700L3.500 12z"/>'], ['tube', 'Cylinder lying down', '<path d="M6.500 6.500h11c1.700 0 3 2.500 3 5.500s-1.300 5.500-3 5.500h-11c-1.700 0-3-2.500-3-5.500s1.300-5.500 3-5.500z"/><path d="M17.500 6.500c-1.700 0-3 2.500-3 5.500s1.300 5.500 3 5.500"/>'],
+    ['document', 'Document', '<path d="M4 5h16v12.500c-3-2-5-2-8 0s-5 2-8 0z"/>'], ['cloud', 'Cloud', '<path d="M7 18.500a4 4 0 0 1-.6-7.900 5.500 5.500 0 0 1 10.600-1.200 4.600 4.600 0 0 1 .2 9.100z"/>'],
+    ['person', 'Person', '<circle cx="12" cy="8" r="4"/><path d="M4.500 20c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7z"/>']]
     .map(([id, label, d]) => ({ id, label, icon: `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` })),
   { id: 'table', label: 'Table', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="1.500"/><path d="M3.500 9.500h17M3.500 14.500h17M9.200 4.500v15M14.800 4.500v15"/></svg>' },
   { id: 'axes', label: 'Graph axes (x and y)', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16h16M3 5l2-2 2 2M19 17l2 2-2 2"/></svg>' },

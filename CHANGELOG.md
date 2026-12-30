@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Six more shapes**: rounded box, hexagon, cylinder lying down, document, cloud, person.
+- **Words inside shapes**: double tap a closed shape, or press Type inside. The words shrink to fit.
+- **Arrow dots** beside a picked shape or sticky note: tap for a copy joined by an arrow, drag to another shape to join them. The arrows stay attached.
+- **Name on sticky notes**, off unless you turn it on for a note.
+- In the bottom look on a phone, the shapes box closes once a shape is picked.
+
 - **Tables**, in Shapes and in Insert. Pick a size, tap a cell to type, Tab goes to the next cell. Tabs beside the rows and columns insert, colour or delete them; + adds one at the end; drag a line to resize. Pens write on top of a table.
 
 - **A second look for the board**: tools along the bottom with a tray of pens above them. The new button beside Settings (top right) switches between the two looks; the choice is kept in this browser. The side toolbar is unchanged.

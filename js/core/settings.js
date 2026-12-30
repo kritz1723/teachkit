@@ -4,6 +4,7 @@ export const DEFAULTS = {
   kitsPicked: false,  // the first-time question about tool kits has been answered
   askKits: true,      // ask which tool kits on every new board
   look: 'side',       // 'side' = tools down the left, 'bar' = along the bottom (core/look.js)
+  noteBy: '',         // name written on new sticky notes; '' = none
   pins: null, // what stays on the toolbar, in order; null = the usual set (core/more.js)
   pressure: true,     // use pen pressure for width
   smoothing: 0.5,     // 0..1 ink smoothing

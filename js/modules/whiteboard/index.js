@@ -14,6 +14,7 @@ import { equationType, openEquation } from './equation.js';
 import { Measure, MEASURES } from './measure.js';
 import { stampType, StampTool, STAMP_ICON } from './stamps.js';
 import { DARK_COLORS, COLOR_NAMES } from '../../core/ink.js';
+import { installArrows } from './arrows.js';
 import { installTable } from './table.js';
 import { installGreek } from './greek.js';
 import { HandTool, LINE_ICONS } from '../../core/look.js';
@@ -39,6 +40,7 @@ export default {
       { id: 'image', group: 'Add', label: 'Picture', hint: 'From this device, or paste one', icon: icons.image, run: pickImage },
     );
     installTable(app);
+    installArrows(app);
     installGreek(app);
     app.registerType('stamp', stampType);
     app.inserts.push({ id: 'stamps', group: 'Add', label: 'Stamps', hint: 'Ticks, crosses, stars and numbers', icon: STAMP_ICON, run: () => { app.setTool('stamp'); app.toast('Pick a stamp, then tap the board as often as you like.', 4000); } });
@@ -49,6 +51,13 @@ export default {
     app.selectionActions.push({ act: 'eq-edit', label: 'Edit equation', icon: icons.edit, when: oneEq, run: (o) => openEquation(app, o[0]) });
     // fill of a shape already on the board
     const closed = (o) => o.type === 'shape' && isClosed(o), FILL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" style="fill:currentColor;fill-opacity:.35"/></svg>';
+    app.selectionActions.push({ act: 'type-in', label: 'Type inside (or double tap)', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="M8.500 10V8.500h7V10M12 8.500v7M10.500 15.500h3"/></svg>', when: (o) => o.length === 1 && (closed(o[0]) || o[0].type === 'sticky'), run: ([o]) => app.types.get(o.type).edit(o, app) });
+    app.selectionActions.push({ act: 'note-by', label: 'Name on the note', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v10l-6 6H4z"/><path d="M7 15.500h5"/><circle cx="9.500" cy="10" r="2"/></svg>', when: (o) => o.length && o.every((q) => q.type === 'sticky'), run: (l) => {
+      const el = pop(app, 'note-by', { title: 'Name on the note', near: app.root.querySelector('#opts [data-arg=note-by]'),
+        html: '<div class="nb"><input type="text" maxlength="30" aria-label="Name" placeholder="Name"><button class="pop-b" data-pop="put"><span>Write it</span></button><button class="pop-b" data-pop="off"><span>No name</span></button></div><p class="tb-n">New notes will do the same.</p>',
+        onClick: (a) => { const n = a === 'put' ? el.querySelector('input').value.trim() : ''; app.settings.set('noteBy', n); app.updateObjects(l.filter((o) => app.byId(o.id)).map((o) => ({ id: o.id, patch: { by: n || undefined } }))); el.close(); } });
+      if (el) { const i = el.querySelector('input'); i.value = l[0].by || app.settings.get().noteBy; i.focus(); i.onkeydown = (e) => { if (e.key !== 'Escape') e.stopPropagation(); if (e.key === 'Enter') el.querySelector('[data-pop=put]').click(); }; }
+    } });
     app.selectionActions.push({ act: 'shape-fill', label: 'Fill', icon: FILL, when: (o) => o.length && o.every(closed), run: () => {
       const sw = (c, l) => `<button class="sw" data-pop="${c}" style="--c:${app.ink(c)}" title="${l}" aria-label="${l}"></button>`;
       pop(app, 'shape-fill', { title: 'Fill', near: app.root.querySelector('#opts [data-arg=shape-fill]'),

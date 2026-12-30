@@ -25,7 +25,8 @@ Status: **Live** (on the website) · **Waiting on owner** · **Backlog** (agreed
 | Paint fill (bucket) | |
 | Clear selection highlight | |
 | Greek letters: all 24 with names, uses and pictures; one card, one letter or the whole chart; quiz with covers | Built 2026-12-30 from a picture the owner shared |
-| Second look: tools along the bottom, pen tray, marker, brush, hand, any colour; a button switches looks | Built 2026-12-30 from pictures the owner shared. Next from the same pictures: more shapes with typing inside |
+| Second look: tools along the bottom, pen tray, marker, brush, hand, any colour; a button switches looks | Built 2026-12-30 from pictures the owner shared. From the same pictures: tables and flowchart shapes, below |
+| Flowchart shapes, words inside shapes, arrow dots that join or copy, name on sticky notes | Built 2026-12-30 |
 | Tables: type in cells, add or remove rows and columns, colours | Built 2026-12-30 |
 | Feedback button in the app, saved in Git | Works through GitHub; "no account" relay is in the backlog |
 | Version, build and build time shown and sent with feedback | |

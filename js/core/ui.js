@@ -132,7 +132,7 @@ export class UI {
       const low = Math.min(this.pager.getBoundingClientRect().top, side && !beside ? side.top : H, bar ? rail.top : H) - 8;
       const m = Math.max(0, ...a.selectedObjects().map((o) => a.types.get(o.type)?.margin || 0)); // room for a type's own handles
       const up = p.sy - h - m - (a.selectedObjects().every((o) => a.types.get(o.type)?.rotate) ? 46 : 14);
-      y = q.sy + m + 16; // under it, or over it (clear of its turning handle), or over its lower edge
+      y = q.sy + Math.max(m, ...a.selectedObjects().map((o) => a.types.get(o.type)?.below?.(o) || 0)) + 16; // under it, or over it (clear of its turning handle), or over its lower edge
       if (y + h > low || (bar && up >= top)) y = up >= top ? up : low - h; // with the bar at the bottom: over it when there is room
       x = clamp((p.sx + q.sx) / 2 - w / 2, x0, Math.max(x0, right - w)); y = clamp(y, top, Math.max(top, low - h));
     } else if (bar) { // over the bar, above the button in use; clear of the page buttons
@@ -401,7 +401,7 @@ export class UI {
       case 'look': setLook(a, isBar(a) ? 'side' : 'bar'); this.optsShut = false; this.refresh(); this.panel.querySelector('#s-look').value = a.settings.get().look; this.toast(isBar(a) ? 'Tools are along the bottom. Press the same button to go back.' : 'Tools are down the side.', 3000); break;
       case 'more': this.more.show(this.more.el.hidden); break;
       case 'pinned': this.more.use(arg); break;
-      case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; if (innerWidth <= 900 && a.toolId === 'select') this.optsShut = true; this.refresh(); break; // small screen: out of the way
+      case 'kind': if (t.onKind) t.onKind(arg); else a.style[a.toolId].kind = arg; if ((innerWidth <= 900 && a.toolId === 'select') || (innerWidth < 600 && isBar(a) && a.toolId === 'shapes')) this.optsShut = true; this.refresh(); break; // small screen: out of the way
       case 'color': if (t.onColor) t.onColor(arg); else a.style[a.toolId].color = arg; this.refresh(); break;
       case 'width': if (t.onWidth) t.onWidth(+arg); else a.style[a.toolId].w = +arg; this.refresh(); break;
       case 'fav': a.pens.use(+arg); break;

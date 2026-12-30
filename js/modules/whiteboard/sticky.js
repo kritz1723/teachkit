@@ -1,4 +1,4 @@
-// 'sticky' type { x, y, w, h, text, color }: ports n/e/s/w. Tap with the sticky tool to add one.
+// 'sticky' type { x, y, w, h, text, color, by? }: ports n/e/s/w. Tap with the sticky tool to add one.
 import { editText, wrap, FONT } from '../../core/editor.js';
 import { DARK_COLORS, inkOn } from '../../core/ink.js';
 import { uuid } from '../../core/scene.js';
@@ -8,7 +8,7 @@ const PAD = 12, SIZE = 18, LH = 1.3;
 export const STICKY_COLORS = ['#fff3a3', '#ffd6e0', '#cfe8ff', '#d4f5c9', '#ffe0b8', ...DARK_COLORS];
 
 export const stickyType = {
-  tapPick: true,
+  tapPick: true, below: () => 20, cursorAt: (o, pt, app) => (app.joinDot?.(pt) ? 'pointer' : null),
   prepare(o) { return { bounds: { x0: o.x - 2, y0: o.y - 2, x1: o.x + o.w + 4, y1: o.y + o.h + 6 } }; },
   render(ctx, o) {
     ctx.save();
@@ -19,6 +19,7 @@ export const stickyType = {
     ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
     ctx.fillStyle = inkOn(o.color); ctx.font = `${SIZE}px ${FONT}`; ctx.textBaseline = 'top';
     wrap(o.text, SIZE, o.w - PAD * 2).forEach((l, i) => ctx.fillText(l, o.x + PAD, o.y + PAD + i * SIZE * LH));
+    if (o.by) { ctx.globalAlpha = 0.6; ctx.font = `13px ${FONT}`; ctx.fillText(o.by, o.x + PAD, o.y + o.h - 24, o.w - PAD * 2); } // the writer's name, if asked for
     ctx.restore();
   },
   hitTest(o, x, y, r) { return x >= o.x - r && x <= o.x + o.w + r && y >= o.y - r && y <= o.y + o.h + r; },
@@ -57,6 +58,7 @@ export class StickyTool {
     const hit = a.objectAt(pt.x, pt.y, 0, 'select', (o) => o.type === 'sticky');
     if (hit) { stickyType.edit(hit, a); return; }
     const o = { id: uuid(), type: 'sticky', x: Math.round(pt.x - 90), y: Math.round(pt.y - 20), w: 180, h: 140, text: '', color: this.st.color };
+    const by = a.settings.get().noteBy; if (by) o.by = by;
     a.exec({ op: 'add', page: a.page.id, obj: o });
     stickyType.edit(a.byId(o.id), a);
   }
