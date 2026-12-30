@@ -1,5 +1,5 @@
 // In-place text editor: a textarea laid over the board at an object's position.
-export function editText(app, { x, y, text = '', size, color, w, h, bg, pad = 0, hideId, onCommit }) {
+export function editText(app, { x, y, text = '', size, color, w, h, bg, pad = 0, hideId, onKey, onCommit }) {
   const ta = document.createElement('textarea');
   ta.className = 'ted' + (w ? ' boxed' : '');
   ta.value = text;
@@ -31,6 +31,7 @@ export function editText(app, { x, y, text = '', size, color, w, h, bg, pad = 0,
   ta.addEventListener('blur', finish);
   ta.addEventListener('keydown', (e) => {
     e.stopPropagation();
+    if (onKey?.(e, finish)) return;
     if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); ta.blur(); }
   });
   ta.addEventListener('pointerdown', (e) => e.stopPropagation());

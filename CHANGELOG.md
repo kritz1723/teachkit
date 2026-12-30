@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+- **Tables**, in Shapes and in Insert. Pick a size, tap a cell to type, Tab goes to the next cell. Tabs beside the rows and columns insert, colour or delete them; + adds one at the end; drag a line to resize. Pens write on top of a table.
+
 - **A second look for the board**: tools along the bottom with a tray of pens above them. The new button beside Settings (top right) switches between the two looks; the choice is kept in this browser. The side toolbar is unchanged.
 - **Marker, Brush and Hand** tools. In the side look they are under More.
 - **Any colour**: the rainbow swatch, for pens, shapes, text and things already drawn.
